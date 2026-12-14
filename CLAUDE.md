@@ -163,6 +163,12 @@ MVP é pt_BR único, sem internacionalização por agora — mas todo texto volt
 não vamos nos aprofundar nesse tópico agora, só manter essa disciplina enquanto o código vai
 sendo escrito.
 
+**Estado atual:** o idioma padrão já é pt_BR (`APP_LOCALE=pt_BR`, com `en` de fallback). Existem
+`lang/pt_BR/` (auth, pagination, passwords e validation) e `lang/pt_BR.json` (e-mails do framework e
+os toasts do back-end). Ao criar um campo novo em formulário, acrescente o rótulo em
+`validation.attributes`. O texto fixo das telas React do starter kit ainda está em inglês, porque
+o front-end não tem mecanismo de tradução ainda (decisão pendente).
+
 ## Convenções
 
 As diretrizes do Laravel Boost (formatação via Pint, workflow Artisan-first, comandos de
