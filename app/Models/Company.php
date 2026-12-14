@@ -6,6 +6,7 @@ use Database\Factories\CompanyFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -20,4 +21,17 @@ class Company extends Model
 {
     /** @use HasFactory<CompanyFactory> */
     use HasFactory;
+
+    /**
+     * Get the users that belong to the company, with their role.
+     *
+     * @return BelongsToMany<User, $this, CompanyMember>
+     */
+    public function members(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'company_members')
+            ->using(CompanyMember::class)
+            ->withPivot('role')
+            ->withTimestamps();
+    }
 }
