@@ -43,7 +43,8 @@ fatia vira commits pequenos, com testes e Pint verdes:
 
 *Núcleo*
 
-- [ ] Empresas e membros (pessoa física como própria empresa)
+- [x] Empresas e membros (pessoa física como própria empresa). A entrada é pela primeira empresa do
+      usuário; a última usada vem com o seletor de várias empresas.
 - [ ] Contas de recebimento (PIX manual e geração do QR code) e cadastro mínimo
 - [ ] Sorteio: criação em 3 passos, rascunho, tiers, regras do Grátis e publicação do Grátis
 - [ ] Números e reservas: reserva atômica, limite, expiração e status `under_review`
