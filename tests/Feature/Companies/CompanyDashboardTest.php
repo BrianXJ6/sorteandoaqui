@@ -1,0 +1,76 @@
+<?php
+
+namespace Tests\Feature\Companies;
+
+use App\Enums\Companies\CompanyRole;
+use App\Models\Company;
+use App\Models\CompanyMember;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+class CompanyDashboardTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /**
+     * @return array<string, array{CompanyRole}>
+     */
+    public static function roles(): array
+    {
+        $cases = [];
+
+        foreach (CompanyRole::cases() as $role) {
+            $cases[$role->value] = [$role];
+        }
+
+        return $cases;
+    }
+
+    public function testRedirectsGuestsToTheLoginPage(): void
+    {
+        $company = Company::factory()->create();
+
+        $this->get(route('company.dashboard', $company))->assertRedirect(route('login'));
+    }
+
+    public function testRedirectsUsersWithAnUnverifiedEmailToTheVerificationNotice(): void
+    {
+        $user = User::factory()->unverified()->create();
+        $company = Company::factory()->create();
+        CompanyMember::factory()->for($company)->for($user)->owner()->create();
+
+        $this->actingAs($user)
+            ->get(route('company.dashboard', $company))
+            ->assertRedirect(route('verification.notice'));
+    }
+
+    #[DataProvider('roles')]
+    public function testRendersTheDashboardForAMemberWithAnyRole(CompanyRole $role): void
+    {
+        $user = User::factory()->create();
+        $company = Company::factory()->create(['name' => 'Padaria do Zé']);
+        CompanyMember::factory()->for($company)->for($user)->create(['role' => $role]);
+
+        $this->actingAs($user)
+            ->get(route('company.dashboard', $company))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('dashboard')
+                ->where('company.name', 'Padaria do Zé')
+                ->where('company.slug', $company->slug));
+    }
+
+    public function testReturnsNotFoundForACompanyTheUserDoesNotBelongTo(): void
+    {
+        $user = User::factory()->create();
+        $company = Company::factory()->create();
+        CompanyMember::factory()->for($company)->owner()->create();
+
+        $this->actingAs($user)
+            ->get(route('company.dashboard', $company))
+            ->assertNotFound();
+    }
+}

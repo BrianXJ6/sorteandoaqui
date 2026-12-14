@@ -23,6 +23,16 @@ class Company extends Model
     use HasFactory;
 
     /**
+     * Get the route key for the model.
+     *
+     * @return string
+     */
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
+    /**
      * Get the users that belong to the company, with their role.
      *
      * @return BelongsToMany<User, $this, CompanyMember>

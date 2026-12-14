@@ -2,10 +2,12 @@
 
 namespace App\Providers;
 
+use App\Models\Company;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -32,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
         $this->configureModels();
         $this->configureUrls();
+        $this->configureRouteBindings();
     }
 
     /**
@@ -78,5 +81,19 @@ class AppServiceProvider extends ServiceProvider
     protected function configureUrls(): void
     {
         URL::forceHttps(app()->isProduction());
+    }
+
+    /**
+     * Resolve the company route parameter only among the signed-in user's own
+     * companies, so someone who is not a member gets a 404 that does not
+     * reveal whether the company exists.
+     *
+     * @return void
+     */
+    protected function configureRouteBindings(): void
+    {
+        Route::bind('company', function (string $slug): Company {
+            return request()->user()->companies()->where('slug', $slug)->firstOrFail();
+        });
     }
 }
