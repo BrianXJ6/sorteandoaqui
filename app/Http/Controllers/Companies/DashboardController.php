@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Companies;
 
 use App\Http\Controllers\Controller;
 use App\Models\Company;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -20,6 +21,8 @@ class DashboardController extends Controller
     {
         return Inertia::render('dashboard', [
             'company' => $company->only(['name', 'slug']),
+            'canManage' => Gate::allows('update', $company),
+            'profileComplete' => $company->hasMinimumProfile(),
         ]);
     }
 }

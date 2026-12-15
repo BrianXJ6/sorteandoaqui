@@ -63,6 +63,17 @@ class Company extends Model
     }
 
     /**
+     * Determine whether the company has the minimum profile that a raffle needs to be published:
+     * a display name, which always exists because it is required, and a receiving account.
+     *
+     * @return bool
+     */
+    public function hasMinimumProfile(): bool
+    {
+        return $this->receivingAccounts()->exists();
+    }
+
+    /**
      * Get the accounts where the company receives the money of its sales.
      *
      * @return HasMany<ReceivingAccount, $this>

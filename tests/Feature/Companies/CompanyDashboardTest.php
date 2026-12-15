@@ -5,6 +5,7 @@ namespace Tests\Feature\Companies;
 use App\Enums\Companies\CompanyRole;
 use App\Models\Company;
 use App\Models\CompanyMember;
+use App\Models\ReceivingAccount;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -61,6 +62,33 @@ class CompanyDashboardTest extends TestCase
                 ->component('dashboard')
                 ->where('company.name', 'Padaria do Zé')
                 ->where('company.slug', $company->slug));
+    }
+
+    public function testOnlyTheOwnerIsToldToManageTheCompany(): void
+    {
+        $company = Company::factory()->create();
+        $owner = CompanyMember::factory()->owner()->for($company)->create()->user;
+        $collaborator = CompanyMember::factory()->for($company)->create()->user;
+
+        $this->actingAs($owner)->get(route('company.dashboard', $company))
+            ->assertInertia(fn (Assert $page) => $page->where('canManage', true));
+
+        $this->actingAs($collaborator)->get(route('company.dashboard', $company))
+            ->assertInertia(fn (Assert $page) => $page->where('canManage', false));
+    }
+
+    public function testTellsWhetherTheProfileIsComplete(): void
+    {
+        $member = CompanyMember::factory()->owner()->create();
+        $company = $member->company;
+
+        $this->actingAs($member->user)->get(route('company.dashboard', $company))
+            ->assertInertia(fn (Assert $page) => $page->where('profileComplete', false));
+
+        ReceivingAccount::factory()->for($company)->default()->create();
+
+        $this->actingAs($member->user)->get(route('company.dashboard', $company))
+            ->assertInertia(fn (Assert $page) => $page->where('profileComplete', true));
     }
 
     public function testReturnsNotFoundForACompanyTheUserDoesNotBelongTo(): void

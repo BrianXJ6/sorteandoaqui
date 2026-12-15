@@ -5,6 +5,7 @@ namespace Tests\Feature\Models;
 use App\Enums\Companies\CompanyRole;
 use App\Models\Company;
 use App\Models\CompanyMember;
+use App\Models\ReceivingAccount;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -63,5 +64,23 @@ class CompanyTest extends TestCase
         $this->assertFalse($company->isOwnedBy($collaborator));
         $this->assertFalse($company->isOwnedBy($ownerOfAnother));
         $this->assertFalse($company->isOwnedBy(User::factory()->create()));
+    }
+
+    public function testHasTheMinimumProfileOnlyWithAReceivingAccount(): void
+    {
+        $company = Company::factory()->create();
+
+        $this->assertFalse($company->hasMinimumProfile());
+
+        ReceivingAccount::factory()->for($company)->default()->create();
+
+        $this->assertTrue($company->hasMinimumProfile());
+    }
+
+    public function testDoesNotBorrowTheReceivingAccountOfAnotherCompanyForTheMinimumProfile(): void
+    {
+        ReceivingAccount::factory()->default()->create();
+
+        $this->assertFalse(Company::factory()->create()->hasMinimumProfile());
     }
 }
