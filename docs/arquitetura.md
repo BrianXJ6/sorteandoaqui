@@ -44,6 +44,10 @@ nome claro** (ex: `FreeRaffleLimitReached`). O handler converte em erro de
 validação ou toast no Inertia, com mensagem via `__()` (disciplina de i18n do
 `CLAUDE.md`). Não usamos objeto de resultado (sucesso/falha) por padrão.
 
+**Implementado:** toda exceção de domínio estende `App\Exceptions\BusinessRuleViolation`
+(que informa o campo do formulário) e é convertida em erro de validação em `bootstrap/app.php`,
+então vira erro no campo para formulários e 422 para JSON, sem entrar no log de erros.
+
 **Transação:** quem controla é a Action. Operações sensíveis a concorrência,
 como a reserva de número, usam **constraint única no banco + lock**, nunca
 "checa e depois grava" sem proteção (bug do BRRIFAS; ver seção 4 do
@@ -108,7 +112,7 @@ app/
 ├── Models/                  # plano, sem subpastas
 ├── Notifications/<Domínio>/
 ├── Policies/
-├── Services/                # integrações externas (ex: Mercado Pago)
+├── Services/                # integrações e padrões externos (ex: Mercado Pago, BR Code do Pix)
 └── Providers/
 ```
 
@@ -268,7 +272,7 @@ e quando.
 | Pulse | Ignorar por ora (faz sentido com tráfego real) | Pós-lançamento |
 | Ziggy | Ignorar (o Wayfinder já faz esse papel) | — |
 | Sanctum | Ignorar (sem API/app mobile; o Fortify cobre a sessão) | — |
-| `qrcode.react` | Ignorar por ora (o QR do PIX vem do gateway) | Se surgir QR do link da rifa |
+| `qrcode.react` | A decidir: no PIX manual quem gera o texto do QR é o sistema, e a imagem é desenhada na página de compra (a alternativa é o `bacon/bacon-qr-code`, que já vem com o Fortify) | Página de compra |
 | WhatsApp API, agente de IA | Ignorar (fora do MVP) | — |
 
 **Aproveitar do XpandeAI:** um `BaseDTO` abstrato que isola o

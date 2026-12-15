@@ -5,9 +5,10 @@ organizar um sorteio para o seu público. O organizador cria o sorteio, o compra
 recebe os números sem precisar de cadastro, e o pagamento cai direto na conta de quem organiza.
 
 > **Estado do projeto:** em planejamento ativo. A fase de regras de negócio e a de arquitetura
-> estão concluídas e documentadas; o código de domínio (sorteios, compras, pagamentos) ainda não
-> foi escrito. Hoje o repositório tem a base técnica pronta: starter kit, ambiente Docker,
-> padrões de código e pacotes de apoio.
+> estão concluídas e documentadas, e o código de domínio está sendo escrito em fatias pequenas:
+> empresas e membros, contas de recebimento (PIX manual com o BR Code) e cadastro mínimo já
+> existem. Sorteios, números, compras e pagamentos ainda não. As telas novas são provisórias, sem
+> estilo, até existir o design.
 
 ## Stack
 

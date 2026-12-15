@@ -72,8 +72,13 @@ partida. O produto dele (um SaaS multi-tenant para negócios locais) e seu model
 
 Starter kit Laravel 13 + React/Inertia (`laravel/react-starter-kit`) recém-criado, mais
 Laravel Boost, Fortify (auth: login/registro/2FA/passkeys), Wayfinder (helpers de rota
-tipados) e Horizon. **Ainda não existe código de domínio de sorteios** — `app/`, `routes/` e
-`resources/js/` contêm por enquanto só o scaffolding de auth/settings do starter kit.
+tipados) e Horizon.
+
+**Já implementado (Fase 2, em fatias):** empresas e membros (a pessoa física é a própria empresa,
+e a empresa atual vai na URL), contas de recebimento do PIX manual com o gerador do BR Code, e o
+cadastro mínimo (nome de exibição e conta de recebimento). **Ainda não existe** o domínio de
+sorteios, números, compras e pagamentos. As telas novas são provisórias (cruas, sem estilo) até
+existir o design.
 
 As fases de **regras de negócio** e de **arquitetura e convenções** estão concluídas (ver
 `docs/`). A próxima etapa é o código de domínio, em passos pequenos e revisáveis.

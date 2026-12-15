@@ -310,6 +310,12 @@ de cada compra, e o dinheiro vai direto para a conta dele. Não há upload de QR
 um QR estático não carrega o valor e o comprador teria que digitá-lo. A empresa pode ter
 várias contas de recebimento, com uma padrão, e cada sorteio pode usar outra conta.
 
+Detalhes fechados na implementação (2026-12-15): a pessoa escolhe o **tipo da chave** (CPF, CNPJ,
+celular, e-mail ou chave aleatória) e o sistema valida a chave pelo tipo; o QR de cada compra leva
+o código da compra como identificador da transação (`txid`), para o organizador achar o pagamento
+no extrato; só o dono da empresa mexe nas contas (o colaborador não acessa cobrança); a primeira
+conta vira a padrão, e apagar a padrão promove a mais antiga.
+
 **2. Split (recomendado, habilitado automaticamente a quem conectar
 gateway)** — **cada organizador precisa de sua própria conta no gateway**
 (Mercado Pago, candidato principal — confiança do público BR, já é

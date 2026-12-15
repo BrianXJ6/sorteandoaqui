@@ -36,7 +36,7 @@ entra no MVP e em que ordem.
   - [x] Jornada do comprador
 - [x] Tópico 3: ordem das fatias de implementação (lista da Fase 2)
 
-**Fase 2 — Implementação por fatias (próxima, ainda não começou)**
+**Fase 2 — Implementação por fatias (em andamento)**
 
 Ordem definida, pensada para o fluxo do Grátis funcionar de ponta a ponta o quanto antes. Cada
 fatia vira commits pequenos, com testes e Pint verdes:
@@ -45,7 +45,9 @@ fatia vira commits pequenos, com testes e Pint verdes:
 
 - [x] Empresas e membros (pessoa física como própria empresa). A entrada é pela primeira empresa do
       usuário; a última usada vem com o seletor de várias empresas.
-- [ ] Contas de recebimento (PIX manual e geração do QR code) e cadastro mínimo
+- [x] Contas de recebimento (PIX manual e geração do QR code) e cadastro mínimo. Gera o texto do
+      BR Code (o "copia e cola"); desenhar a imagem do QR fica para a página de compra. Foto e
+      descrição da empresa ficam para a página pública.
 - [ ] Sorteio: criação em 3 passos, rascunho, tiers, regras do Grátis e publicação do Grátis
 - [ ] Números e reservas: reserva atômica, limite, expiração e status `under_review`
 - [ ] Página pública do sorteio (dois layouts) e pré-visualização da revisão
@@ -154,8 +156,8 @@ Passos já decididos, na ordem em que acontecem:
      **Mercado Pago** (conexão da conta, para o split, última etapa do MVP).
    - No PIX manual **não há upload de QR code**: o sistema gera o QR code e o "copia e cola"
      com o valor exato de cada compra, e o dinheiro vai direto para a conta do organizador. A
-     baixa do pagamento segue manual, pelo organizador. O formato do PIX (BR Code) será
-     confirmado na pesquisa técnica antes de implementar.
+     baixa do pagamento segue manual, pelo organizador. O formato do PIX (BR Code) foi confirmado
+     nos manuais do Banco Central (ver `pesquisas.md`).
    - Um passo chamado **Recebimento** entra na criação só quando a empresa ainda não tem conta
      de recebimento, ou seja, no primeiro sorteio (4 passos no total). Nos seguintes a conta
      padrão já vem escolhida, e a tela de revisão mostra "Recebendo em: conta X, trocar". O
