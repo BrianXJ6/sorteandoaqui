@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Companies\CompanyProfileController;
 use App\Http\Controllers\Companies\DashboardController;
 use App\Http\Controllers\Companies\DefaultReceivingAccountController;
 use App\Http\Controllers\Companies\EntryController;
@@ -11,6 +12,9 @@ Route::inertia('/', 'welcome')->name('home');
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', EntryController::class)->name('dashboard');
     Route::get('empresas/{company}/painel', DashboardController::class)->name('company.dashboard');
+
+    Route::get('empresas/{company}/perfil', [CompanyProfileController::class, 'edit'])->name('company.profile.edit');
+    Route::patch('empresas/{company}/perfil', [CompanyProfileController::class, 'update'])->name('company.profile.update');
 
     Route::scopeBindings()
         ->prefix('empresas/{company}/recebimento')
