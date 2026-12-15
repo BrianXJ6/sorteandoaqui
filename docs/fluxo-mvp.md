@@ -27,7 +27,7 @@ entra no MVP e em que ordem.
   - [x] Valores padrão:
     - [x] Expiração da reserva: input em horas, padrão de 1 hora, de 1 a 48
     - [x] Limite de reservas por comprador: padrão 10, de 1 até o total do sorteio
-    - [x] Contador do Grátis: mês-calendário, zera no dia 1 de cada mês
+    - [x] Contador do Grátis: mês-calendário, zera no dia 1 de cada mês (no fuso `America/Recife`)
     - [x] Revelação da cota premiada: padrão imediato, o organizador pode trocar
   - [x] Cobrança da taxa de ativação: PIX gerado pela conta Mercado Pago da plataforma, com
         ativação automática por webhook (sem conferência manual)

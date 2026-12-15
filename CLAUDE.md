@@ -166,8 +166,18 @@ sendo escrito.
 **Estado atual:** o idioma padrão já é pt_BR (`APP_LOCALE=pt_BR`, com `en` de fallback). Existem
 `lang/pt_BR/` (auth, pagination, passwords e validation) e `lang/pt_BR.json` (e-mails do framework e
 os toasts do back-end). Ao criar um campo novo em formulário, acrescente o rótulo em
-`validation.attributes`. O texto fixo das telas React do starter kit ainda está em inglês, porque
-o front-end não tem mecanismo de tradução ainda (decisão pendente).
+`validation.attributes`. O texto fixo das telas React do starter kit continua em inglês de
+propósito: elas serão refeitas quando o design existir, e a escolha do mecanismo de tradução do
+front-end fica para essa hora.
+
+## Fuso horário
+
+A aplicação roda em `America/Recife` (variável `APP_TZ`, a mesma que já define o `TZ` do contêiner).
+O fuso vale para o PHP (`config/app.php`) **e** para a sessão do MySQL (`timezone` na conexão em
+`config/database.php`), para o relógio do banco e o do Laravel nunca divergirem. O motivo é de
+negócio: regras como o contador mensal do Grátis zeram em dias do calendário brasileiro, não em dias
+UTC. As colunas são todas `TIMESTAMP`, que o MySQL guarda em UTC, então trocar o fuso não desloca
+dados existentes. Nunca crie coluna `DATETIME` sem decidir o fuso dela antes (ela não converte sozinha).
 
 ## Convenções
 
