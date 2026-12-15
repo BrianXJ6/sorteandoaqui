@@ -194,12 +194,17 @@ return [
     |
     */
     'attributes' => [
+        'city' => 'cidade',
         'code' => 'código',
         'current_password' => 'senha atual',
         'email' => 'e-mail',
+        'holder_name' => 'nome do titular',
+        'make_default' => 'conta padrão',
         'name' => 'nome',
         'password' => 'senha',
         'password_confirmation' => 'confirmação da senha',
+        'pix_key' => 'chave Pix',
+        'pix_key_type' => 'tipo da chave',
         'recovery_code' => 'código de recuperação',
     ],
 ];

@@ -2,6 +2,16 @@
 
 return [
     'receiving_accounts' => [
+        'created' => 'Conta de recebimento cadastrada.',
+        'default_changed' => 'Conta padrão atualizada.',
+        'deleted' => 'Conta de recebimento removida.',
         'pix_key_already_registered' => 'Esta chave Pix já está cadastrada em uma das contas de recebimento.',
+        'invalid_pix_key' => [
+            'cpf' => 'Informe um CPF válido.',
+            'cnpj' => 'Informe um CNPJ válido.',
+            'phone' => 'Informe um celular válido, com DDD.',
+            'email' => 'Informe um e-mail válido, com até 77 caracteres.',
+            'random' => 'Informe uma chave aleatória válida, no formato 123e4567-e12b-12d1-a456-426655440000.',
+        ],
     ],
 ];

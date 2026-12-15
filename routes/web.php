@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Companies\DashboardController;
+use App\Http\Controllers\Companies\DefaultReceivingAccountController;
 use App\Http\Controllers\Companies\EntryController;
+use App\Http\Controllers\Companies\ReceivingAccountController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -9,6 +11,15 @@ Route::inertia('/', 'welcome')->name('home');
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', EntryController::class)->name('dashboard');
     Route::get('empresas/{company}/painel', DashboardController::class)->name('company.dashboard');
+
+    Route::scopeBindings()
+        ->prefix('empresas/{company}/recebimento')
+        ->name('company.receiving-accounts.')
+        ->group(function () {
+            Route::post('/', [ReceivingAccountController::class, 'store'])->name('store');
+            Route::patch('{receivingAccount}/padrao', DefaultReceivingAccountController::class)->name('default');
+            Route::delete('{receivingAccount}', [ReceivingAccountController::class, 'destroy'])->name('destroy');
+        });
 });
 
 require __DIR__.'/settings.php';
