@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'pix_key_types' => [
+        'cpf' => 'CPF',
+        'cnpj' => 'CNPJ',
+        'phone' => 'Celular',
+        'email' => 'E-mail',
+        'random' => 'Chave aleatória',
+    ],
     'receiving_accounts' => [
         'created' => 'Conta de recebimento cadastrada.',
         'default_changed' => 'Conta padrão atualizada.',

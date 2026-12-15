@@ -16,6 +16,16 @@ enum PixKeyType: string
     public const MAX_LENGTH = 77;
 
     /**
+     * Get the name of the key type shown to people.
+     *
+     * @return string
+     */
+    public function label(): string
+    {
+        return __('payments.pix_key_types.'.$this->value);
+    }
+
+    /**
      * Convert a Pix key typed by a person into the format that is stored and sent in the BR Code.
      *
      * @param string $key

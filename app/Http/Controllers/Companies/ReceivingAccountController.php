@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Companies;
 
 use App\Actions\Payments\CreateReceivingAccountAction;
 use App\Actions\Payments\DeleteReceivingAccountAction;
+use App\Enums\Payments\PixKeyType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Companies\StoreReceivingAccountRequest;
 use App\Models\Company;
@@ -11,9 +12,39 @@ use App\Models\ReceivingAccount;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class ReceivingAccountController extends Controller
 {
+    /**
+     * List the receiving accounts of the company, the default one first.
+     *
+     * @param \App\Models\Company $company
+     *
+     * @return \Inertia\Response
+     */
+    public function index(Company $company): Response
+    {
+        Gate::authorize('viewAny', [ReceivingAccount::class, $company]);
+
+        return Inertia::render('receiving-accounts/index', [
+            'company' => $company->only(['name', 'slug']),
+            'accounts' => $company->receivingAccounts()
+                ->orderByDesc('is_default')
+                ->orderBy('id')
+                ->get()
+                ->map(fn (ReceivingAccount $account): array => [
+                    ...$account->only(['id', 'name', 'pix_key', 'holder_name', 'city', 'is_default']),
+                    'pix_key_type_label' => $account->pix_key_type->label(),
+                ])
+                ->all(),
+            'pixKeyTypes' => array_map(
+                fn (PixKeyType $type): array => ['value' => $type->value, 'label' => $type->label()],
+                PixKeyType::cases(),
+            ),
+        ]);
+    }
+
     /**
      * Register a receiving account for the company.
      *

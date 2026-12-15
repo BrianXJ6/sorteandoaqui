@@ -16,6 +16,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->prefix('empresas/{company}/recebimento')
         ->name('company.receiving-accounts.')
         ->group(function () {
+            Route::get('/', [ReceivingAccountController::class, 'index'])->name('index');
             Route::post('/', [ReceivingAccountController::class, 'store'])->name('store');
             Route::patch('{receivingAccount}/padrao', DefaultReceivingAccountController::class)->name('default');
             Route::delete('{receivingAccount}', [ReceivingAccountController::class, 'destroy'])->name('destroy');

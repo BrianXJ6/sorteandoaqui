@@ -8,6 +8,7 @@ use App\Models\ReceivingAccount;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
+use Inertia\Testing\AssertableInertia as Assert;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -21,6 +22,7 @@ class ReceivingAccountControllerTest extends TestCase
     public static function endpoints(): array
     {
         return [
+            'list' => ['index'],
             'register' => ['store'],
             'make default' => ['default'],
             'delete' => ['destroy'],
@@ -62,6 +64,39 @@ class ReceivingAccountControllerTest extends TestCase
             'city too long for the BR Code' => [['city' => str_repeat('a', 16)], 'city'],
             'city without letters' => [['city' => '123'], 'city'],
         ];
+    }
+
+    public function testListsTheAccountsOfTheCompanyWithTheDefaultFirst(): void
+    {
+        [$owner, $company] = $this->ownerWithCompany();
+        $first = ReceivingAccount::factory()->for($company)->create(['name' => 'Conta antiga']);
+        $default = ReceivingAccount::factory()->for($company)->default()->create(['name' => 'Conta padrão']);
+        ReceivingAccount::factory()->create(['name' => 'Conta de outra empresa']);
+
+        $this->actingAs($owner)
+            ->get(route('company.receiving-accounts.index', $company))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('receiving-accounts/index')
+                ->where('company.slug', $company->slug)
+                ->has('accounts', 2)
+                ->where('accounts.0.id', $default->id)
+                ->where('accounts.0.is_default', true)
+                ->where('accounts.0.pix_key_type_label', 'Chave aleatória')
+                ->where('accounts.1.id', $first->id)
+                ->where('accounts.1.is_default', false));
+    }
+
+    public function testOffersTheKeyTypesWithTheirLabels(): void
+    {
+        [$owner, $company] = $this->ownerWithCompany();
+
+        $this->actingAs($owner)
+            ->get(route('company.receiving-accounts.index', $company))
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('pixKeyTypes', 5)
+                ->where('pixKeyTypes.0', ['value' => 'cpf', 'label' => 'CPF'])
+                ->where('pixKeyTypes.2', ['value' => 'phone', 'label' => 'Celular']));
     }
 
     public function testRegistersTheFirstAccountAsTheDefault(): void
@@ -267,6 +302,7 @@ class ReceivingAccountControllerTest extends TestCase
         }
 
         return match ($endpoint) {
+            'index' => $this->get(route('company.receiving-accounts.index', $company)),
             'store' => $this->post(route('company.receiving-accounts.store', $company), $this->payload()),
             'default' => $this->patch(route('company.receiving-accounts.default', [$company, $account])),
             'destroy' => $this->delete(route('company.receiving-accounts.destroy', [$company, $account])),
