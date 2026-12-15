@@ -51,4 +51,17 @@ class CompanyTest extends TestCase
             $collaborator->id => CompanyRole::Collaborator,
         ], $roles);
     }
+
+    public function testRecognizesTheOwnerButNotACollaboratorNorAStranger(): void
+    {
+        $company = Company::factory()->create();
+        $owner = CompanyMember::factory()->owner()->for($company)->create()->user;
+        $collaborator = CompanyMember::factory()->for($company)->create()->user;
+        $ownerOfAnother = CompanyMember::factory()->owner()->create()->user;
+
+        $this->assertTrue($company->isOwnedBy($owner));
+        $this->assertFalse($company->isOwnedBy($collaborator));
+        $this->assertFalse($company->isOwnedBy($ownerOfAnother));
+        $this->assertFalse($company->isOwnedBy(User::factory()->create()));
+    }
 }

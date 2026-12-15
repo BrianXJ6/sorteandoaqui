@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Companies\CompanyRole;
 use Database\Factories\CompanyFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -44,6 +45,21 @@ class Company extends Model
             ->using(CompanyMember::class)
             ->withPivot('role')
             ->withTimestamps();
+    }
+
+    /**
+     * Determine whether the user is an owner of the company.
+     *
+     * @param \App\Models\User $user
+     *
+     * @return bool
+     */
+    public function isOwnedBy(User $user): bool
+    {
+        return $this->members()
+            ->wherePivot('role', CompanyRole::Owner)
+            ->whereKey($user->getKey())
+            ->exists();
     }
 
     /**
