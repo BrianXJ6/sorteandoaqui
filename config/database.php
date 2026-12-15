@@ -55,6 +55,7 @@ return [
             'unix_socket' => env('DB_SOCKET', ''),
             'charset' => env('DB_CHARSET', 'utf8mb4'),
             'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),
+            'timezone' => env('APP_TZ', 'America/Recife'),
             'prefix' => '',
             'prefix_indexes' => true,
             'strict' => true,
