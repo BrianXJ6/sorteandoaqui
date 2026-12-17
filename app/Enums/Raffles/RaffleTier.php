@@ -19,6 +19,16 @@ enum RaffleTier: string
     public const FREE_MAX_NUMBERS = 10;
 
     /**
+     * How many Free raffles a company can have published at the same time.
+     */
+    public const FREE_MAX_ACTIVE = 1;
+
+    /**
+     * How many Free raffles a company can publish in a calendar month.
+     */
+    public const FREE_MAX_PER_MONTH = 3;
+
+    /**
      * Largest potential revenue of a Basic raffle: R$ 10.000, in cents.
      */
     public const BASIC_MAX_REVENUE_CENTS = 1_000_000;
