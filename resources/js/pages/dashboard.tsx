@@ -1,6 +1,8 @@
 import { Head, Link } from '@inertiajs/react';
 import CompanyProfileController from '@/actions/App/Http/Controllers/Companies/CompanyProfileController';
 import ReceivingAccountController from '@/actions/App/Http/Controllers/Companies/ReceivingAccountController';
+import RaffleController from '@/actions/App/Http/Controllers/Raffles/RaffleController';
+import RaffleDetailsController from '@/actions/App/Http/Controllers/Raffles/RaffleDetailsController';
 import { PlaceholderPattern } from '@/components/ui/placeholder-pattern';
 import { dashboard } from '@/routes';
 
@@ -11,18 +13,60 @@ type Props = {
     };
     canManage: boolean;
     profileComplete: boolean;
+    raffles: {
+        id: number;
+        prize_name: string;
+        status_label: string;
+        tier_label: string | null;
+    }[];
 };
 
 export default function Dashboard({
     company,
     canManage,
     profileComplete,
+    raffles,
 }: Props) {
     return (
         <>
             <Head title="Dashboard" />
             <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
                 <h1 className="text-xl font-semibold">{company.name}</h1>
+                {raffles.length === 0 ? (
+                    <div>
+                        <p>Você ainda não possui nenhum sorteio ativo.</p>
+                        <Link
+                            href={RaffleDetailsController.create(company.slug)}
+                        >
+                            Criar meu primeiro sorteio grátis
+                        </Link>
+                    </div>
+                ) : (
+                    <div>
+                        <Link
+                            href={RaffleDetailsController.create(company.slug)}
+                        >
+                            Novo sorteio
+                        </Link>
+                        <ul>
+                            {raffles.map((raffle) => (
+                                <li key={raffle.id}>
+                                    <Link
+                                        href={RaffleController.show({
+                                            company: company.slug,
+                                            raffle: raffle.id,
+                                        })}
+                                    >
+                                        {raffle.prize_name}
+                                    </Link>{' '}
+                                    · {raffle.status_label}
+                                    {raffle.tier_label &&
+                                        ` · ${raffle.tier_label}`}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
                 {canManage && !profileComplete && (
                     <p>
                         Complete seu perfil: cadastre uma conta de recebimento

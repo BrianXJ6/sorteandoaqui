@@ -4,6 +4,10 @@ return [
     'draft_saved' => 'Rascunho salvo.',
     'published' => 'Seu sorteio está no ar.',
     'receiving_account_changed' => 'Conta de recebimento do sorteio atualizada.',
+    'statuses' => [
+        'draft' => 'Rascunho',
+        'active' => 'No ar',
+    ],
     'tiers' => [
         'free' => 'Grátis',
         'basic' => 'Básica',

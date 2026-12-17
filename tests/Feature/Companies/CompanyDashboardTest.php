@@ -5,6 +5,7 @@ namespace Tests\Feature\Companies;
 use App\Enums\Companies\CompanyRole;
 use App\Models\Company;
 use App\Models\CompanyMember;
+use App\Models\Raffle;
 use App\Models\ReceivingAccount;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -62,6 +63,35 @@ class CompanyDashboardTest extends TestCase
                 ->component('dashboard')
                 ->where('company.name', 'Padaria do Zé')
                 ->where('company.slug', $company->slug));
+    }
+
+    public function testListsNoRafflesForACompanyThatHasNone(): void
+    {
+        $member = CompanyMember::factory()->owner()->create();
+
+        $this->actingAs($member->user)
+            ->get(route('company.dashboard', $member->company))
+            ->assertInertia(fn (Assert $page) => $page->has('raffles', 0));
+    }
+
+    public function testListsTheRafflesOfTheCompanyNewestFirstWithTheirStatus(): void
+    {
+        $member = CompanyMember::factory()->create();
+        $company = $member->company;
+        $older = Raffle::factory()->active()->for($company)->create(['prize_name' => 'Cesta']);
+        $newer = Raffle::factory()->firstStepOnly()->for($company)->create(['prize_name' => 'Carro']);
+        Raffle::factory()->create(['prize_name' => 'De outra empresa']);
+
+        $this->actingAs($member->user)
+            ->get(route('company.dashboard', $company))
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('raffles', 2)
+                ->where('raffles.0.id', $newer->id)
+                ->where('raffles.0.status_label', 'Rascunho')
+                ->where('raffles.0.tier_label', null)
+                ->where('raffles.1.id', $older->id)
+                ->where('raffles.1.status_label', 'No ar')
+                ->where('raffles.1.tier_label', 'Grátis'));
     }
 
     public function testOnlyTheOwnerIsToldToManageTheCompany(): void
