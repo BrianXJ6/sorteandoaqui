@@ -5,6 +5,7 @@ use App\Http\Controllers\Companies\DashboardController;
 use App\Http\Controllers\Companies\DefaultReceivingAccountController;
 use App\Http\Controllers\Companies\EntryController;
 use App\Http\Controllers\Companies\ReceivingAccountController;
+use App\Http\Controllers\Raffles\RaffleDetailsController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -15,6 +16,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('empresas/{company}/perfil', [CompanyProfileController::class, 'edit'])->name('company.profile.edit');
     Route::patch('empresas/{company}/perfil', [CompanyProfileController::class, 'update'])->name('company.profile.update');
+
+    Route::scopeBindings()
+        ->prefix('empresas/{company}/sorteios')
+        ->name('company.raffles.')
+        ->group(function () {
+            Route::get('novo', [RaffleDetailsController::class, 'create'])->name('create');
+            Route::post('/', [RaffleDetailsController::class, 'store'])->name('store');
+            Route::get('{raffle}/detalhes', [RaffleDetailsController::class, 'edit'])->name('details.edit');
+            Route::patch('{raffle}/detalhes', [RaffleDetailsController::class, 'update'])->name('details.update');
+        });
 
     Route::scopeBindings()
         ->prefix('empresas/{company}/recebimento')
