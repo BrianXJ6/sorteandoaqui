@@ -7,4 +7,41 @@ enum RaffleTier: string
     case Free = 'free';
     case Basic = 'basic';
     case Advanced = 'advanced';
+
+    /**
+     * Largest potential revenue of a Free raffle: R$ 1.000, in cents.
+     */
+    public const FREE_MAX_REVENUE_CENTS = 100_000;
+
+    /**
+     * Largest quantity of numbers of a Free raffle.
+     */
+    public const FREE_MAX_NUMBERS = 10;
+
+    /**
+     * Largest potential revenue of a Basic raffle: R$ 10.000, in cents.
+     */
+    public const BASIC_MAX_REVENUE_CENTS = 1_000_000;
+
+    /**
+     * Classify a raffle by its potential revenue, which is the price of a number times the quantity
+     * of numbers. The Free tier needs both limits, the value and the quantity, so a cheap raffle with
+     * more than 10 numbers is already a Basic one. The limits belong to the tier, so a revenue exactly
+     * on a limit stays in the lower tier.
+     *
+     * @param int $totalNumbers
+     * @param int $numberPriceCents
+     *
+     * @return self
+     */
+    public static function classify(int $totalNumbers, int $numberPriceCents): self
+    {
+        $revenueCents = $totalNumbers * $numberPriceCents;
+
+        if ($revenueCents <= self::FREE_MAX_REVENUE_CENTS && $totalNumbers <= self::FREE_MAX_NUMBERS) {
+            return self::Free;
+        }
+
+        return $revenueCents <= self::BASIC_MAX_REVENUE_CENTS ? self::Basic : self::Advanced;
+    }
 }
