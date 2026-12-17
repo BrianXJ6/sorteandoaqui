@@ -201,6 +201,8 @@ return [
         'email' => 'e-mail',
         'holder_name' => 'nome do titular',
         'make_default' => 'conta padrão',
+        'modality' => 'modalidade',
+        'number_price' => 'valor por número',
         'name' => 'nome',
         'password' => 'senha',
         'password_confirmation' => 'confirmação da senha',
@@ -208,5 +210,6 @@ return [
         'prize_name' => 'prêmio',
         'pix_key_type' => 'tipo da chave',
         'recovery_code' => 'código de recuperação',
+        'total_numbers' => 'quantidade de números',
     ],
 ];

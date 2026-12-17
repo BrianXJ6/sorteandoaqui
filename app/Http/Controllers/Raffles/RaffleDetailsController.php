@@ -34,7 +34,7 @@ class RaffleDetailsController extends Controller
     }
 
     /**
-     * Start the draft of a raffle and go on to its next step.
+     * Start the draft of a raffle and go on to the second step.
      *
      * @param \App\Http\Requests\Raffles\StoreRaffleRequest $request
      * @param \App\Models\Company $company
@@ -51,7 +51,7 @@ class RaffleDetailsController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('raffles.draft_saved')]);
 
-        return to_route('company.raffles.details.edit', [$company, $raffle]);
+        return to_route('company.raffles.numbers.edit', [$company, $raffle]);
     }
 
     /**
@@ -76,7 +76,7 @@ class RaffleDetailsController extends Controller
     }
 
     /**
-     * Change the prize and the description of a raffle.
+     * Change the prize and the description of a raffle and go on to the second step.
      *
      * @param \App\Http\Requests\Raffles\UpdateRaffleDetailsRequest $request
      * @param \App\Models\Company $company
@@ -95,6 +95,6 @@ class RaffleDetailsController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('raffles.draft_saved')]);
 
-        return back();
+        return to_route('company.raffles.numbers.edit', [$company, $raffle]);
     }
 }

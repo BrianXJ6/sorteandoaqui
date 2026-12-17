@@ -71,7 +71,7 @@ class RaffleDetailsControllerTest extends TestCase
         }
     }
 
-    public function testStartsTheDraftWithTheCompanyDefaultAccountAndGoesToItsEdition(): void
+    public function testStartsTheDraftWithTheCompanyDefaultAccountAndGoesToTheSecondStep(): void
     {
         [$user, $company] = $this->memberWithCompany();
         $default = ReceivingAccount::factory()->for($company)->default()->create();
@@ -82,7 +82,7 @@ class RaffleDetailsControllerTest extends TestCase
         ]);
 
         $raffle = $company->raffles()->firstOrFail();
-        $response->assertRedirect(route('company.raffles.details.edit', [$company, $raffle]));
+        $response->assertRedirect(route('company.raffles.numbers.edit', [$company, $raffle]));
         $this->assertSame('Cesta de café', $raffle->prize_name);
         $this->assertSame(RaffleStatus::Draft, $raffle->status);
         $this->assertSame($default->id, $raffle->receiving_account_id);
@@ -147,7 +147,7 @@ class RaffleDetailsControllerTest extends TestCase
                 'description' => 'Nova',
             ])
             ->assertSessionHasNoErrors()
-            ->assertRedirect();
+            ->assertRedirect(route('company.raffles.numbers.edit', [$company, $raffle]));
 
         $this->assertSame('Cesta de café', $raffle->fresh()->prize_name);
         $this->assertSame('Nova', $raffle->fresh()->description);

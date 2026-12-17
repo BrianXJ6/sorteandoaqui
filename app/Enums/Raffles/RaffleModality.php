@@ -14,6 +14,16 @@ enum RaffleModality: string
     public const FIXED_NUMBERS_MAX = 100;
 
     /**
+     * Get the name of the modality shown to people.
+     *
+     * @return string
+     */
+    public function label(): string
+    {
+        return __('raffles.modalities.'.$this->value);
+    }
+
+    /**
      * Get the modalities a raffle can have, given its quantity of numbers and its tier. The Free
      * tier is always of fixed numbers, and above the grid limit only random quotas are allowed.
      *

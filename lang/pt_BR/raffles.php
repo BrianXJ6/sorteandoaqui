@@ -2,6 +2,16 @@
 
 return [
     'draft_saved' => 'Rascunho salvo.',
+    'tiers' => [
+        'free' => 'Grátis',
+        'basic' => 'Básica',
+        'advanced' => 'Avançada',
+    ],
+    'modalities' => [
+        'fixed_numbers' => 'Números fixos (o comprador escolhe os números)',
+        'random_quotas' => 'Cotas aleatórias (o sistema atribui os números)',
+    ],
+    'number_price_out_of_range' => 'O valor por número deve ficar entre R$ 0,01 e R$ 10.000,00.',
     'fields_locked' => 'Este campo não pode mais ser alterado depois que o sorteio é publicado.',
     'modality_not_allowed' => 'Esta modalidade não é permitida para a quantidade de números e o valor informados. '
         .'O sorteio grátis só tem números fixos, e acima de 100 números só existem cotas aleatórias.',
