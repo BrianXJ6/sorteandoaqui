@@ -40,7 +40,7 @@ class RaffleRulesController extends Controller
     }
 
     /**
-     * Set the reservation rules and the expected date of the draw of the raffle.
+     * Set the reservation rules and the expected date of the draw of the raffle and go on to the review.
      *
      * @param \App\Http\Requests\Raffles\UpdateRaffleRulesRequest $request
      * @param \App\Models\Company $company
@@ -59,6 +59,6 @@ class RaffleRulesController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('raffles.draft_saved')]);
 
-        return back();
+        return to_route('company.raffles.show', [$company, $raffle]);
     }
 }

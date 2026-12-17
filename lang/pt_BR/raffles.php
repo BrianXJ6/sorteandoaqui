@@ -2,6 +2,8 @@
 
 return [
     'draft_saved' => 'Rascunho salvo.',
+    'published' => 'Seu sorteio está no ar.',
+    'receiving_account_changed' => 'Conta de recebimento do sorteio atualizada.',
     'tiers' => [
         'free' => 'Grátis',
         'basic' => 'Básica',

@@ -124,6 +124,21 @@ class Raffle extends Model
     }
 
     /**
+     * Get the potential revenue of the raffle in cents, which is the price of a number times the
+     * quantity of numbers, or null while the second step is not done.
+     *
+     * @return int|null
+     */
+    public function potentialRevenueCents(): ?int
+    {
+        if ($this->total_numbers === null || $this->number_price_cents === null) {
+            return null;
+        }
+
+        return $this->total_numbers * $this->number_price_cents;
+    }
+
+    /**
      * Load the current state of the raffle and lock its row until the end of the transaction, so a
      * rule that depends on that state cannot be bypassed by a concurrent request, such as changing
      * the price at the same time the raffle is published.

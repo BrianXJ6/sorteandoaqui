@@ -36,7 +36,7 @@ class RaffleNumbersController extends Controller
                 'number_price' => $raffle->number_price_cents === null ? null : $this->formatReais($raffle->number_price_cents),
                 'modality' => $raffle->modality?->value,
                 'tier_label' => $raffle->tier?->label(),
-                'potential_revenue' => $raffle->tier === null ? null : $this->formatReais($raffle->total_numbers * $raffle->number_price_cents),
+                'potential_revenue' => $raffle->potentialRevenueCents() === null ? null : $this->formatReais($raffle->potentialRevenueCents()),
                 'locked' => ! $raffle->isDraft(),
             ],
             'modalities' => array_map(

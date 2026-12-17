@@ -96,7 +96,8 @@ class RaffleRulesControllerTest extends TestCase
                 'max_simultaneous_reservations' => '5',
                 'expected_draw_date' => '2027-03-10',
             ]))
-            ->assertSessionHasNoErrors();
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('company.raffles.show', [$company, $raffle]));
 
         $fresh = $raffle->fresh();
         $this->assertSame(24, $fresh->reservation_expiry_hours);
