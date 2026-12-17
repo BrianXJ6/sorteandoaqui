@@ -67,7 +67,7 @@ class RaffleNumbersController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('raffles.draft_saved')]);
 
-        return back();
+        return to_route('company.raffles.rules.edit', [$company, $raffle]);
     }
 
     /**

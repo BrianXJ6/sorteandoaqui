@@ -7,6 +7,7 @@ use App\Http\Controllers\Companies\EntryController;
 use App\Http\Controllers\Companies\ReceivingAccountController;
 use App\Http\Controllers\Raffles\RaffleDetailsController;
 use App\Http\Controllers\Raffles\RaffleNumbersController;
+use App\Http\Controllers\Raffles\RaffleRulesController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -28,6 +29,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::patch('{raffle}/detalhes', [RaffleDetailsController::class, 'update'])->name('details.update');
             Route::get('{raffle}/numeros', [RaffleNumbersController::class, 'edit'])->name('numbers.edit');
             Route::patch('{raffle}/numeros', [RaffleNumbersController::class, 'update'])->name('numbers.update');
+            Route::get('{raffle}/regras', [RaffleRulesController::class, 'edit'])->name('rules.edit');
+            Route::patch('{raffle}/regras', [RaffleRulesController::class, 'update'])->name('rules.update');
         });
 
     Route::scopeBindings()

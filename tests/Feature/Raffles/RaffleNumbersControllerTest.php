@@ -131,7 +131,8 @@ class RaffleNumbersControllerTest extends TestCase
                 'number_price' => '2',
                 'modality' => 'random_quotas',
             ]))
-            ->assertSessionHasNoErrors();
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('company.raffles.rules.edit', [$company, $raffle]));
 
         $fresh = $raffle->fresh();
         $this->assertSame(200, $fresh->total_numbers);

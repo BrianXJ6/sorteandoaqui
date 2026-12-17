@@ -200,7 +200,9 @@ return [
         'description' => 'descrição',
         'email' => 'e-mail',
         'holder_name' => 'nome do titular',
+        'expected_draw_date' => 'data prevista',
         'make_default' => 'conta padrão',
+        'max_simultaneous_reservations' => 'limite de reservas',
         'modality' => 'modalidade',
         'number_price' => 'valor por número',
         'name' => 'nome',
@@ -210,6 +212,7 @@ return [
         'prize_name' => 'prêmio',
         'pix_key_type' => 'tipo da chave',
         'recovery_code' => 'código de recuperação',
+        'reservation_expiry_hours' => 'expiração da reserva',
         'total_numbers' => 'quantidade de números',
     ],
 ];
