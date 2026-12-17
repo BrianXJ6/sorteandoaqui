@@ -67,6 +67,26 @@ class Raffle extends Model
     public const DEFAULT_MAX_SIMULTANEOUS_RESERVATIONS = 10;
 
     /**
+     * Longest name of the main prize, in characters.
+     */
+    public const PRIZE_NAME_MAX_LENGTH = 100;
+
+    /**
+     * Smallest and largest quantity of numbers of a raffle. The documentation does not set them, so they
+     * are technical limits: the largest is the one the legacy system offered.
+     */
+    public const MIN_TOTAL_NUMBERS = 2;
+
+    public const MAX_TOTAL_NUMBERS = 100_000;
+
+    /**
+     * Smallest and largest price of a number, in cents, as technical limits too.
+     */
+    public const MIN_NUMBER_PRICE_CENTS = 1;
+
+    public const MAX_NUMBER_PRICE_CENTS = 1_000_000;
+
+    /**
      * The default values of the attributes of a new raffle, which are the ones of the database.
      *
      * @var array<string, mixed>
@@ -91,6 +111,28 @@ class Raffle extends Model
             'expected_draw_date' => 'date',
             'published_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Determine whether the raffle is still a draft, which is when every field can be changed.
+     *
+     * @return bool
+     */
+    public function isDraft(): bool
+    {
+        return $this->status === RaffleStatus::Draft;
+    }
+
+    /**
+     * Load the current state of the raffle and lock its row until the end of the transaction, so a
+     * rule that depends on that state cannot be bypassed by a concurrent request, such as changing
+     * the price at the same time the raffle is published.
+     *
+     * @return static
+     */
+    public function reloadLocked(): static
+    {
+        return static::query()->whereKey($this->getKey())->lockForUpdate()->firstOrFail();
     }
 
     /**
