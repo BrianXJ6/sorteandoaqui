@@ -63,6 +63,18 @@ class Company extends Model
     }
 
     /**
+     * Determine whether the user belongs to the company with any role.
+     *
+     * @param \App\Models\User $user
+     *
+     * @return bool
+     */
+    public function hasMember(User $user): bool
+    {
+        return $this->members()->whereKey($user->getKey())->exists();
+    }
+
+    /**
      * Determine whether the company has the minimum profile that a raffle needs to be published:
      * a display name, which always exists because it is required, and a receiving account.
      *

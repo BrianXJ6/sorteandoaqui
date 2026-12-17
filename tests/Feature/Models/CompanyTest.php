@@ -83,4 +83,16 @@ class CompanyTest extends TestCase
 
         $this->assertFalse(Company::factory()->create()->hasMinimumProfile());
     }
+
+    public function testRecognizesAMemberWithAnyRoleButNotAStranger(): void
+    {
+        $company = Company::factory()->create();
+        $owner = CompanyMember::factory()->owner()->for($company)->create()->user;
+        $collaborator = CompanyMember::factory()->for($company)->create()->user;
+
+        $this->assertTrue($company->hasMember($owner));
+        $this->assertTrue($company->hasMember($collaborator));
+        $this->assertFalse($company->hasMember(CompanyMember::factory()->owner()->create()->user));
+        $this->assertFalse($company->hasMember(User::factory()->create()));
+    }
 }
