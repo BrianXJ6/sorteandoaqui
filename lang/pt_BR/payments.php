@@ -12,6 +12,7 @@ return [
         'created' => 'Conta de recebimento cadastrada.',
         'default_changed' => 'Conta padrão atualizada.',
         'deleted' => 'Conta de recebimento removida.',
+        'in_use' => 'Esta conta recebe o dinheiro de um sorteio que está no ar e não pode ser removida.',
         'pix_key_already_registered' => 'Esta chave Pix já está cadastrada em uma das contas de recebimento.',
         'invalid_pix_key' => [
             'cpf' => 'Informe um CPF válido.',

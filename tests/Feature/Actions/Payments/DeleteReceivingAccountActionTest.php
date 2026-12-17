@@ -3,7 +3,9 @@
 namespace Tests\Feature\Actions\Payments;
 
 use App\Actions\Payments\DeleteReceivingAccountAction;
+use App\Exceptions\Payments\ReceivingAccountInUse;
 use App\Models\Company;
+use App\Models\Raffle;
 use App\Models\ReceivingAccount;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -64,5 +66,44 @@ class DeleteReceivingAccountActionTest extends TestCase
 
         $this->assertFalse($other->fresh()->is_default);
         $this->assertDatabaseHas('receiving_accounts', ['id' => $other->id]);
+    }
+
+    public function testDoesNotDeleteAnAccountThatAPublishedRaffleUses(): void
+    {
+        $account = ReceivingAccount::factory()->default()->create();
+        Raffle::factory()->active()->for($account->company)->create(['receiving_account_id' => $account->id]);
+
+        try {
+            app(DeleteReceivingAccountAction::class)->handle($account);
+
+            $this->fail('An account used by a published raffle was deleted.');
+        } catch (ReceivingAccountInUse $exception) {
+            $this->assertSame('receiving_account', $exception->field());
+        }
+
+        $this->assertDatabaseHas('receiving_accounts', ['id' => $account->id]);
+    }
+
+    public function testDetachesTheDraftsThatPointToTheDeletedAccount(): void
+    {
+        $account = ReceivingAccount::factory()->default()->create();
+        $draft = Raffle::factory()->for($account->company)->create(['receiving_account_id' => $account->id]);
+
+        app(DeleteReceivingAccountAction::class)->handle($account);
+
+        $this->assertDatabaseMissing('receiving_accounts', ['id' => $account->id]);
+        $this->assertNull($draft->fresh()->receiving_account_id);
+    }
+
+    public function testKeepsTheRafflesThatUseAnotherAccount(): void
+    {
+        $company = Company::factory()->create();
+        $default = ReceivingAccount::factory()->for($company)->default()->create();
+        $other = ReceivingAccount::factory()->for($company)->create();
+        $raffle = Raffle::factory()->active()->for($company)->create(['receiving_account_id' => $default->id]);
+
+        app(DeleteReceivingAccountAction::class)->handle($other);
+
+        $this->assertSame($default->id, $raffle->fresh()->receiving_account_id);
     }
 }

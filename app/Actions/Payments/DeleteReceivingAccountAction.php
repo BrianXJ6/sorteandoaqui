@@ -2,6 +2,8 @@
 
 namespace App\Actions\Payments;
 
+use App\Enums\Raffles\RaffleStatus;
+use App\Exceptions\Payments\ReceivingAccountInUse;
 use App\Models\Company;
 use App\Models\ReceivingAccount;
 use Illuminate\Support\Facades\DB;
@@ -9,18 +11,28 @@ use Illuminate\Support\Facades\DB;
 class DeleteReceivingAccountAction
 {
     /**
-     * Delete the account. When it was the default one and the company still has other accounts,
+     * Delete the account. An account that receives the money of a published raffle cannot be deleted,
+     * while the drafts that point to it are left without an account, because the default one is used
+     * when they are published. When it was the default one and the company still has other accounts,
      * the oldest of them becomes the default, so a company with accounts always has a default.
      * The company row is locked so a concurrent change cannot leave the company without one.
      *
      * @param \App\Models\ReceivingAccount $account
      *
      * @return void
+     *
+     * @throws \App\Exceptions\Payments\ReceivingAccountInUse
      */
     public function handle(ReceivingAccount $account): void
     {
         DB::transaction(function () use ($account): void {
             Company::query()->whereKey($account->company_id)->lockForUpdate()->firstOrFail();
+
+            if ($account->raffles()->where('status', RaffleStatus::Active)->exists()) {
+                throw new ReceivingAccountInUse();
+            }
+
+            $account->raffles()->update(['receiving_account_id' => null]);
 
             $account->delete();
 
