@@ -37,7 +37,8 @@ monetização abaixo).
 **Modelo de monetização (3 tipos de rifa, classificados automaticamente pelo faturamento
 potencial = valor por número × quantidade):**
 
-- **Grátis** (até R$ 1.000): só números fixos, até 10 números; 1 ativa por vez, máx. 3 por mês.
+- **Grátis** (até R$ 1.000 **e** até 10 números): só números fixos; 1 ativa por vez, máx. 3 por mês.
+  Faturamento até R$ 1.000 com mais de 10 números já é Básica.
 - **Básica** (até R$ 10.000): números fixos ou cotas aleatórias; taxa única de ativação por faixa.
 - **Avançada** (acima de R$ 10.000, sem teto): mesma mecânica, faixas de taxa maiores.
 - A taxa de ativação é sempre avulsa, por rifa. Assinatura com créditos de ativação é uma

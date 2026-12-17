@@ -109,6 +109,11 @@ número ficar preso por quem não paga.
   rifa como Básica ou Avançada — não é uma escolha livre do dono, é
   derivado do valor por número × quantidade de números no momento da
   criação.
+- **O Grátis exige as duas condições (decidido, 2026-12-17):** faturamento potencial até
+  R$ 1.000 **e** até 10 números fixos. Um sorteio com faturamento até R$ 1.000 mas com mais de
+  10 números (por exemplo, 200 cotas de R$ 2) é **Básica** e paga a primeira taxa da tabela
+  (R$ 100). Assim o Grátis continua sendo só o tier de teste, e o sorteio de cotas, mesmo barato,
+  paga a taxa.
 - Faturamento potencial acima de R$ 10.000 **obriga** a rifa a ser Avançada
   (não é opcional) — motivo: acima desse valor, custodiar o dinheiro de
   vendas na nossa própria conta antes de repassar ao dono passa a ser um
