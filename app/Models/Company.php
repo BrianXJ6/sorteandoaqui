@@ -74,6 +74,16 @@ class Company extends Model
     }
 
     /**
+     * Get the raffles that the company organizes.
+     *
+     * @return HasMany<Raffle, $this>
+     */
+    public function raffles(): HasMany
+    {
+        return $this->hasMany(Raffle::class);
+    }
+
+    /**
      * Get the accounts where the company receives the money of its sales.
      *
      * @return HasMany<ReceivingAccount, $this>
