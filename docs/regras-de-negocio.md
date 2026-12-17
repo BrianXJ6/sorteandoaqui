@@ -486,6 +486,21 @@ quantidade depois.
 Se for preciso corrigir um campo travado por erro, o Suporte faz isso com
 registro de auditoria (seção 7).
 
+**Detalhes fechados na implementação do sorteio (2026-12-17):**
+- O **nome do prêmio principal trava na publicação** (faz parte da estrutura de premiação), e a
+  descrição continua editável. A conta de recebimento do sorteio só muda enquanto ele é rascunho.
+- Limites técnicos, ajustáveis: de 2 a 100.000 números, de R$ 0,01 a R$ 10.000,00 por número e
+  descrição de até 2.000 caracteres.
+- O limite de 3 Grátis por mês conta os sorteios **publicados** no mês-calendário (fuso de Recife).
+  Na publicação, o limite mensal é checado antes do "1 no ar por vez", porque encerrar o ativo
+  não ajudaria quando o mensal já foi atingido.
+- Dono e colaborador gerenciam os sorteios; só o dono mexe nas contas de recebimento. O sorteio
+  nasce com a conta padrão da empresa e a troca fica na tela de revisão.
+- Uma conta que recebe o dinheiro de um sorteio no ar não pode ser apagada. Os rascunhos que a
+  usavam ficam sem conta e passam a usar a padrão na publicação.
+- Enquanto não existe a taxa de ativação, só o Grátis publica. Os sorteios Básica e Avançada
+  ficam em rascunho, com uma mensagem que explica o motivo.
+
 **⚠️ ALERTA JURÍDICO DE ALTA PRIORIDADE — modelo de negócio, não só essa
 feature:** pesquisa jurídica (2026-11-13, duas rodadas) encontrou que a
 base legal de rifas no Brasil (Lei 5.768/1971, hoje sob a Secretaria de

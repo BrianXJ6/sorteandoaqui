@@ -48,7 +48,9 @@ fatia vira commits pequenos, com testes e Pint verdes:
 - [x] Contas de recebimento (PIX manual e geração do QR code) e cadastro mínimo. Gera o texto do
       BR Code (o "copia e cola"); desenhar a imagem do QR fica para a página de compra. Foto e
       descrição da empresa ficam para a página pública.
-- [ ] Sorteio: criação em 3 passos, rascunho, tiers, regras do Grátis e publicação do Grátis
+- [x] Sorteio: criação em 3 passos, rascunho, tiers, regras do Grátis e publicação do Grátis. Ficam
+      de fora, para as fatias deles: fotos do prêmio, taxa de ativação (o sorteio pago fica em
+      rascunho), prêmios extras, pacotes de cotas, link público e pré-visualização real.
 - [ ] Números e reservas: reserva atômica, limite, expiração e status `under_review`
 - [ ] Página pública do sorteio (dois layouts) e pré-visualização da revisão
 - [ ] Compra sem login: identificação, PIX, "Já paguei", página de acesso aos bilhetes e

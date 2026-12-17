@@ -53,6 +53,12 @@ como a reserva de número, usam **constraint única no banco + lock**, nunca
 "checa e depois grava" sem proteção (bug do BRRIFAS; ver seção 4 do
 `docs/regras-de-negocio.md`).
 
+**Regra que depende do estado do registro** (por exemplo, "campo trava depois de publicar"): a Action
+relê o registro **travando a linha** dentro da transação (`Raffle::reloadLocked()`), em vez de confiar
+no objeto que veio da requisição. Sem isso, uma requisição com o rascunho antigo em mãos poderia mudar
+o valor de um sorteio que foi publicado no meio tempo, que é a brecha de pagar a taxa barata e aumentar
+a quantidade depois. Os limites por empresa (Grátis) travam a linha da empresa pelo mesmo motivo.
+
 ### DTO com `spatie/laravel-data`
 
 O pacote entra **só como DTO tipado**; não substitui o FormRequest e não

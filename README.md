@@ -6,8 +6,9 @@ recebe os números sem precisar de cadastro, e o pagamento cai direto na conta d
 
 > **Estado do projeto:** em planejamento ativo. A fase de regras de negócio e a de arquitetura
 > estão concluídas e documentadas, e o código de domínio está sendo escrito em fatias pequenas:
-> empresas e membros, contas de recebimento (PIX manual com o BR Code) e cadastro mínimo já
-> existem. Sorteios, números, compras e pagamentos ainda não. As telas novas são provisórias, sem
+> empresas e membros, contas de recebimento (PIX manual com o BR Code), cadastro mínimo e o
+> sorteio (criação em 3 passos e publicação do Grátis) já existem. Reserva e compra de números,
+> página pública e pagamentos ainda não. As telas novas são provisórias, sem
 > estilo, até existir o design.
 
 ## Stack
