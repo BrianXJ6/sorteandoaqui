@@ -10,9 +10,11 @@ use App\Exceptions\Tickets\NotEnoughQuotas;
 use App\Exceptions\Tickets\NumberOutOfRange;
 use App\Exceptions\Tickets\NumbersUnavailable;
 use App\Exceptions\Tickets\RaffleNotOnSale;
+use App\Exceptions\Tickets\ReservationLimitReached;
 use App\Exceptions\Tickets\ReservationTypeMismatch;
 use App\Models\Purchase;
 use App\Models\Raffle;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -71,6 +73,7 @@ class ReserveNumbersAction
         $numbers = collect($dto->numbers)->map(fn (mixed $number): int => (int) $number)->unique()->sort()->values()->all();
 
         $this->assertInsideTheRaffle($raffle, $numbers);
+        $this->assertWithinTheBuyerLimit($raffle, $dto, count($numbers));
         $this->assertAvailable($raffle, $numbers);
 
         $purchase = $this->createPurchase($raffle, $dto, count($numbers));
@@ -104,6 +107,8 @@ class ReserveNumbersAction
             throw new ReservationTypeMismatch($raffle->modality);
         }
 
+        $this->assertWithinTheBuyerLimit($raffle, $dto, $dto->quantity);
+
         $available = $this->availableQuotas($raffle);
 
         if ($dto->quantity > $available) {
@@ -127,6 +132,64 @@ class ReserveNumbersAction
             + (int) $raffle->purchases()->whereIn('status', PurchaseStatus::unpaid())->sum('quantity');
 
         return max(0, $raffle->total_numbers - $held);
+    }
+
+    /**
+     * Fail when the buyer would hold more than the raffle allows at the same time. It counts everything
+     * that was not paid yet, the reservations and the purchases under review, of the same e-mail or the
+     * same phone in this raffle, so a buyer cannot freeze the stock by reserving and then saying that
+     * the payment was made. A buyer without a phone is matched by the e-mail only.
+     *
+     * @param \App\Models\Raffle $raffle
+     * @param \App\DTOs\Tickets\ReserveNumbersDto $dto
+     * @param int $requested
+     *
+     * @return void
+     *
+     * @throws \App\Exceptions\Tickets\ReservationLimitReached
+     */
+    private function assertWithinTheBuyerLimit(Raffle $raffle, ReserveNumbersDto $dto, int $requested): void
+    {
+        $email = $this->normalizedEmail($dto);
+        $phone = $this->normalizedPhone($dto);
+
+        $held = $raffle->purchases()
+            ->whereIn('status', PurchaseStatus::unpaid())
+            ->where(fn (Builder $query) => $query
+                ->where('buyer_email', $email)
+                ->when($phone !== null, fn (Builder $query) => $query->orWhere('buyer_phone', $phone)))
+            ->get(['status', 'quantity']);
+
+        $reserved = (int) $held->where('status', PurchaseStatus::Reserved)->sum('quantity');
+        $underReview = (int) $held->where('status', PurchaseStatus::UnderReview)->sum('quantity');
+
+        if ($reserved + $underReview + $requested > $raffle->max_simultaneous_reservations) {
+            throw new ReservationLimitReached($reserved, $underReview, $raffle->max_simultaneous_reservations);
+        }
+    }
+
+    /**
+     * Get the e-mail of the buyer in the format that is stored and compared: lower case, without spaces.
+     *
+     * @param \App\DTOs\Tickets\ReserveNumbersDto $dto
+     *
+     * @return string
+     */
+    private function normalizedEmail(ReserveNumbersDto $dto): string
+    {
+        return Str::lower(trim($dto->buyerEmail));
+    }
+
+    /**
+     * Get the phone of the buyer with its digits only, or null when there is none.
+     *
+     * @param \App\DTOs\Tickets\ReserveNumbersDto $dto
+     *
+     * @return string|null
+     */
+    private function normalizedPhone(ReserveNumbersDto $dto): ?string
+    {
+        return $dto->buyerPhone === null ? null : (preg_replace('/\D/', '', $dto->buyerPhone) ?: null);
     }
 
     /**
@@ -188,8 +251,8 @@ class ReserveNumbersAction
     {
         $purchase = $raffle->purchases()->make([
             'buyer_name' => $dto->buyerName,
-            'buyer_email' => Str::lower(trim($dto->buyerEmail)),
-            'buyer_phone' => $dto->buyerPhone === null ? null : (preg_replace('/\D/', '', $dto->buyerPhone) ?: null),
+            'buyer_email' => $this->normalizedEmail($dto),
+            'buyer_phone' => $this->normalizedPhone($dto),
             'quantity' => $quantity,
             'amount_cents' => $quantity * $raffle->number_price_cents,
             'expires_at' => Carbon::now()->addHours($raffle->reservation_expiry_hours),
