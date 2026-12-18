@@ -86,4 +86,27 @@ class RaffleTest extends TestCase
 
         $account->delete();
     }
+
+    public function testNumbersGoFromZeroToTheTotalMinusOne(): void
+    {
+        $raffle = Raffle::factory()->make(['total_numbers' => 100]);
+
+        $this->assertSame(0, Raffle::FIRST_NUMBER);
+        $this->assertSame(99, $raffle->lastNumber());
+    }
+
+    public function testHasNoLastNumberWhileTheQuantityIsNotSet(): void
+    {
+        $this->assertNull(Raffle::factory()->firstStepOnly()->make()->lastNumber());
+    }
+
+    public function testWritesTheNumbersPaddedToTheWidthOfTheLastOne(): void
+    {
+        $this->assertSame('7', Raffle::factory()->make(['total_numbers' => 10])->formatNumber(7));
+        $this->assertSame('07', Raffle::factory()->make(['total_numbers' => 100])->formatNumber(7));
+        $this->assertSame('99', Raffle::factory()->make(['total_numbers' => 100])->formatNumber(99));
+        $this->assertSame('007', Raffle::factory()->make(['total_numbers' => 101])->formatNumber(7));
+        $this->assertSame('007', Raffle::factory()->make(['total_numbers' => 1_000])->formatNumber(7));
+        $this->assertSame('09999', Raffle::factory()->make(['total_numbers' => 100_000])->formatNumber(9_999));
+    }
 }

@@ -88,6 +88,12 @@ class Raffle extends Model
     public const MAX_NUMBER_PRICE_CENTS = 1_000_000;
 
     /**
+     * The first number of a raffle. The numbers go from 0 to the total minus 1, which matches the last
+     * digits of the Federal Lottery that the external draw uses.
+     */
+    public const FIRST_NUMBER = 0;
+
+    /**
      * The default values of the attributes of a new raffle, which are the ones of the database.
      *
      * @var array<string, mixed>
@@ -137,6 +143,29 @@ class Raffle extends Model
         }
 
         return $this->total_numbers * $this->number_price_cents;
+    }
+
+    /**
+     * Get the last number of the raffle, or null while its quantity of numbers is not set.
+     *
+     * @return int|null
+     */
+    public function lastNumber(): ?int
+    {
+        return $this->total_numbers === null ? null : self::FIRST_NUMBER + $this->total_numbers - 1;
+    }
+
+    /**
+     * Write a number the way buyers see it, padded with zeros to the width of the last number, such
+     * as 07 for a raffle of 100 numbers and 007 for one of 1.000.
+     *
+     * @param int $number
+     *
+     * @return string
+     */
+    public function formatNumber(int $number): string
+    {
+        return str_pad((string) $number, strlen((string) $this->lastNumber()), '0', STR_PAD_LEFT);
     }
 
     /**
