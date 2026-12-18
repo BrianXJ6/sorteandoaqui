@@ -72,6 +72,16 @@ referência rápida):
    números, então nunca atinge o limiar). Básica e Avançada podem ser fixo
    ou aleatório, seguindo a regra do limiar acima.
 
+**Numeração dos números (decidido, 2026-12-18):** os números vão de **0 até o total menos 1**, com
+zeros à esquerda até a largura do último (00 a 99 para 100 números, 000 a 999 para 1.000). É o
+formato que casa direto com os últimos dígitos da Loteria Federal, que é como o sorteio externo é
+feito na prática, e é o mesmo do sistema legado.
+
+**Nas cotas aleatórias, a reserva guarda só a quantidade (jornada do comprador):** os números
+sorteados são atribuídos pelo sistema **na baixa do pagamento**, e o comprador só os vê depois de
+pago. A disponibilidade é o total menos os números já atribuídos e menos as quantidades ainda
+reservadas ou em validação.
+
 **Sem tempo real na tela de compra (decidido pro MVP):** nem WebSocket nem
 polling. O grid carrega o estado atual uma vez no load da página; a
 validação de verdade acontece no momento do clique de reservar/comprar —
