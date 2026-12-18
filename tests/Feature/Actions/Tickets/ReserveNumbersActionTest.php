@@ -6,6 +6,7 @@ use App\Actions\Tickets\ReserveNumbersAction;
 use App\DTOs\Tickets\ReserveNumbersDto;
 use App\Enums\Raffles\RaffleModality;
 use App\Enums\Tickets\PurchaseStatus;
+use App\Exceptions\Tickets\NotEnoughQuotas;
 use App\Exceptions\Tickets\NumberOutOfRange;
 use App\Exceptions\Tickets\NumbersUnavailable;
 use App\Exceptions\Tickets\RaffleNotOnSale;
@@ -224,6 +225,101 @@ class ReserveNumbersActionTest extends TestCase
         }
     }
 
+    public function testReservesAQuantityOfQuotasWithoutChoosingNumbers(): void
+    {
+        $this->travelTo(Carbon::parse('2027-01-15 12:00:00'));
+        $raffle = $this->quotaRaffle(['number_price_cents' => 200, 'reservation_expiry_hours' => 2]);
+
+        $purchase = $this->reserveQuotas($raffle, 4);
+
+        $this->assertSame(PurchaseStatus::Reserved, $purchase->status);
+        $this->assertSame(4, $purchase->quantity);
+        $this->assertSame(800, $purchase->amount_cents);
+        $this->assertSame('2027-01-15 14:00:00', $purchase->expires_at->toDateTimeString());
+        $this->assertSame(0, $purchase->tickets()->count());
+    }
+
+    public function testCountsTheAssignedNumbersAndTheUnpaidQuantitiesAsTaken(): void
+    {
+        $raffle = $this->quotaRaffle(['total_numbers' => 10]);
+        $paid = Purchase::factory()->paid()->for($raffle)->create(['quantity' => 3]);
+        foreach ([0, 1, 2] as $number) {
+            Ticket::factory()->for($paid)->create(['number' => $number]);
+        }
+        Purchase::factory()->for($raffle)->create(['quantity' => 2]);
+        Purchase::factory()->underReview()->for($raffle)->create(['quantity' => 1]);
+
+        $this->assertSame(4, $this->reserveQuotas($raffle, 4)->quantity);
+
+        try {
+            $this->reserveQuotas($raffle, 1);
+
+            $this->fail('A quota beyond the total was reserved.');
+        } catch (NotEnoughQuotas $exception) {
+            $this->assertSame('quantity', $exception->field());
+            $this->assertStringContainsString('Não há mais cotas', $exception->getMessage());
+        }
+    }
+
+    public function testTellsHowManyQuotasAreLeftWhenAskedForMore(): void
+    {
+        $raffle = $this->quotaRaffle(['total_numbers' => 10]);
+        Purchase::factory()->for($raffle)->create(['quantity' => 7]);
+
+        try {
+            $this->reserveQuotas($raffle, 4);
+
+            $this->fail('More quotas than the available were reserved.');
+        } catch (NotEnoughQuotas $exception) {
+            $this->assertStringContainsString('Só restam 3 cotas', $exception->getMessage());
+        }
+
+        $this->assertSame(1, Purchase::query()->count());
+    }
+
+    public function testSaysInTheSingularWhenOnlyOneQuotaIsLeft(): void
+    {
+        $raffle = $this->quotaRaffle(['total_numbers' => 10]);
+        Purchase::factory()->for($raffle)->create(['quantity' => 9]);
+
+        $this->expectExceptionMessage('Só resta 1 cota disponível.');
+
+        $this->reserveQuotas($raffle, 2);
+    }
+
+    public function testDoesNotCountExpiredReservationsOrAnotherRaffle(): void
+    {
+        $raffle = $this->quotaRaffle(['total_numbers' => 10]);
+        Purchase::factory()->expired()->for($raffle)->create(['quantity' => 10]);
+        Purchase::factory()->for($this->quotaRaffle(['total_numbers' => 10]))->create(['quantity' => 10]);
+
+        $this->assertSame(10, $this->reserveQuotas($raffle, 10)->quantity);
+    }
+
+    public function testAsksForAQuantityOfAtLeastOne(): void
+    {
+        foreach ([null, 0, -3] as $quantity) {
+            try {
+                $this->reserveQuotas($this->quotaRaffle(), $quantity);
+
+                $this->fail('A reservation without a valid quantity was accepted.');
+            } catch (ReservationTypeMismatch $exception) {
+                $this->assertStringContainsString('quantidade', $exception->getMessage());
+            }
+        }
+    }
+
+    public function testIgnoresChosenNumbersInARaffleOfQuotas(): void
+    {
+        $purchase = app(ReserveNumbersAction::class)->handle(
+            $this->quotaRaffle(),
+            new ReserveNumbersDto('Maria Silva', 'maria@example.com', null, [1, 2, 3], 2),
+        );
+
+        $this->assertSame(2, $purchase->quantity);
+        $this->assertSame(0, $purchase->tickets()->count());
+    }
+
     /**
      * Create a raffle on sale with 10 fixed numbers, from 0 to 9.
      *
@@ -237,6 +333,31 @@ class ReserveNumbersActionTest extends TestCase
             'max_simultaneous_reservations' => 10,
             ...$attributes,
         ]);
+    }
+
+    /**
+     * Create a raffle of random quotas on sale, with 10 quotas unless told otherwise.
+     *
+     * @param array<string, mixed> $attributes
+     */
+    private function quotaRaffle(array $attributes = []): Raffle
+    {
+        return $this->raffle([
+            'modality' => RaffleModality::RandomQuotas,
+            'total_numbers' => 10,
+            ...$attributes,
+        ]);
+    }
+
+    /**
+     * Reserve a quantity of quotas with the action under test.
+     */
+    private function reserveQuotas(Raffle $raffle, ?int $quantity): Purchase
+    {
+        return app(ReserveNumbersAction::class)->handle(
+            $raffle,
+            new ReserveNumbersDto('Maria Silva', 'maria@example.com', null, null, $quantity),
+        );
     }
 
     /**
