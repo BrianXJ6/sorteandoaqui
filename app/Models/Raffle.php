@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\ReloadsLocked;
 use App\Enums\Raffles\RaffleModality;
 use App\Enums\Raffles\RaffleStatus;
 use App\Enums\Raffles\RaffleTier;
@@ -46,6 +47,7 @@ class Raffle extends Model
 {
     /** @use HasFactory<RaffleFactory> */
     use HasFactory;
+    use ReloadsLocked;
 
     /**
      * How long a reserved number is held for the buyer by default, in hours.
@@ -166,18 +168,6 @@ class Raffle extends Model
     public function formatNumber(int $number): string
     {
         return str_pad((string) $number, strlen((string) $this->lastNumber()), '0', STR_PAD_LEFT);
-    }
-
-    /**
-     * Load the current state of the raffle and lock its row until the end of the transaction, so a
-     * rule that depends on that state cannot be bypassed by a concurrent request, such as changing
-     * the price at the same time the raffle is published.
-     *
-     * @return static
-     */
-    public function reloadLocked(): static
-    {
-        return static::query()->whereKey($this->getKey())->lockForUpdate()->firstOrFail();
     }
 
     /**

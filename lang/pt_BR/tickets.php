@@ -10,5 +10,7 @@ return [
         .'Por isso não dá para reservar mais agora: espere o pagamento ser conferido ou a reserva vencer.'
         .'|[1,*] Você já tem :reserved em reserva e :underReview em validação, e o limite é de :limit por vez neste sorteio. '
         .'Você ainda pode reservar :remaining.',
+    'purchase_already_paid' => 'Esta compra já foi paga.',
+    'reservation_expired' => 'Esta reserva venceu e os números voltaram a ficar livres. Faça uma nova reserva.',
     'numbers_unavailable' => '{1} O número :numbers não está mais disponível. Escolha outro.|[2,*] Estes números não estão mais disponíveis: :numbers. Escolha outros.',
 ];

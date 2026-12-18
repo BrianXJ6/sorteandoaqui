@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\ReloadsLocked;
 use App\Enums\Tickets\PurchaseStatus;
 use Database\Factories\PurchaseFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -30,6 +31,7 @@ class Purchase extends Model
 {
     /** @use HasFactory<PurchaseFactory> */
     use HasFactory;
+    use ReloadsLocked;
 
     /**
      * Get the attributes that should be cast.
