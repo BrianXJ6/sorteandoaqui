@@ -51,7 +51,10 @@ fatia vira commits pequenos, com testes e Pint verdes:
 - [x] Sorteio: criação em 3 passos, rascunho, tiers, regras do Grátis e publicação do Grátis. Ficam
       de fora, para as fatias deles: fotos do prêmio, taxa de ativação (o sorteio pago fica em
       rascunho), prêmios extras, pacotes de cotas, link público e pré-visualização real.
-- [ ] Números e reservas: reserva atômica, limite, expiração e status `under_review`
+- [x] Números e reservas: reserva atômica, limite, expiração e status `under_review`. Só o domínio,
+      coberto por testes e validado com processos paralelos no banco real; as telas e os e-mails vêm
+      com a página pública e a compra sem login. A baixa do pagamento já existe como Action, mas a
+      tela do organizador, o "não encontrei" e os lembretes ficam na fatia dele.
 - [ ] Página pública do sorteio (dois layouts) e pré-visualização da revisão
 - [ ] Compra sem login: identificação, PIX, "Já paguei", página de acesso aos bilhetes e
       e-mails em fila

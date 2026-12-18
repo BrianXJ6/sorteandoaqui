@@ -59,6 +59,18 @@ no objeto que veio da requisição. Sem isso, uma requisição com o rascunho an
 o valor de um sorteio que foi publicado no meio tempo, que é a brecha de pagar a taxa barata e aumentar
 a quantidade depois. Os limites por empresa (Grátis) travam a linha da empresa pelo mesmo motivo.
 
+**Ordem das travas:** quando uma Action precisa travar mais de uma linha, trava **primeiro o sorteio e
+depois a compra**, sempre nessa ordem (reserva, baixa e expiração). Duas Actions que travam as mesmas
+linhas em ordens diferentes podem se bloquear mutuamente. O `reloadLocked()` mora no trait
+`ReloadsLocked`, usado por `Raffle` e `Purchase`.
+
+**Como a concorrência foi validada:** os testes automatizados rodam dentro de uma transação e não
+simulam dois compradores reais, então cada regra de disputa tem teste determinístico (inclusive o de
+"cópia antiga do registro"). Além disso, rodamos uma vez um script descartável com dezenas de processos
+PHP disparados juntos contra o MySQL real: 30 compradores disputando 10 números (10 vencem), 40 pedindo
+20 cotas (20 vencem, nada vendido a mais), 20 baixas simultâneas (20 números distintos, sem colisão)
+e "Já paguei" contra a expiração (nenhum estado inconsistente). O script não entra no repositório.
+
 ### DTO com `spatie/laravel-data`
 
 O pacote entra **só como DTO tipado**; não substitui o FormRequest e não

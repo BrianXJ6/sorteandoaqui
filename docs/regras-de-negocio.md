@@ -280,6 +280,27 @@ de `reserved`:
   até o organizador rejeitar. Validar o e-mail de todo comprador estragaria a compra rápida,
   então não se faz.
 
+**Detalhes fechados na implementação das reservas (2026-12-18):**
+- **Compra e bilhete.** A compra agrupa o que um comprador segura (quantidade, valor, status, token e
+  prazo), e o bilhete é um número seguro por uma compra. Número livre é número sem bilhete, então
+  liberar uma reserva é apagar os bilhetes dela. O banco recusa o mesmo número duas vezes no
+  mesmo sorteio, como última barreira.
+- **Números fixos** gravam os números escolhidos na reserva. **Cotas aleatórias** gravam só a
+  quantidade, e os números sorteados são atribuídos na baixa do pagamento, entre os que ninguém segura.
+  A disponibilidade das cotas é o total, menos os números já atribuídos, menos as quantidades
+  reservadas ou em validação.
+- **Limite por comprador.** Conta `reservada` e `em validação` do mesmo e-mail **ou** telefone naquele
+  sorteio (e-mail em minúsculas, telefone só com dígitos; quem não informa telefone é reconhecido pelo
+  e-mail). É checado antes da disponibilidade, e a mensagem diz quanto está reservado, quanto está em
+  validação e quanto ainda pode reservar.
+- **"Já paguei" e baixa** são aceitos mesmo quando o prazo da reserva já passou, desde que a tarefa de
+  expiração ainda não a tenha liberado, porque o comprador pode ter pago nesse intervalo.
+- **Expiração.** Uma tarefa agendada a cada minuto libera só as reservas vencidas. `Em validação` e
+  `paga` nunca expiram.
+- **Em aberto:** quando o pagamento chega **depois** de a reserva ser liberada, o sistema recusa a baixa,
+  porque os números podem já ser de outra pessoa. Por ora esse caso se resolve fora do sistema
+  (devolver o valor ou o comprador reservar de novo). Vale decidir um tratamento melhor com o uso real.
+
 **Liberação manual de reserva:** o dono da rifa ou um `colaborador` da
 conta (papéis definidos no tópico de multi-tenancy) pode ver as reservas
 ativas de uma rifa e liberar manualmente uma reserva antes do job
