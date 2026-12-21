@@ -47,6 +47,19 @@ class Purchase extends Model
     }
 
     /**
+     * Get the identifier that goes in the Pix payment of the purchase, so the organizer can find the payment in
+     * the bank statement: SA and the number of the purchase with zeros, such as SA00000042. It is not the token,
+     * which gives access to the purchase and has to stay secret, and it has only letters and digits, as the Pix
+     * standard requires.
+     *
+     * @return string
+     */
+    public function txid(): string
+    {
+        return 'SA'.str_pad((string) $this->id, 8, '0', STR_PAD_LEFT);
+    }
+
+    /**
      * Get the raffle that the purchase is for.
      *
      * @return BelongsTo<Raffle, $this>
