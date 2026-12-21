@@ -125,7 +125,8 @@ app/
 ├── Http/
 │   ├── Controllers/<Área>/
 │   ├── Middleware/
-│   └── Requests/<Área>/
+│   ├── Requests/<Área>/
+│   └── Resources/<Área>/    # o que sai para a tela, num lugar só (ex: RaffleStorefrontResource)
 ├── Jobs/<Domínio>/
 ├── Models/                  # plano, sem subpastas
 ├── Notifications/<Domínio>/

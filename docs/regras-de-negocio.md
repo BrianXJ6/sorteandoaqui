@@ -301,6 +301,23 @@ de `reserved`:
   porque os números podem já ser de outra pessoa. Por ora esse caso se resolve fora do sistema
   (devolver o valor ou o comprador reservar de novo). Vale decidir um tratamento melhor com o uso real.
 
+**Detalhes fechados na implementação da página pública (2026-12-21):**
+- **Endereço.** `/sorteio/{slug}`, onde o slug é o prêmio escrito como slug mais um sufixo aleatório de seis
+  caracteres (`cesta-de-cafe-k3x9ab`). O sufixo torna o endereço difícil de adivinhar e separa sorteios do mesmo
+  prêmio. O slug nasce com o rascunho e **nunca muda**, mesmo que o texto do prêmio seja editado, para os
+  links já compartilhados continuarem valendo. O id numérico nunca é usado na rua.
+- **Quem vê.** Só sorteio **no ar** é público. Rascunho não existe para o público (404), e o organizador o
+  vê na pré-visualização.
+- **Andamento.** A barra conta só o que foi **vendido (pago)**. O que está reservado ou em validação aparece
+  à parte, porque ainda pode voltar.
+- **Privacidade.** A página nunca diz quem comprou ou segura um número, nem mostra a conta de recebimento do
+  organizador. A grade só informa o estado de cada número: livre, reservado, em validação ou vendido.
+- **Pré-visualização.** É a mesma página, montada pelos mesmos dados, com a faixa "Pré-visualização", e vale
+  para qualquer membro da empresa assim que quantidade e valor estão preenchidos. Depois de publicar, a
+  revisão mostra o link para compartilhar.
+- **Cotas.** Sem pacotes cadastrados, a página oferece +10, +50 e +100 pelo preço cheio, sem os que passam
+  do total do sorteio.
+
 **Liberação manual de reserva:** o dono da rifa ou um `colaborador` da
 conta (papéis definidos no tópico de multi-tenancy) pode ver as reservas
 ativas de uma rifa e liberar manualmente uma reserva antes do job

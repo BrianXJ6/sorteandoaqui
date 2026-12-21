@@ -55,7 +55,9 @@ fatia vira commits pequenos, com testes e Pint verdes:
       coberto por testes e validado com processos paralelos no banco real; as telas e os e-mails vêm
       com a página pública e a compra sem login. A baixa do pagamento já existe como Action, mas a
       tela do organizador, o "não encontrei" e os lembretes ficam na fatia dele.
-- [ ] Página pública do sorteio (dois layouts) e pré-visualização da revisão
+- [x] Página pública do sorteio (dois layouts) e pré-visualização da revisão. Só mostra: o botão
+      "Participar", a identificação do comprador e o PIX são da fatia de compra. As fotos do prêmio e do
+      organizador ficam para depois, e a vitrine é uma fatia à parte.
 - [ ] Compra sem login: identificação, PIX, "Já paguei", página de acesso aos bilhetes e
       e-mails em fila
 - [ ] Acompanhamento do organizador: baixa, "não encontrei" e lembretes

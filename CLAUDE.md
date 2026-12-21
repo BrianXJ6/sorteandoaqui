@@ -80,7 +80,8 @@ e a empresa atual vai na URL), contas de recebimento do PIX manual com o gerador
 cadastro mínimo (nome de exibição e conta de recebimento) e o sorteio (criação em 3 passos,
 rascunho, classificação do tier, revisão e publicação do Grátis) e as reservas de números (fixos e
 cotas aleatórias, limite por comprador, "Já paguei", baixa com sorteio dos números das cotas e
-expiração), só no domínio. **Ainda não existe** a página pública, a tela de compra, a tela do
+expiração), só no domínio, e a página pública do sorteio (`/sorteio/{slug}`, com dois layouts e a
+pré-visualização do organizador). **Ainda não existe** o botão de participar e a tela de compra, a tela do
 organizador para dar baixa, a taxa de ativação e o restante dos pagamentos. As telas novas são
 provisórias (cruas, sem estilo) até existir o design.
 
