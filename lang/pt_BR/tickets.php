@@ -26,6 +26,13 @@ return [
             'help' => 'Se você pagou, fale com o organizador e mostre o comprovante. Se ainda quiser participar, é só fazer uma nova reserva.',
             'action' => 'Ver o sorteio',
         ],
+        'reminder' => [
+            'subject' => '{1} Você tem 1 pagamento para conferir|[2,*] Você tem :count pagamentos para conferir',
+            'greeting' => 'Olá!',
+            'intro' => 'Estes compradores avisaram que pagaram e estão esperando você conferir no extrato. Os números deles ficam guardados até você responder.',
+            'line' => '{1} 1 pagamento para conferir|[2,*] :count pagamentos para conferir',
+            'outro' => 'Em cada sorteio, marque como pago o que você encontrou no extrato e use "não encontrei" no que não achou.',
+        ],
         'recovered' => [
             'subject' => 'Os links das suas compras',
             'greeting' => 'Olá!',
