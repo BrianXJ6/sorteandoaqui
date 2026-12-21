@@ -42,6 +42,7 @@ class PurchaseFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'status' => PurchaseStatus::UnderReview,
             'expires_at' => null,
+            'reported_at' => Carbon::now(),
         ]);
     }
 

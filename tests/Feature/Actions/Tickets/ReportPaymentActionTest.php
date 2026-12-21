@@ -121,4 +121,26 @@ class ReportPaymentActionTest extends TestCase
 
         $this->assertSame(PurchaseStatus::Released, $purchase->fresh()->status);
     }
+
+    public function testWritesDownWhenTheBuyerSaidTheyPaid(): void
+    {
+        $this->travelTo(Carbon::parse('2027-01-15 12:00:00'));
+        $purchase = Purchase::factory()->create();
+
+        $this->report($purchase);
+
+        $this->assertSame('2027-01-15 12:00:00', $purchase->fresh()->reported_at->toDateTimeString());
+    }
+
+    public function testKeepsTheFirstMomentWhenTheButtonIsPressedAgain(): void
+    {
+        $this->travelTo(Carbon::parse('2027-01-15 12:00:00'));
+        $purchase = Purchase::factory()->create();
+        $this->report($purchase);
+
+        $this->travelTo(Carbon::parse('2027-01-16 09:00:00'));
+        $this->report($purchase->fresh());
+
+        $this->assertSame('2027-01-15 12:00:00', $purchase->fresh()->reported_at->toDateTimeString());
+    }
 }

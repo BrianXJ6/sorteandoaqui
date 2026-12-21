@@ -23,6 +23,8 @@ use Illuminate\Support\Carbon;
  * @property int $quantity
  * @property int $amount_cents
  * @property Carbon|null $expires_at
+ * @property Carbon|null $reported_at
+ * @property Carbon|null $last_reminder_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -43,6 +45,8 @@ class Purchase extends Model
         return [
             'status' => PurchaseStatus::class,
             'expires_at' => 'datetime',
+            'reported_at' => 'datetime',
+            'last_reminder_at' => 'datetime',
         ];
     }
 

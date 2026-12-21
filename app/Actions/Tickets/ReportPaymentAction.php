@@ -7,6 +7,7 @@ use App\Exceptions\Tickets\PurchaseAlreadyPaid;
 use App\Exceptions\Tickets\ReservationExpired;
 use App\Exceptions\Tickets\ReservationReleased;
 use App\Models\Purchase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class ReportPaymentAction
@@ -43,7 +44,8 @@ class ReportPaymentAction
     }
 
     /**
-     * Put a reserved purchase under review and stop its expiry.
+     * Put a reserved purchase under review, stop its expiry and write down when the buyer said it was paid,
+     * which is where the wait of the organizer starts.
      *
      * @param \App\Models\Purchase $purchase
      *
@@ -51,7 +53,11 @@ class ReportPaymentAction
      */
     private function markUnderReview(Purchase $purchase): Purchase
     {
-        $purchase->forceFill(['status' => PurchaseStatus::UnderReview, 'expires_at' => null])->save();
+        $purchase->forceFill([
+            'status' => PurchaseStatus::UnderReview,
+            'expires_at' => null,
+            'reported_at' => Carbon::now(),
+        ])->save();
 
         return $purchase;
     }
