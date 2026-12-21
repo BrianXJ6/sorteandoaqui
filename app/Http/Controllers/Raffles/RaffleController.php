@@ -39,6 +39,8 @@ class RaffleController extends Controller
                 'potential_revenue' => $raffle->potentialRevenueCents() === null ? null : Raffle::formatReais($raffle->potentialRevenueCents()),
                 'expected_draw_date' => $raffle->expected_draw_date?->toDateString(),
                 'receiving_account_id' => $account?->id,
+                'can_preview' => $raffle->tier !== null,
+                'public_url' => $raffle->isDraft() ? null : route('raffles.public', $raffle->slug),
             ],
             'accounts' => $company->receivingAccounts()
                 ->orderByDesc('is_default')

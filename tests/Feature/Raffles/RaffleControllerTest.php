@@ -61,6 +61,28 @@ class RaffleControllerTest extends TestCase
                 ->where('accounts.0.id', $default->id));
     }
 
+    public function testGivesTheShareableLinkOnlyOnceTheRaffleIsPublished(): void
+    {
+        [$user, $company] = $this->memberWithCompany();
+        $draft = Raffle::factory()->for($company)->create();
+        $published = Raffle::factory()->active()->for($company)->create(['slug' => 'cesta-de-cafe-k3x9ab']);
+
+        $this->actingAs($user)->get(route('company.raffles.show', [$company, $draft]))
+            ->assertInertia(fn (Assert $page) => $page->where('raffle.public_url', null)->where('raffle.can_preview', true));
+
+        $this->actingAs($user)->get(route('company.raffles.show', [$company, $published]))
+            ->assertInertia(fn (Assert $page) => $page->where('raffle.public_url', url('/sorteio/cesta-de-cafe-k3x9ab')));
+    }
+
+    public function testOnlyOffersThePreviewWhenThereIsSomethingToShow(): void
+    {
+        [$user, $company] = $this->memberWithCompany();
+        $raffle = Raffle::factory()->firstStepOnly()->for($company)->create();
+
+        $this->actingAs($user)->get(route('company.raffles.show', [$company, $raffle]))
+            ->assertInertia(fn (Assert $page) => $page->where('raffle.can_preview', false));
+    }
+
     public function testShowsAPublishedRaffleAsNotADraftAnymore(): void
     {
         [$user, $company] = $this->memberWithCompany();

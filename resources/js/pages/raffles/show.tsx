@@ -3,6 +3,7 @@ import ReceivingAccountController from '@/actions/App/Http/Controllers/Companies
 import PublishRaffleController from '@/actions/App/Http/Controllers/Raffles/PublishRaffleController';
 import RaffleDetailsController from '@/actions/App/Http/Controllers/Raffles/RaffleDetailsController';
 import RaffleNumbersController from '@/actions/App/Http/Controllers/Raffles/RaffleNumbersController';
+import RafflePreviewController from '@/actions/App/Http/Controllers/Raffles/RafflePreviewController';
 import RaffleReceivingAccountController from '@/actions/App/Http/Controllers/Raffles/RaffleReceivingAccountController';
 import RaffleRulesController from '@/actions/App/Http/Controllers/Raffles/RaffleRulesController';
 
@@ -24,6 +25,8 @@ type Props = {
         max_simultaneous_reservations: number;
         expected_draw_date: string | null;
         receiving_account_id: number | null;
+        can_preview: boolean;
+        public_url: string | null;
         is_draft: boolean;
     };
     accounts: { id: number; name: string }[];
@@ -51,6 +54,21 @@ export default function ShowRaffle({
                 <p>Rascunho: confira os dados antes de publicar.</p>
             ) : (
                 <p>Seu sorteio está no ar.</p>
+            )}
+
+            {raffle.public_url && (
+                <p>
+                    Link para compartilhar:{' '}
+                    <a href={raffle.public_url}>{raffle.public_url}</a>
+                </p>
+            )}
+
+            {raffle.can_preview && (
+                <p>
+                    <Link href={RafflePreviewController(target)}>
+                        Ver como o comprador vai ver
+                    </Link>
+                </p>
             )}
 
             <ul>

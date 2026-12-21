@@ -3,6 +3,7 @@
 return [
     'draft_saved' => 'Rascunho salvo.',
     'published' => 'Seu sorteio está no ar.',
+    'preview_needs_numbers' => 'Informe a quantidade de números e o valor para ver a pré-visualização do sorteio.',
     'receiving_account_changed' => 'Conta de recebimento do sorteio atualizada.',
     'statuses' => [
         'draft' => 'Rascunho',

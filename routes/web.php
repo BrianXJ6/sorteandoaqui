@@ -10,6 +10,7 @@ use App\Http\Controllers\Raffles\PublishRaffleController;
 use App\Http\Controllers\Raffles\RaffleController;
 use App\Http\Controllers\Raffles\RaffleDetailsController;
 use App\Http\Controllers\Raffles\RaffleNumbersController;
+use App\Http\Controllers\Raffles\RafflePreviewController;
 use App\Http\Controllers\Raffles\RaffleReceivingAccountController;
 use App\Http\Controllers\Raffles\RaffleRulesController;
 use Illuminate\Support\Facades\Route;
@@ -38,6 +39,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('{raffle}/regras', [RaffleRulesController::class, 'edit'])->name('rules.edit');
             Route::patch('{raffle}/regras', [RaffleRulesController::class, 'update'])->name('rules.update');
             Route::get('{raffle}', [RaffleController::class, 'show'])->name('show');
+            Route::get('{raffle}/previa', RafflePreviewController::class)->name('preview');
             Route::patch('{raffle}/recebimento', [RaffleReceivingAccountController::class, 'update'])->name('receiving-account.update');
             Route::post('{raffle}/publicar', PublishRaffleController::class)->name('publish');
         });
