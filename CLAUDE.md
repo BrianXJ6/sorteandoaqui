@@ -81,7 +81,8 @@ cadastro mínimo (nome de exibição e conta de recebimento) e o sorteio (criaç
 rascunho, classificação do tier, revisão e publicação do Grátis) e as reservas de números (fixos e
 cotas aleatórias, limite por comprador, "Já paguei", baixa com sorteio dos números das cotas e
 expiração), só no domínio, e a página pública do sorteio (`/sorteio/{slug}`, com dois layouts e a
-pré-visualização do organizador). **Ainda não existe** o botão de participar e a tela de compra, a tela do
+pré-visualização do organizador) e a compra sem login (reserva pela página, página da compra por link com
+token com PIX e QR, "Já paguei", e-mails em fila e recuperação dos links). **Ainda não existe** a tela do
 organizador para dar baixa, a taxa de ativação e o restante dos pagamentos. As telas novas são
 provisórias (cruas, sem estilo) até existir o design.
 

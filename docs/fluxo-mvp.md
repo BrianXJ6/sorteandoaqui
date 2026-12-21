@@ -58,8 +58,9 @@ fatia vira commits pequenos, com testes e Pint verdes:
 - [x] Página pública do sorteio (dois layouts) e pré-visualização da revisão. Só mostra: o botão
       "Participar", a identificação do comprador e o PIX são da fatia de compra. As fotos do prêmio e do
       organizador ficam para depois, e a vitrine é uma fatia à parte.
-- [ ] Compra sem login: identificação, PIX, "Já paguei", página de acesso aos bilhetes e
-      e-mails em fila
+- [x] Compra sem login: identificação, PIX, "Já paguei", página de acesso aos bilhetes e
+      e-mails em fila. Inclui o "Reenviar meus bilhetes". A tela do organizador para dar baixa, o
+      "não encontrei" e os lembretes são da fatia seguinte.
 - [ ] Acompanhamento do organizador: baixa, "não encontrei" e lembretes
 - [ ] Resultado declarado e prêmio principal (aqui o Grátis já funciona de ponta a ponta)
 - [ ] Pesquisa técnica do Mercado Pago (documentação oficial: cobrança PIX, webhook, split,

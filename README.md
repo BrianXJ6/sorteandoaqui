@@ -9,7 +9,8 @@ recebe os números sem precisar de cadastro, e o pagamento cai direto na conta d
 > empresas e membros, contas de recebimento (PIX manual com o BR Code), cadastro mínimo e o
 > sorteio (criação em 3 passos e publicação do Grátis) já existem, e as regras de reserva de
 > números (atômica, com limite e expiração) estão prontas no domínio, e já existe a página pública do
-> sorteio, que o comprador abre pelo link. Compra pela tela e pagamentos ainda não. As telas novas são provisórias, sem
+> sorteio, por onde o comprador reserva sem criar conta, paga por PIX com QR code e acompanha a compra por um
+> link. A conferência do pagamento pelo organizador e o restante dos pagamentos ainda não. As telas novas são provisórias, sem
 > estilo, até existir o design.
 
 ## Stack

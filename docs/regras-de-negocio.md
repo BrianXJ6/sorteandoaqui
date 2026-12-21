@@ -318,6 +318,25 @@ de `reserved`:
 - **Cotas.** Sem pacotes cadastrados, a página oferece +10, +50 e +100 pelo preço cheio, sem os que passam
   do total do sorteio.
 
+**Detalhes fechados na implementação da compra sem login (2026-12-21):**
+- **Fluxo.** O comprador reserva pela página pública (nome, e-mail e, se quiser, telefone com DDD) e cai na
+  página da compra, aberta por um link com token. Nela vê o estado, a contagem regressiva, os números e, enquanto
+  a compra está **reservada**, o PIX (QR e copia e cola) e o botão "Já paguei". Em validação, paga ou vencida, o bloco
+  do PIX some. Nas cotas, os números só aparecem depois de paga.
+- **PIX.** O valor é o exato da compra, o dinheiro vai para a conta de recebimento do sorteio, e o identificador
+  (`txid`) é `SA` mais o número da compra com zeros (`SA00000042`), que o organizador acha no extrato. Nunca é o
+  token. O QR é desenhado no servidor com `bacon/bacon-qr-code`.
+- **O link da compra** é o único acesso: não há conta nem senha. Por isso a página não é indexada por buscadores,
+  não envia seu endereço a outros sites e nunca mostra e-mail, telefone ou dados de outros compradores.
+- **E-mails** (em fila, só depois de gravar): um ao reservar, com o link e o prazo, e outro quando o organizador
+  confirma o pagamento, com os números. Falhar a reserva não envia nada, e confirmar duas vezes avisa uma só vez.
+- **"Reenviar meus bilhetes".** O comprador informa o e-mail e recebe um e-mail com o link de cada compra (até as
+  10 mais novas, sem as reservas liberadas). A resposta da tela é **sempre a mesma**, exista ou não compra naquele
+  e-mail, e nunca mostra dados na tela.
+- **Limites de tentativas** (por visitante): 10 reservas por minuto, 60 aberturas de link por minuto e, na
+  recuperação, 5 pedidos por minuto e **3 por hora para o mesmo e-mail** (exista ou não compra), para o formulário
+  não servir para lotar a caixa de entrada de outra pessoa.
+
 **Liberação manual de reserva:** o dono da rifa ou um `colaborador` da
 conta (papéis definidos no tópico de multi-tenancy) pode ver as reservas
 ativas de uma rifa e liberar manualmente uma reserva antes do job

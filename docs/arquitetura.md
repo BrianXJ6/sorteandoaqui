@@ -59,6 +59,11 @@ no objeto que veio da requisição. Sem isso, uma requisição com o rascunho an
 o valor de um sorteio que foi publicado no meio tempo, que é a brecha de pagar a taxa barata e aumentar
 a quantidade depois. Os limites por empresa (Grátis) travam a linha da empresa pelo mesmo motivo.
 
+**Rotas públicas:** quem não tem conta usa reserva, link de compra e recuperação, então cada uma tem limite de
+tentativas por visitante (`RateLimiter` nomeado em `AppServiceProvider`). A recuperação limita também por e-mail
+digitado. E-mails para quem não tem conta usam notificação sob demanda (`Notification::route('mail', ...)`), em
+fila e com `afterCommit`.
+
 **Ordem das travas:** quando uma Action precisa travar mais de uma linha, trava **primeiro o sorteio e
 depois a compra**, sempre nessa ordem (reserva, baixa e expiração). Duas Actions que travam as mesmas
 linhas em ordens diferentes podem se bloquear mutuamente. O `reloadLocked()` mora no trait
