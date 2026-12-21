@@ -64,4 +64,21 @@ class CreateRaffleDraftActionTest extends TestCase
 
         $this->assertNull($raffle->receiving_account_id);
     }
+
+    public function testGivesTheDraftItsPublicSlug(): void
+    {
+        $raffle = app(CreateRaffleDraftAction::class)->handle(Company::factory()->create(), new RaffleDetailsDto('Cesta de café'));
+
+        $this->assertMatchesRegularExpression('/^cesta-de-cafe-[a-z0-9]{6}$/', $raffle->fresh()->slug);
+    }
+
+    public function testGivesDifferentSlugsToRafflesOfTheSamePrize(): void
+    {
+        $company = Company::factory()->create();
+
+        $first = app(CreateRaffleDraftAction::class)->handle($company, new RaffleDetailsDto('Cesta'));
+        $second = app(CreateRaffleDraftAction::class)->handle($company, new RaffleDetailsDto('Cesta'));
+
+        $this->assertNotSame($first->slug, $second->slug);
+    }
 }

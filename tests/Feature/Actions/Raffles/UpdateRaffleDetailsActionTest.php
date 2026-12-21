@@ -66,4 +66,13 @@ class UpdateRaffleDetailsActionTest extends TestCase
 
         app(UpdateRaffleDetailsAction::class)->handle($raffle, new RaffleDetailsDto('Carro'));
     }
+
+    public function testKeepsTheSlugWhenThePrizeChangesSoSharedLinksKeepWorking(): void
+    {
+        $raffle = Raffle::factory()->create(['slug' => 'cesta-aaaaaa', 'prize_name' => 'Cesta']);
+
+        app(UpdateRaffleDetailsAction::class)->handle($raffle, new RaffleDetailsDto('Cesta de café'));
+
+        $this->assertSame('cesta-aaaaaa', $raffle->fresh()->slug);
+    }
 }

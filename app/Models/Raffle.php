@@ -13,10 +13,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * @property int $id
  * @property int $company_id
+ * @property string $slug
  * @property int|null $receiving_account_id
  * @property string $prize_name
  * @property string|null $description
@@ -105,6 +107,27 @@ class Raffle extends Model
         'reservation_expiry_hours' => self::DEFAULT_RESERVATION_EXPIRY_HOURS,
         'max_simultaneous_reservations' => self::DEFAULT_MAX_SIMULTANEOUS_RESERVATIONS,
     ];
+
+    /**
+     * Build the public slug of a new raffle from its prize: the name written as a slug and a short random
+     * suffix, such as cesta-de-cafe-k3x9ab. The suffix makes the address hard to guess and keeps two
+     * raffles of the same prize apart, and it is tried again until no other raffle has it. The slug never
+     * changes afterwards, so the links that were already shared keep working.
+     *
+     * @param string $prizeName
+     *
+     * @return string
+     */
+    public static function uniqueSlugFor(string $prizeName): string
+    {
+        $base = Str::slug($prizeName) ?: 'sorteio';
+
+        do {
+            $slug = $base.'-'.Str::lower(Str::random(6));
+        } while (static::query()->where('slug', $slug)->exists());
+
+        return $slug;
+    }
 
     /**
      * Get the attributes that should be cast.

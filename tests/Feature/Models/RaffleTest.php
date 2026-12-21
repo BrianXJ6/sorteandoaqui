@@ -10,6 +10,7 @@ use App\Models\Raffle;
 use App\Models\ReceivingAccount;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class RaffleTest extends TestCase
@@ -18,7 +19,7 @@ class RaffleTest extends TestCase
 
     public function testStartsAsADraftWithTheDefaultReservationRules(): void
     {
-        $raffle = Company::factory()->create()->raffles()->create(['prize_name' => 'Cesta de café']);
+        $raffle = $this->bareRaffle();
 
         $this->assertSame(RaffleStatus::Draft, $raffle->status);
         $this->assertSame(Raffle::DEFAULT_RESERVATION_EXPIRY_HOURS, $raffle->reservation_expiry_hours);
@@ -27,7 +28,7 @@ class RaffleTest extends TestCase
 
     public function testKeepsTheDatabaseDefaultsEqualToTheModelOnes(): void
     {
-        $id = Company::factory()->create()->raffles()->create(['prize_name' => 'Cesta de café'])->id;
+        $id = $this->bareRaffle()->id;
 
         $stored = Raffle::query()->findOrFail($id);
 
@@ -108,5 +109,49 @@ class RaffleTest extends TestCase
         $this->assertSame('007', Raffle::factory()->make(['total_numbers' => 101])->formatNumber(7));
         $this->assertSame('007', Raffle::factory()->make(['total_numbers' => 1_000])->formatNumber(7));
         $this->assertSame('09999', Raffle::factory()->make(['total_numbers' => 100_000])->formatNumber(9_999));
+    }
+
+    public function testBuildsTheSlugFromThePrizeWithARandomSuffix(): void
+    {
+        $this->assertMatchesRegularExpression('/^cesta-de-cafe-[a-z0-9]{6}$/', Raffle::uniqueSlugFor('Cesta de Café!'));
+        $this->assertMatchesRegularExpression('/^sorteio-[a-z0-9]{6}$/', Raffle::uniqueSlugFor('***'));
+    }
+
+    public function testTriesAnotherSuffixWhenTheSlugIsAlreadyTaken(): void
+    {
+        Raffle::factory()->create(['slug' => 'cesta-aaaaaa']);
+        $suffixes = ['AAAAAA', 'BBBBBB'];
+        Str::createRandomStringsUsing(function () use (&$suffixes): string {
+            return array_shift($suffixes);
+        });
+
+        try {
+            $slug = Raffle::uniqueSlugFor('Cesta');
+        } finally {
+            Str::createRandomStringsNormally();
+        }
+
+        $this->assertSame('cesta-bbbbbb', $slug);
+    }
+
+    public function testRejectsTwoRafflesWithTheSameSlug(): void
+    {
+        Raffle::factory()->create(['slug' => 'cesta-aaaaaa']);
+
+        $this->expectException(QueryException::class);
+
+        Raffle::factory()->create(['slug' => 'cesta-aaaaaa']);
+    }
+
+    /**
+     * Save a raffle with only what is required, so the defaults of the model and of the database are the
+     * ones being looked at.
+     */
+    private function bareRaffle(): Raffle
+    {
+        $raffle = Company::factory()->create()->raffles()->make(['prize_name' => 'Cesta de café'])->forceFill(['slug' => 'cesta-de-cafe-abc123']);
+        $raffle->save();
+
+        return $raffle;
     }
 }

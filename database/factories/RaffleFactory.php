@@ -9,6 +9,7 @@ use App\Models\Company;
 use App\Models\Raffle;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * @extends Factory<Raffle>
@@ -25,6 +26,7 @@ class RaffleFactory extends Factory
         return [
             'company_id' => Company::factory(),
             'receiving_account_id' => null,
+            'slug' => fn () => Str::lower(Str::random(12)),
             'prize_name' => fake()->words(3, true),
             'description' => fake()->sentence(),
             'status' => RaffleStatus::Draft,
