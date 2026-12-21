@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
@@ -102,9 +103,11 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Limit how often a visitor can reserve numbers and open a purchase by its link. Both are public, so the
-     * limit protects the reservation, which a person could use to hold numbers of a raffle, and the secret
-     * link, which cannot be guessed by trying many of them.
+     * Limit how often a visitor can reserve numbers, open a purchase by its link and ask for the links of their
+     * purchases. All are public, so the limit protects the reservation, which a person could use to hold numbers
+     * of a raffle, the secret link, which cannot be guessed by trying many of them, and the e-mail address of
+     * other people, which the recovery would otherwise let someone flood: it is limited by the address typed
+     * as well as by the visitor, whether or not the address has purchases.
      *
      * @return void
      */
@@ -112,5 +115,9 @@ class AppServiceProvider extends ServiceProvider
     {
         RateLimiter::for('reservations', fn (Request $request): Limit => Limit::perMinute(10)->by($request->ip()));
         RateLimiter::for('purchase-access', fn (Request $request): Limit => Limit::perMinute(60)->by($request->ip()));
+        RateLimiter::for('purchase-recovery', fn (Request $request): array => [
+            Limit::perMinute(5)->by('ip:'.$request->ip()),
+            Limit::perHour(3)->by('email:'.Str::lower(trim((string) $request->input('email')))),
+        ]);
     }
 }

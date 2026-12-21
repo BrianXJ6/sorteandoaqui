@@ -15,6 +15,7 @@ use App\Http\Controllers\Raffles\RaffleReceivingAccountController;
 use App\Http\Controllers\Raffles\RaffleRulesController;
 use App\Http\Controllers\Raffles\ReservationController;
 use App\Http\Controllers\Tickets\PurchaseController;
+use App\Http\Controllers\Tickets\PurchaseRecoveryController;
 use App\Http\Controllers\Tickets\ReportPaymentController;
 use App\Http\Middleware\KeepPageOutOfSearchEngines;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +26,11 @@ Route::get('sorteio/{raffle:slug}', PublicRaffleController::class)->name('raffle
 Route::post('sorteio/{raffle:slug}/reservas', [ReservationController::class, 'store'])
     ->middleware('throttle:reservations')
     ->name('raffles.reservations.store');
+
+Route::get('recuperar-bilhetes', [PurchaseRecoveryController::class, 'create'])->name('purchases.recover');
+Route::post('recuperar-bilhetes', [PurchaseRecoveryController::class, 'store'])
+    ->middleware('throttle:purchase-recovery')
+    ->name('purchases.recover.send');
 
 Route::middleware([KeepPageOutOfSearchEngines::class, 'throttle:purchase-access'])
     ->prefix('compra/{purchase:token}')

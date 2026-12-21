@@ -9,6 +9,7 @@ return [
     ],
     'payment_reported' => 'Obrigado! Avisamos o organizador para conferir o pagamento.',
     'invalid_phone' => 'Informe um telefone com DDD, por exemplo (81) 99999-9999.',
+    'recovery_requested' => 'Se houver compras com este e-mail, enviamos os links agora. Confira também a caixa de spam.',
     'mail' => [
         'greeting' => 'Olá, :name!',
         'reserved' => [
@@ -17,6 +18,12 @@ return [
             'deadline' => 'Pague por Pix até :deadline. Depois disso a reserva vence e os números voltam a ficar livres.',
             'action' => 'Ver minha reserva e pagar',
             'keep' => 'Guarde este e-mail: o botão acima é o seu acesso à compra.',
+        ],
+        'recovered' => [
+            'subject' => 'Os links das suas compras',
+            'greeting' => 'Olá!',
+            'intro' => 'Você pediu os links das suas compras de sorteios. Escolha a que você procura:',
+            'ignore' => 'Se não foi você quem pediu, ignore este e-mail: ninguém tem acesso às suas compras só por saber o seu e-mail.',
         ],
         'paid' => [
             'subject' => 'Pagamento confirmado: sorteio :prize',
