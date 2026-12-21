@@ -82,8 +82,9 @@ rascunho, classificação do tier, revisão e publicação do Grátis) e as rese
 cotas aleatórias, limite por comprador, "Já paguei", baixa com sorteio dos números das cotas e
 expiração), só no domínio, e a página pública do sorteio (`/sorteio/{slug}`, com dois layouts e a
 pré-visualização do organizador) e a compra sem login (reserva pela página, página da compra por link com
-token com PIX e QR, "Já paguei", e-mails em fila e recuperação dos links). **Ainda não existe** a tela do
-organizador para dar baixa, a taxa de ativação e o restante dos pagamentos. As telas novas são
+token com PIX e QR, "Já paguei", e-mails em fila e recuperação dos links) e o acompanhamento do organizador (tela de vendas com link e QR, baixa do pagamento,
+"não encontrei", liberação de reservas, lembretes de 24h e 72h e contador no painel). **Ainda não existe** o encerramento e o
+resultado do sorteio e a taxa de ativação (por isso os sorteios pagos ficam em rascunho), nem o restante dos pagamentos. As telas novas são
 provisórias (cruas, sem estilo) até existir o design.
 
 As fases de **regras de negócio** e de **arquitetura e convenções** estão concluídas (ver

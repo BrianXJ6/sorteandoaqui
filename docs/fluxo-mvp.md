@@ -61,7 +61,8 @@ fatia vira commits pequenos, com testes e Pint verdes:
 - [x] Compra sem login: identificação, PIX, "Já paguei", página de acesso aos bilhetes e
       e-mails em fila. Inclui o "Reenviar meus bilhetes". A tela do organizador para dar baixa, o
       "não encontrei" e os lembretes são da fatia seguinte.
-- [ ] Acompanhamento do organizador: baixa, "não encontrei" e lembretes
+- [x] Acompanhamento do organizador: baixa, "não encontrei" e lembretes. Com a tela de vendas (compartilhar,
+      andamento e lista), a liberação manual de reservas e o contador "para conferir" no painel.
 - [ ] Resultado declarado e prêmio principal (aqui o Grátis já funciona de ponta a ponta)
 - [ ] Pesquisa técnica do Mercado Pago (documentação oficial: cobrança PIX, webhook, split,
       repasse programado, estorno)

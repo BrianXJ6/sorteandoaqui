@@ -337,6 +337,25 @@ de `reserved`:
   recuperação, 5 pedidos por minuto e **3 por hora para o mesmo e-mail** (exista ou não compra), para o formulário
   não servir para lotar a caixa de entrada de outra pessoa.
 
+**Detalhes fechados na implementação do acompanhamento do organizador (2026-12-21):**
+- **Tela de vendas do sorteio** (`/empresas/{empresa}/sorteios/{sorteio}/vendas`), para qualquer membro da empresa:
+  **Compartilhar** (link e QR code), **Andamento** (vendidos, reservados, livres, valor arrecadado e quantos
+  pagamentos estão "para conferir") e **Vendas** (as compras, da mais nova para a mais antiga, com nome, e-mail e
+  telefone do comprador, filtro "para conferir" e páginas de 25). O organizador vê o contato do comprador, mas
+  **nunca** o token do link da compra.
+- **Marcar como pago** serve para reserva ou compra em validação e pergunta "você conferiu no extrato?" no
+  navegador. Confirma o pagamento, sorteia os números das cotas e avisa o comprador por e-mail.
+- **"Não encontrei"** vale só para compra em validação: libera os números, passa a compra para o novo status
+  **Liberada** e avisa o comprador por e-mail para ele falar com o organizador se pagou.
+- **"Liberar"** vale só para reserva ainda não paga, e **não** avisa o comprador. Uma compra em validação não
+  pode ser liberada por aqui (tem alguém dizendo que pagou), e uma compra paga não se desfaz por nenhum dos dois.
+  Repetir a ação numa compra já liberada não faz nada e não manda segundo e-mail.
+- **Lembretes.** De hora em hora, uma tarefa procura empresas com algum pagamento avisado há mais de 24 horas
+  e não lembrado nas últimas 72 horas. Cada uma recebe **um** e-mail, para todos os seus membros, com a contagem de
+  pagamentos em cada sorteio (inclusive os mais novos) e o link da tela de vendas já filtrada. Todos os listados
+  passam a contar como lembrados, e o aviso se repete a cada 72 horas enquanto houver pendência.
+- **Painel.** Cada sorteio da lista mostra quantos pagamentos esperam conferência e leva à tela de vendas.
+
 **Liberação manual de reserva:** o dono da rifa ou um `colaborador` da
 conta (papéis definidos no tópico de multi-tenancy) pode ver as reservas
 ativas de uma rifa e liberar manualmente uma reserva antes do job
