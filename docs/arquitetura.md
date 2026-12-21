@@ -291,7 +291,8 @@ e quando.
 | Pulse | Ignorar por ora (faz sentido com tráfego real) | Pós-lançamento |
 | Ziggy | Ignorar (o Wayfinder já faz esse papel) | — |
 | Sanctum | Ignorar (sem API/app mobile; o Fortify cobre a sessão) | — |
-| `qrcode.react` | A decidir: no PIX manual quem gera o texto do QR é o sistema, e a imagem é desenhada na página de compra (a alternativa é o `bacon/bacon-qr-code`, que já vem com o Fortify) | Página de compra |
+| `bacon/bacon-qr-code` | Aplicar (decidido em 2026-12-21): o QR do PIX e o do link do sorteio são desenhados no servidor, e a biblioteca já vem instalada com o Fortify. Vira dependência direta no `composer.json` quando passar a ser usada | Compra sem login |
+| `qrcode.react` | Ignorar: uma só biblioteca para QR, e o servidor já gera a imagem | — |
 | WhatsApp API, agente de IA | Ignorar (fora do MVP) | — |
 
 **Aproveitar do XpandeAI:** um `BaseDTO` abstrato que isola o
