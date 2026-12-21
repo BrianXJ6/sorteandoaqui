@@ -5,6 +5,7 @@ use App\Http\Controllers\Companies\DashboardController;
 use App\Http\Controllers\Companies\DefaultReceivingAccountController;
 use App\Http\Controllers\Companies\EntryController;
 use App\Http\Controllers\Companies\ReceivingAccountController;
+use App\Http\Controllers\Raffles\PublicRaffleController;
 use App\Http\Controllers\Raffles\PublishRaffleController;
 use App\Http\Controllers\Raffles\RaffleController;
 use App\Http\Controllers\Raffles\RaffleDetailsController;
@@ -14,6 +15,8 @@ use App\Http\Controllers\Raffles\RaffleRulesController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
+
+Route::get('sorteio/{raffle:slug}', PublicRaffleController::class)->name('raffles.public');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', EntryController::class)->name('dashboard');
