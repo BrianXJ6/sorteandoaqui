@@ -4,9 +4,12 @@ namespace App\Providers;
 
 use App\Models\Company;
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -35,6 +38,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureModels();
         $this->configureUrls();
         $this->configureRouteBindings();
+        $this->configureRateLimiting();
     }
 
     /**
@@ -95,5 +99,18 @@ class AppServiceProvider extends ServiceProvider
         Route::bind('company', function (string $slug): Company {
             return request()->user()->companies()->where('slug', $slug)->firstOrFail();
         });
+    }
+
+    /**
+     * Limit how often a visitor can reserve numbers and open a purchase by its link. Both are public, so the
+     * limit protects the reservation, which a person could use to hold numbers of a raffle, and the secret
+     * link, which cannot be guessed by trying many of them.
+     *
+     * @return void
+     */
+    protected function configureRateLimiting(): void
+    {
+        RateLimiter::for('reservations', fn (Request $request): Limit => Limit::perMinute(10)->by($request->ip()));
+        RateLimiter::for('purchase-access', fn (Request $request): Limit => Limit::perMinute(60)->by($request->ip()));
     }
 }

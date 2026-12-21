@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'statuses' => [
+        'reserved' => 'Reservada',
+        'under_review' => 'Em validação',
+        'paid' => 'Paga',
+        'expired' => 'Vencida',
+    ],
+    'payment_reported' => 'Obrigado! Avisamos o organizador para conferir o pagamento.',
     'raffle_not_on_sale' => 'Este sorteio não está no ar.',
     'reserve_by_numbers' => 'Este sorteio é de números fixos: escolha os números que deseja.',
     'reserve_by_quantity' => 'Este sorteio é de cotas aleatórias: informe a quantidade de cotas.',

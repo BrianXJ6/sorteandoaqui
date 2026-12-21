@@ -13,11 +13,22 @@ use App\Http\Controllers\Raffles\RaffleNumbersController;
 use App\Http\Controllers\Raffles\RafflePreviewController;
 use App\Http\Controllers\Raffles\RaffleReceivingAccountController;
 use App\Http\Controllers\Raffles\RaffleRulesController;
+use App\Http\Controllers\Tickets\PurchaseController;
+use App\Http\Controllers\Tickets\ReportPaymentController;
+use App\Http\Middleware\KeepPageOutOfSearchEngines;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
 
 Route::get('sorteio/{raffle:slug}', PublicRaffleController::class)->name('raffles.public');
+
+Route::middleware([KeepPageOutOfSearchEngines::class, 'throttle:purchase-access'])
+    ->prefix('compra/{purchase:token}')
+    ->name('purchases.')
+    ->group(function () {
+        Route::get('/', [PurchaseController::class, 'show'])->name('show');
+        Route::post('paguei', ReportPaymentController::class)->name('report-payment');
+    });
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', EntryController::class)->name('dashboard');
