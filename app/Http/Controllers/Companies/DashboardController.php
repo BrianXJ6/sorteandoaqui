@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers\Companies;
 
+use App\Enums\Raffles\RaffleStatus;
+use App\Enums\Tickets\PurchaseStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Company;
 use App\Models\Raffle;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -25,11 +28,14 @@ class DashboardController extends Controller
             'canManage' => Gate::allows('update', $company),
             'profileComplete' => $company->hasMinimumProfile(),
             'raffles' => $company->raffles()
+                ->withCount(['purchases as to_check_count' => fn (Builder $query) => $query->where('status', PurchaseStatus::UnderReview)])
                 ->latest('id')
                 ->get()
                 ->map(fn (Raffle $raffle): array => [
                     ...$raffle->only(['id', 'prize_name']),
                     'status_label' => $raffle->status->label(),
+                    'is_on_sale' => $raffle->status === RaffleStatus::Active,
+                    'to_check' => (int) $raffle->getAttribute('to_check_count'),
                     'tier_label' => $raffle->tier?->label(),
                 ])
                 ->all(),

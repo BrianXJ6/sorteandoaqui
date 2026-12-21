@@ -3,6 +3,7 @@ import CompanyProfileController from '@/actions/App/Http/Controllers/Companies/C
 import ReceivingAccountController from '@/actions/App/Http/Controllers/Companies/ReceivingAccountController';
 import RaffleController from '@/actions/App/Http/Controllers/Raffles/RaffleController';
 import RaffleDetailsController from '@/actions/App/Http/Controllers/Raffles/RaffleDetailsController';
+import RaffleSalesController from '@/actions/App/Http/Controllers/Raffles/RaffleSalesController';
 import { PlaceholderPattern } from '@/components/ui/placeholder-pattern';
 import { dashboard } from '@/routes';
 
@@ -17,6 +18,8 @@ type Props = {
         id: number;
         prize_name: string;
         status_label: string;
+        is_on_sale: boolean;
+        to_check: number;
         tier_label: string | null;
     }[];
 };
@@ -62,6 +65,23 @@ export default function Dashboard({
                                     · {raffle.status_label}
                                     {raffle.tier_label &&
                                         ` · ${raffle.tier_label}`}
+                                    {raffle.is_on_sale && (
+                                        <>
+                                            {' · '}
+                                            <Link
+                                                href={RaffleSalesController.index(
+                                                    {
+                                                        company: company.slug,
+                                                        raffle: raffle.id,
+                                                    },
+                                                )}
+                                            >
+                                                Vendas
+                                            </Link>
+                                        </>
+                                    )}
+                                    {raffle.to_check > 0 &&
+                                        ` · ${raffle.to_check} para conferir`}
                                 </li>
                             ))}
                         </ul>

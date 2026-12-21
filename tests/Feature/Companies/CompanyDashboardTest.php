@@ -5,6 +5,7 @@ namespace Tests\Feature\Companies;
 use App\Enums\Companies\CompanyRole;
 use App\Models\Company;
 use App\Models\CompanyMember;
+use App\Models\Purchase;
 use App\Models\Raffle;
 use App\Models\ReceivingAccount;
 use App\Models\User;
@@ -92,6 +93,37 @@ class CompanyDashboardTest extends TestCase
                 ->where('raffles.1.id', $older->id)
                 ->where('raffles.1.status_label', 'No ar')
                 ->where('raffles.1.tier_label', 'Grátis'));
+    }
+
+    public function testCountsThePaymentsToCheckOfEachRaffle(): void
+    {
+        $member = CompanyMember::factory()->create();
+        $company = $member->company;
+        $busy = Raffle::factory()->active()->for($company)->create();
+        $quiet = Raffle::factory()->active()->for($company)->create();
+        Purchase::factory()->underReview()->count(2)->for($busy)->create();
+        Purchase::factory()->for($busy)->create();
+        Purchase::factory()->paid()->for($busy)->create();
+        Purchase::factory()->underReview()->create();
+
+        $this->actingAs($member->user)
+            ->get(route('company.dashboard', $company))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('raffles.1.id', $busy->id)
+                ->where('raffles.1.to_check', 2)
+                ->where('raffles.1.is_on_sale', true)
+                ->where('raffles.0.id', $quiet->id)
+                ->where('raffles.0.to_check', 0));
+    }
+
+    public function testDoesNotOfferTheSalesOfARaffleThatIsStillADraft(): void
+    {
+        $member = CompanyMember::factory()->create();
+        Raffle::factory()->for($member->company)->create();
+
+        $this->actingAs($member->user)
+            ->get(route('company.dashboard', $member->company))
+            ->assertInertia(fn (Assert $page) => $page->where('raffles.0.is_on_sale', false));
     }
 
     public function testOnlyTheOwnerIsToldToManageTheCompany(): void
