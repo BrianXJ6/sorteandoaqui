@@ -8,6 +8,7 @@ return [
         'expired' => 'Vencida',
     ],
     'payment_reported' => 'Obrigado! Avisamos o organizador para conferir o pagamento.',
+    'invalid_phone' => 'Informe um telefone com DDD, por exemplo (81) 99999-9999.',
     'raffle_not_on_sale' => 'Este sorteio não está no ar.',
     'reserve_by_numbers' => 'Este sorteio é de números fixos: escolha os números que deseja.',
     'reserve_by_quantity' => 'Este sorteio é de cotas aleatórias: informe a quantidade de cotas.',

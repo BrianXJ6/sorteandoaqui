@@ -13,6 +13,7 @@ use App\Http\Controllers\Raffles\RaffleNumbersController;
 use App\Http\Controllers\Raffles\RafflePreviewController;
 use App\Http\Controllers\Raffles\RaffleReceivingAccountController;
 use App\Http\Controllers\Raffles\RaffleRulesController;
+use App\Http\Controllers\Raffles\ReservationController;
 use App\Http\Controllers\Tickets\PurchaseController;
 use App\Http\Controllers\Tickets\ReportPaymentController;
 use App\Http\Middleware\KeepPageOutOfSearchEngines;
@@ -21,6 +22,9 @@ use Illuminate\Support\Facades\Route;
 Route::inertia('/', 'welcome')->name('home');
 
 Route::get('sorteio/{raffle:slug}', PublicRaffleController::class)->name('raffles.public');
+Route::post('sorteio/{raffle:slug}/reservas', [ReservationController::class, 'store'])
+    ->middleware('throttle:reservations')
+    ->name('raffles.reservations.store');
 
 Route::middleware([KeepPageOutOfSearchEngines::class, 'throttle:purchase-access'])
     ->prefix('compra/{purchase:token}')

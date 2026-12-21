@@ -194,6 +194,9 @@ return [
     |
     */
     'attributes' => [
+        'buyer_email' => 'e-mail',
+        'buyer_name' => 'nome',
+        'buyer_phone' => 'telefone',
         'city' => 'cidade',
         'code' => 'código',
         'current_password' => 'senha atual',
@@ -204,6 +207,8 @@ return [
         'make_default' => 'conta padrão',
         'max_simultaneous_reservations' => 'limite de reservas',
         'modality' => 'modalidade',
+        'numbers' => 'números',
+        'quantity' => 'quantidade',
         'number_price' => 'valor por número',
         'name' => 'nome',
         'password' => 'senha',

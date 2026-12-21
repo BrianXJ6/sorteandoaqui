@@ -99,6 +99,12 @@ class Raffle extends Model
     public const FIRST_NUMBER = 0;
 
     /**
+     * The most numbers a buyer can pick in one request, which is the size of the grid of a raffle of fixed
+     * numbers.
+     */
+    public const MAX_FIXED_NUMBERS = RaffleModality::FIXED_NUMBERS_MAX;
+
+    /**
      * The quantities of quotas offered as shortcuts at the full price, when the organizer did not register
      * packages. A shortcut bigger than the total of the raffle is not offered.
      *

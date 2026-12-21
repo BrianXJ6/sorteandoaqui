@@ -1,4 +1,6 @@
-import { Head } from '@inertiajs/react';
+import { Form, Head } from '@inertiajs/react';
+import { useState } from 'react';
+import ReservationController from '@/actions/App/Http/Controllers/Raffles/ReservationController';
 
 type NumberState = 'free' | 'reserved' | 'under_review' | 'sold';
 
@@ -37,6 +39,8 @@ const stateLabels: Record<NumberState, string> = {
 
 // Provisional screen: raw markup to prove the flow until the design exists.
 export default function PublicRaffle({ raffle, preview }: Props) {
+    const [quantity, setQuantity] = useState('');
+
     return (
         <>
             <Head title={raffle.prize_name} />
@@ -63,7 +67,7 @@ export default function PublicRaffle({ raffle, preview }: Props) {
             </p>
 
             <h2>Participar</h2>
-            {raffle.numbers !== null && (
+            {raffle.numbers !== null && preview && (
                 <ul>
                     {raffle.numbers.map((number) => (
                         <li key={number.number}>
@@ -72,7 +76,7 @@ export default function PublicRaffle({ raffle, preview }: Props) {
                     ))}
                 </ul>
             )}
-            {raffle.shortcuts !== null && (
+            {raffle.shortcuts !== null && preview && (
                 <ul>
                     {raffle.shortcuts.map((shortcut) => (
                         <li key={shortcut.quantity}>
@@ -80,6 +84,119 @@ export default function PublicRaffle({ raffle, preview }: Props) {
                         </li>
                     ))}
                 </ul>
+            )}
+
+            {!preview && (
+                <Form {...ReservationController.store.form(raffle.slug)}>
+                    {({ errors, processing }) => (
+                        <>
+                            {raffle.numbers !== null && (
+                                <fieldset>
+                                    <legend>Escolha seus números</legend>
+                                    {raffle.numbers.map((number) => (
+                                        <label key={number.number}>
+                                            <input
+                                                type="checkbox"
+                                                name="numbers[]"
+                                                value={number.number}
+                                                disabled={
+                                                    number.state !== 'free'
+                                                }
+                                            />{' '}
+                                            {number.label} (
+                                            {stateLabels[number.state]}){' '}
+                                        </label>
+                                    ))}
+                                </fieldset>
+                            )}
+                            {errors.numbers && <p>{errors.numbers}</p>}
+
+                            {raffle.shortcuts !== null && (
+                                <>
+                                    <p>
+                                        {raffle.shortcuts.map((shortcut) => (
+                                            <button
+                                                type="button"
+                                                key={shortcut.quantity}
+                                                onClick={() =>
+                                                    setQuantity(
+                                                        String(
+                                                            shortcut.quantity,
+                                                        ),
+                                                    )
+                                                }
+                                            >
+                                                +{shortcut.quantity} cotas: R${' '}
+                                                {shortcut.amount}
+                                            </button>
+                                        ))}
+                                    </p>
+                                    <p>
+                                        <label htmlFor="quantity">
+                                            Quantidade de cotas
+                                        </label>
+                                        <br />
+                                        <input
+                                            id="quantity"
+                                            name="quantity"
+                                            type="number"
+                                            min={1}
+                                            value={quantity}
+                                            onChange={(event) =>
+                                                setQuantity(event.target.value)
+                                            }
+                                        />
+                                    </p>
+                                </>
+                            )}
+                            {errors.quantity && <p>{errors.quantity}</p>}
+
+                            <p>
+                                <label htmlFor="buyer_name">Seu nome</label>
+                                <br />
+                                <input
+                                    id="buyer_name"
+                                    name="buyer_name"
+                                    maxLength={100}
+                                    required
+                                />
+                                {errors.buyer_name && (
+                                    <span> {errors.buyer_name}</span>
+                                )}
+                            </p>
+                            <p>
+                                <label htmlFor="buyer_email">Seu e-mail</label>
+                                <br />
+                                <input
+                                    id="buyer_email"
+                                    name="buyer_email"
+                                    type="email"
+                                    required
+                                />
+                                {errors.buyer_email && (
+                                    <span> {errors.buyer_email}</span>
+                                )}
+                            </p>
+                            <p>
+                                <label htmlFor="buyer_phone">
+                                    Telefone (opcional)
+                                </label>
+                                <br />
+                                <input id="buyer_phone" name="buyer_phone" />
+                                {errors.buyer_phone && (
+                                    <span> {errors.buyer_phone}</span>
+                                )}
+                            </p>
+
+                            {errors.reservation && <p>{errors.reservation}</p>}
+                            {errors.raffle && <p>{errors.raffle}</p>}
+
+                            <button type="submit" disabled={processing}>
+                                Participar
+                            </button>
+                        </>
+                    )}
+                </Form>
             )}
 
             <h2>Prêmios</h2>
