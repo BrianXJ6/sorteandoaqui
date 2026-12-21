@@ -6,6 +6,7 @@ use App\Actions\Tickets\ReportPaymentAction;
 use App\Enums\Tickets\PurchaseStatus;
 use App\Exceptions\Tickets\PurchaseAlreadyPaid;
 use App\Exceptions\Tickets\ReservationExpired;
+use App\Exceptions\Tickets\ReservationReleased;
 use App\Models\Purchase;
 use App\Models\Ticket;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -104,5 +105,20 @@ class ReportPaymentActionTest extends TestCase
     private function report(Purchase $purchase): Purchase
     {
         return app(ReportPaymentAction::class)->handle($purchase);
+    }
+
+    public function testRejectsAReservationThatTheOrganizerReleased(): void
+    {
+        $purchase = Purchase::factory()->create(['status' => PurchaseStatus::Released]);
+
+        try {
+            $this->report($purchase);
+
+            $this->fail('A released reservation was reported as paid.');
+        } catch (ReservationReleased $exception) {
+            $this->assertStringContainsString('organizador liberou', $exception->getMessage());
+        }
+
+        $this->assertSame(PurchaseStatus::Released, $purchase->fresh()->status);
     }
 }

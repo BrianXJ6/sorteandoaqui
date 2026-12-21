@@ -6,6 +6,7 @@ use App\Enums\Raffles\RaffleModality;
 use App\Enums\Tickets\PurchaseStatus;
 use App\Exceptions\Tickets\NotEnoughQuotas;
 use App\Exceptions\Tickets\ReservationExpired;
+use App\Exceptions\Tickets\ReservationReleased;
 use App\Models\Purchase;
 use App\Models\Raffle;
 use App\Notifications\Tickets\PaymentConfirmed;
@@ -35,6 +36,7 @@ class MarkPurchaseAsPaidAction
      * @return \App\Models\Purchase
      *
      * @throws \App\Exceptions\Tickets\ReservationExpired
+     * @throws \App\Exceptions\Tickets\ReservationReleased
      * @throws \App\Exceptions\Tickets\NotEnoughQuotas
      */
     public function handle(Purchase $purchase): Purchase
@@ -49,6 +51,10 @@ class MarkPurchaseAsPaidAction
 
             if ($purchase->status === PurchaseStatus::Expired) {
                 throw new ReservationExpired();
+            }
+
+            if ($purchase->status === PurchaseStatus::Released) {
+                throw new ReservationReleased();
             }
 
             if ($raffle->modality === RaffleModality::RandomQuotas) {

@@ -7,6 +7,7 @@ use App\Enums\Raffles\RaffleModality;
 use App\Enums\Tickets\PurchaseStatus;
 use App\Exceptions\Tickets\NotEnoughQuotas;
 use App\Exceptions\Tickets\ReservationExpired;
+use App\Exceptions\Tickets\ReservationReleased;
 use App\Models\Purchase;
 use App\Models\Raffle;
 use App\Models\Ticket;
@@ -77,6 +78,20 @@ class MarkPurchaseAsPaidActionTest extends TestCase
             $this->fail('A released reservation was paid.');
         } catch (ReservationExpired) {
             $this->assertSame(PurchaseStatus::Expired, $purchase->fresh()->status);
+            $this->assertSame(0, $purchase->tickets()->count());
+        }
+    }
+
+    public function testRejectsAReservationThatTheOrganizerReleased(): void
+    {
+        $purchase = Purchase::factory()->for($this->raffle(RaffleModality::RandomQuotas))->create(['status' => PurchaseStatus::Released, 'quantity' => 2]);
+
+        try {
+            $this->pay($purchase);
+
+            $this->fail('A released reservation was paid.');
+        } catch (ReservationReleased) {
+            $this->assertSame(PurchaseStatus::Released, $purchase->fresh()->status);
             $this->assertSame(0, $purchase->tickets()->count());
         }
     }

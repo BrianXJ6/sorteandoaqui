@@ -89,6 +89,21 @@ class PurchaseControllerTest extends TestCase
                 ->where('payment', null));
     }
 
+    public function testShowsAReleasedPurchaseWithoutPaymentOrNumbers(): void
+    {
+        $purchase = $this->purchase(RaffleModality::FixedNumbers, state: 'underReview');
+        $purchase->forceFill(['status' => \App\Enums\Tickets\PurchaseStatus::Released])->save();
+        $purchase->tickets()->delete();
+
+        $this->get(route('purchases.show', $purchase->token))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('purchase.status', 'released')
+                ->where('purchase.status_label', 'Liberada pelo organizador')
+                ->where('purchase.numbers', [])
+                ->where('payment', null));
+    }
+
     public function testNeverShowsAnotherBuyersDataOrTheNumbersTheyHold(): void
     {
         $purchase = $this->purchase(RaffleModality::FixedNumbers, numbers: [1]);

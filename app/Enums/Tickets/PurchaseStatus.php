@@ -8,6 +8,7 @@ enum PurchaseStatus: string
     case UnderReview = 'under_review';
     case Paid = 'paid';
     case Expired = 'expired';
+    case Released = 'released';
 
     /**
      * Get the name of the status shown to the buyer.

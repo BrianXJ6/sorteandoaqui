@@ -6,7 +6,7 @@ type Props = {
     purchase: {
         token: string;
         buyer_name: string;
-        status: 'reserved' | 'under_review' | 'paid' | 'expired';
+        status: 'reserved' | 'under_review' | 'paid' | 'expired' | 'released';
         status_label: string;
         quantity: number;
         amount: string;
@@ -78,6 +78,14 @@ export default function ShowPurchase({ purchase, payment }: Props) {
             {purchase.status === 'expired' && (
                 <p>
                     Esta reserva venceu e os números voltaram a ficar livres.{' '}
+                    <a href={purchase.raffle.public_url}>Ver o sorteio</a>
+                </p>
+            )}
+
+            {purchase.status === 'released' && (
+                <p>
+                    O organizador liberou esta reserva e os números voltaram a
+                    ficar livres. Se você pagou, fale com ele.{' '}
                     <a href={purchase.raffle.public_url}>Ver o sorteio</a>
                 </p>
             )}
