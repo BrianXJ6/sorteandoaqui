@@ -73,4 +73,18 @@ class RafflePolicy
     {
         return $raffle->company->hasMember($user);
     }
+
+    /**
+     * Determine whether the user can act on the sales of the raffle: confirm a payment, say that it was not
+     * found or release a reservation. Any member of the company can, because a collaborator follows the sales.
+     *
+     * @param \App\Models\User $user
+     * @param \App\Models\Raffle $raffle
+     *
+     * @return bool
+     */
+    public function manageSales(User $user, Raffle $raffle): bool
+    {
+        return $raffle->company->hasMember($user);
+    }
 }

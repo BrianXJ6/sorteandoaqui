@@ -6,6 +6,7 @@ import RaffleNumbersController from '@/actions/App/Http/Controllers/Raffles/Raff
 import RafflePreviewController from '@/actions/App/Http/Controllers/Raffles/RafflePreviewController';
 import RaffleReceivingAccountController from '@/actions/App/Http/Controllers/Raffles/RaffleReceivingAccountController';
 import RaffleRulesController from '@/actions/App/Http/Controllers/Raffles/RaffleRulesController';
+import RaffleSalesController from '@/actions/App/Http/Controllers/Raffles/RaffleSalesController';
 
 type Props = {
     company: {
@@ -60,6 +61,14 @@ export default function ShowRaffle({
                 <p>
                     Link para compartilhar:{' '}
                     <a href={raffle.public_url}>{raffle.public_url}</a>
+                </p>
+            )}
+
+            {!raffle.is_draft && (
+                <p>
+                    <Link href={RaffleSalesController.index(target)}>
+                        Ver as vendas
+                    </Link>
                 </p>
             )}
 

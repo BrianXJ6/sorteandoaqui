@@ -2,6 +2,11 @@
 
 return [
     'draft_saved' => 'Rascunho salvo.',
+    'sales' => [
+        'payment_confirmed' => 'Pagamento confirmado. Avisamos o comprador por e-mail.',
+        'payment_not_found' => 'Marcado como não encontrado. Os números foram liberados e avisamos o comprador.',
+        'reservation_released' => 'Reserva liberada. Os números voltaram a ficar livres.',
+    ],
     'published' => 'Seu sorteio está no ar.',
     'preview_needs_numbers' => 'Informe a quantidade de números e o valor para ver a pré-visualização do sorteio.',
     'receiving_account_changed' => 'Conta de recebimento do sorteio atualizada.',

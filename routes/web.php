@@ -5,6 +5,7 @@ use App\Http\Controllers\Companies\DashboardController;
 use App\Http\Controllers\Companies\DefaultReceivingAccountController;
 use App\Http\Controllers\Companies\EntryController;
 use App\Http\Controllers\Companies\ReceivingAccountController;
+use App\Http\Controllers\Raffles\ConfirmPaymentController;
 use App\Http\Controllers\Raffles\PublicRaffleController;
 use App\Http\Controllers\Raffles\PublishRaffleController;
 use App\Http\Controllers\Raffles\RaffleController;
@@ -13,6 +14,9 @@ use App\Http\Controllers\Raffles\RaffleNumbersController;
 use App\Http\Controllers\Raffles\RafflePreviewController;
 use App\Http\Controllers\Raffles\RaffleReceivingAccountController;
 use App\Http\Controllers\Raffles\RaffleRulesController;
+use App\Http\Controllers\Raffles\RaffleSalesController;
+use App\Http\Controllers\Raffles\RejectPaymentController;
+use App\Http\Controllers\Raffles\ReleaseReservationController;
 use App\Http\Controllers\Raffles\ReservationController;
 use App\Http\Controllers\Tickets\PurchaseController;
 use App\Http\Controllers\Tickets\PurchaseRecoveryController;
@@ -63,6 +67,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('{raffle}/previa', RafflePreviewController::class)->name('preview');
             Route::patch('{raffle}/recebimento', [RaffleReceivingAccountController::class, 'update'])->name('receiving-account.update');
             Route::post('{raffle}/publicar', PublishRaffleController::class)->name('publish');
+            Route::get('{raffle}/vendas', [RaffleSalesController::class, 'index'])->name('sales');
+            Route::post('{raffle}/vendas/{purchase}/pago', ConfirmPaymentController::class)->name('sales.confirm');
+            Route::post('{raffle}/vendas/{purchase}/nao-encontrei', RejectPaymentController::class)->name('sales.reject');
+            Route::post('{raffle}/vendas/{purchase}/liberar', ReleaseReservationController::class)->name('sales.release');
         });
 
     Route::scopeBindings()
