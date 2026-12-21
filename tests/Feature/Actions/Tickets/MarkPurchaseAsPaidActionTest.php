@@ -10,7 +10,9 @@ use App\Exceptions\Tickets\ReservationExpired;
 use App\Models\Purchase;
 use App\Models\Raffle;
 use App\Models\Ticket;
+use App\Notifications\Tickets\PaymentConfirmed;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class MarkPurchaseAsPaidActionTest extends TestCase
@@ -157,6 +159,40 @@ class MarkPurchaseAsPaidActionTest extends TestCase
         $this->expectException(ReservationExpired::class);
 
         $this->pay($purchase);
+    }
+
+    public function testConfirmsThePaymentToTheBuyerByEmailOnlyOnce(): void
+    {
+        Notification::fake();
+        $purchase = Purchase::factory()->for($this->raffle(RaffleModality::RandomQuotas))->create([
+            'quantity' => 2,
+            'buyer_email' => 'maria@example.com',
+            'buyer_name' => 'Maria Silva',
+        ]);
+
+        $this->pay($purchase);
+        $this->pay($purchase->fresh());
+
+        Notification::assertSentOnDemandTimes(PaymentConfirmed::class, 1);
+        Notification::assertSentOnDemand(
+            PaymentConfirmed::class,
+            fn (PaymentConfirmed $notification, array $channels, object $notifiable): bool => $notifiable->routes['mail'] === ['maria@example.com' => 'Maria Silva']
+                && $notification->purchase->is($purchase),
+        );
+    }
+
+    public function testSendsNoEmailWhenTheReservationWasReleased(): void
+    {
+        Notification::fake();
+        $purchase = Purchase::factory()->expired()->for($this->raffle(RaffleModality::FixedNumbers))->create();
+
+        try {
+            $this->pay($purchase);
+        } catch (ReservationExpired) {
+            // the refusal is what this test is about
+        }
+
+        Notification::assertNothingSent();
     }
 
     /**

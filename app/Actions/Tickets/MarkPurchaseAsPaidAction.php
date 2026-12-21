@@ -8,9 +8,11 @@ use App\Exceptions\Tickets\NotEnoughQuotas;
 use App\Exceptions\Tickets\ReservationExpired;
 use App\Models\Purchase;
 use App\Models\Raffle;
+use App\Notifications\Tickets\PaymentConfirmed;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 
 class MarkPurchaseAsPaidAction
 {
@@ -25,7 +27,8 @@ class MarkPurchaseAsPaidAction
      * that no one holds. The raffle row is locked before the purchase, so two payments confirmed at the
      * same time cannot get the same number, and in the same order as the other actions that need both.
      * A purchase already paid stays as it is, and a reservation that was released cannot be paid because
-     * its numbers may already belong to someone else.
+     * its numbers may already belong to someone else. The buyer gets an e-mail confirming the payment with
+     * the numbers, queued to leave only after it was saved, and only when the purchase really changed to paid.
      *
      * @param \App\Models\Purchase $purchase
      *
@@ -53,6 +56,9 @@ class MarkPurchaseAsPaidAction
             }
 
             $purchase->forceFill(['status' => PurchaseStatus::Paid, 'expires_at' => null])->save();
+
+            Notification::route('mail', [$purchase->buyer_email => $purchase->buyer_name])
+                ->notify(new PaymentConfirmed($purchase));
 
             return $purchase;
         });

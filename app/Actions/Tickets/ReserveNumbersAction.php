@@ -14,10 +14,12 @@ use App\Exceptions\Tickets\ReservationLimitReached;
 use App\Exceptions\Tickets\ReservationTypeMismatch;
 use App\Models\Purchase;
 use App\Models\Raffle;
+use App\Notifications\Tickets\PurchaseReserved;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 
 class ReserveNumbersAction
@@ -27,7 +29,8 @@ class ReserveNumbersAction
      * reservation. A raffle of fixed numbers is reserved by the numbers the buyer chose and a raffle of
      * random quotas by the quantity, whose numbers only exist when the payment is confirmed. It is all or
      * nothing. The raffle row is locked while the availability is checked and the reservation is saved,
-     * so two buyers cannot take the same number or the last quotas.
+     * so two buyers cannot take the same number or the last quotas. The buyer gets an e-mail with the link
+     * of the purchase, queued to leave only after the reservation was saved.
      *
      * @param \App\Models\Raffle $raffle
      * @param \App\DTOs\Tickets\ReserveNumbersDto $dto
@@ -49,10 +52,15 @@ class ReserveNumbersAction
                 throw new RaffleNotOnSale();
             }
 
-            return match ($raffle->modality) {
+            $purchase = match ($raffle->modality) {
                 RaffleModality::FixedNumbers => $this->reserveFixedNumbers($raffle, $dto),
                 RaffleModality::RandomQuotas => $this->reserveQuotas($raffle, $dto),
             };
+
+            Notification::route('mail', [$purchase->buyer_email => $purchase->buyer_name])
+                ->notify(new PurchaseReserved($purchase));
+
+            return $purchase;
         });
     }
 

@@ -14,8 +14,12 @@ use App\Exceptions\Tickets\ReservationTypeMismatch;
 use App\Models\Purchase;
 use App\Models\Raffle;
 use App\Models\Ticket;
+use App\Notifications\Tickets\PurchaseReserved;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\SendQueuedNotifications;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -318,6 +322,54 @@ class ReserveNumbersActionTest extends TestCase
 
         $this->assertSame(2, $purchase->quantity);
         $this->assertSame(0, $purchase->tickets()->count());
+    }
+
+    public function testSendsTheBuyerTheLinkOfThePurchaseByEmail(): void
+    {
+        Notification::fake();
+
+        $purchase = $this->reserve($this->raffle(), [1], buyerEmail: '  Maria.Silva@Example.COM ');
+
+        Notification::assertSentOnDemand(
+            PurchaseReserved::class,
+            fn (PurchaseReserved $notification, array $channels, object $notifiable): bool => $notifiable->routes['mail'] === ['maria.silva@example.com' => 'Maria Silva']
+                && $notification->purchase->is($purchase),
+        );
+        Notification::assertSentOnDemandTimes(PurchaseReserved::class, 1);
+    }
+
+    public function testSendsTheEmailOfARaffleOfQuotasToo(): void
+    {
+        Notification::fake();
+
+        $this->reserveQuotas($this->quotaRaffle(), 3);
+
+        Notification::assertSentOnDemandTimes(PurchaseReserved::class, 1);
+    }
+
+    public function testSendsNoEmailWhenTheReservationFails(): void
+    {
+        Notification::fake();
+        $raffle = $this->raffle();
+        $this->holdNumber($raffle, 5, PurchaseStatus::Paid);
+        Notification::fake();
+
+        try {
+            $this->reserve($raffle, [5]);
+        } catch (NumbersUnavailable) {
+            // the failure is what this test is about
+        }
+
+        Notification::assertNothingSent();
+    }
+
+    public function testQueuesTheEmailSoTheBuyerDoesNotWaitForTheMailServer(): void
+    {
+        Queue::fake();
+
+        $this->reserve($this->raffle(), [1]);
+
+        Queue::assertPushed(SendQueuedNotifications::class, 1);
     }
 
     /**

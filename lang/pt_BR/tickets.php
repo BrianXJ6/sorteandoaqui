@@ -9,6 +9,23 @@ return [
     ],
     'payment_reported' => 'Obrigado! Avisamos o organizador para conferir o pagamento.',
     'invalid_phone' => 'Informe um telefone com DDD, por exemplo (81) 99999-9999.',
+    'mail' => [
+        'greeting' => 'Olá, :name!',
+        'reserved' => [
+            'subject' => 'Sua reserva no sorteio :prize',
+            'summary' => '{1} Você reservou 1 número no sorteio :prize, no valor de R$ :amount.|[2,*] Você reservou :quantity números no sorteio :prize, no valor de R$ :amount.',
+            'deadline' => 'Pague por Pix até :deadline. Depois disso a reserva vence e os números voltam a ficar livres.',
+            'action' => 'Ver minha reserva e pagar',
+            'keep' => 'Guarde este e-mail: o botão acima é o seu acesso à compra.',
+        ],
+        'paid' => [
+            'subject' => 'Pagamento confirmado: sorteio :prize',
+            'confirmed' => 'O organizador confirmou o seu pagamento no sorteio :prize.',
+            'numbers' => '{1} Seu número: :numbers.|[2,*] Seus números: :numbers.',
+            'action' => 'Ver meus bilhetes',
+            'luck' => 'Boa sorte!',
+        ],
+    ],
     'raffle_not_on_sale' => 'Este sorteio não está no ar.',
     'reserve_by_numbers' => 'Este sorteio é de números fixos: escolha os números que deseja.',
     'reserve_by_quantity' => 'Este sorteio é de cotas aleatórias: informe a quantidade de cotas.',
