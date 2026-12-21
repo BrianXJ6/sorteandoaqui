@@ -109,29 +109,13 @@ class ReserveNumbersAction
 
         $this->assertWithinTheBuyerLimit($raffle, $dto, $dto->quantity);
 
-        $available = $this->availableQuotas($raffle);
+        $available = $raffle->availability()['available'];
 
         if ($dto->quantity > $available) {
             throw new NotEnoughQuotas($available);
         }
 
         return $this->createPurchase($raffle, $dto, $dto->quantity);
-    }
-
-    /**
-     * Count the quotas that can still be reserved: the total, minus the numbers already assigned to paid
-     * purchases and minus the quantities that are reserved or under review, which have no numbers yet.
-     *
-     * @param \App\Models\Raffle $raffle
-     *
-     * @return int
-     */
-    private function availableQuotas(Raffle $raffle): int
-    {
-        $held = $raffle->tickets()->count()
-            + (int) $raffle->purchases()->whereIn('status', PurchaseStatus::unpaid())->sum('quantity');
-
-        return max(0, $raffle->total_numbers - $held);
     }
 
     /**

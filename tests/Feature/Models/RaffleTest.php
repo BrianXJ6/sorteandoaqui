@@ -5,9 +5,12 @@ namespace Tests\Feature\Models;
 use App\Enums\Raffles\RaffleModality;
 use App\Enums\Raffles\RaffleStatus;
 use App\Enums\Raffles\RaffleTier;
+use App\Enums\Tickets\PurchaseStatus;
 use App\Models\Company;
+use App\Models\Purchase;
 use App\Models\Raffle;
 use App\Models\ReceivingAccount;
+use App\Models\Ticket;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
@@ -153,5 +156,55 @@ class RaffleTest extends TestCase
         $raffle->save();
 
         return $raffle;
+    }
+
+    public function testHasEverythingAvailableWhenNothingWasBought(): void
+    {
+        $raffle = Raffle::factory()->active()->create(['total_numbers' => 10]);
+
+        $this->assertSame(['total' => 10, 'sold' => 0, 'held' => 0, 'available' => 10], $raffle->availability());
+    }
+
+    public function testCountsWhatWasSoldWhatIsHeldAndWhatIsLeft(): void
+    {
+        $raffle = Raffle::factory()->active()->create(['total_numbers' => 10]);
+        Purchase::factory()->paid()->for($raffle)->create(['quantity' => 3]);
+        Purchase::factory()->for($raffle)->create(['quantity' => 2]);
+        Purchase::factory()->underReview()->for($raffle)->create(['quantity' => 1]);
+        Purchase::factory()->expired()->for($raffle)->create(['quantity' => 5]);
+        Purchase::factory()->paid()->create(['quantity' => 4]);
+
+        $this->assertSame(['total' => 10, 'sold' => 3, 'held' => 3, 'available' => 4], $raffle->availability());
+    }
+
+    public function testNeverReportsANegativeAvailability(): void
+    {
+        $raffle = Raffle::factory()->active()->create(['total_numbers' => 5]);
+        Purchase::factory()->paid()->for($raffle)->create(['quantity' => 4]);
+        Purchase::factory()->for($raffle)->create(['quantity' => 4]);
+
+        $this->assertSame(0, $raffle->availability()['available']);
+    }
+
+    public function testListsTheStateOfEachNumberThatIsHeldWithoutSayingWhoHoldsIt(): void
+    {
+        $raffle = Raffle::factory()->active()->create(['total_numbers' => 10]);
+        $paid = Purchase::factory()->paid()->for($raffle)->create();
+        $reserved = Purchase::factory()->for($raffle)->create();
+        $review = Purchase::factory()->underReview()->for($raffle)->create();
+        Ticket::factory()->for($paid)->create(['number' => 1]);
+        Ticket::factory()->for($reserved)->create(['number' => 4]);
+        Ticket::factory()->for($review)->create(['number' => 7]);
+        Ticket::factory()->create(['number' => 2]);
+
+        $this->assertSame(
+            [1 => PurchaseStatus::Paid, 4 => PurchaseStatus::Reserved, 7 => PurchaseStatus::UnderReview],
+            $raffle->numberStates(),
+        );
+    }
+
+    public function testListsNoStatesWhenNoNumberIsHeld(): void
+    {
+        $this->assertSame([], Raffle::factory()->active()->create()->numberStates());
     }
 }

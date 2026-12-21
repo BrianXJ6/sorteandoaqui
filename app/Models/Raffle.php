@@ -6,6 +6,7 @@ use App\Concerns\ReloadsLocked;
 use App\Enums\Raffles\RaffleModality;
 use App\Enums\Raffles\RaffleStatus;
 use App\Enums\Raffles\RaffleTier;
+use App\Enums\Tickets\PurchaseStatus;
 use Database\Factories\RaffleFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -221,6 +222,49 @@ class Raffle extends Model
     public function tickets(): HasMany
     {
         return $this->hasMany(Ticket::class);
+    }
+
+    /**
+     * Count the numbers of the raffle by what happened to them: the sold ones, which belong to paid
+     * purchases, the held ones, which belong to purchases that are reserved or under review and can still
+     * be released, and the available ones, which are the rest. Expired purchases count for nothing. It is
+     * the same count for both modalities, because the quantity of a purchase is the quantity of numbers
+     * or quotas it holds.
+     *
+     * @return array{total: int, sold: int, held: int, available: int}
+     */
+    public function availability(): array
+    {
+        $quantities = $this->purchases()
+            ->whereIn('status', [PurchaseStatus::Paid, ...PurchaseStatus::unpaid()])
+            ->groupBy('status')
+            ->selectRaw('status, SUM(quantity) as quantity')
+            ->pluck('quantity', 'status');
+
+        $sold = (int) $quantities->get(PurchaseStatus::Paid->value, 0);
+        $held = (int) $quantities->get(PurchaseStatus::Reserved->value, 0) + (int) $quantities->get(PurchaseStatus::UnderReview->value, 0);
+
+        return [
+            'total' => $this->total_numbers,
+            'sold' => $sold,
+            'held' => $held,
+            'available' => max(0, $this->total_numbers - $sold - $held),
+        ];
+    }
+
+    /**
+     * Get the state of each number that someone holds, which is the state of its purchase: reserved,
+     * under review or paid. A number that is not in the list is free. It does not say who holds a number.
+     *
+     * @return array<int, PurchaseStatus>
+     */
+    public function numberStates(): array
+    {
+        return $this->tickets()
+            ->join('purchases', 'purchases.id', '=', 'tickets.purchase_id')
+            ->pluck('purchases.status', 'tickets.number')
+            ->map(fn (string $status): PurchaseStatus => PurchaseStatus::from($status))
+            ->all();
     }
 
     /**
