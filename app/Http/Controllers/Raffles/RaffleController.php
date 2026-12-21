@@ -35,8 +35,8 @@ class RaffleController extends Controller
                 'is_draft' => $raffle->isDraft(),
                 'modality_label' => $raffle->modality?->label(),
                 'tier_label' => $raffle->tier?->label(),
-                'number_price' => $raffle->number_price_cents === null ? null : $this->formatReais($raffle->number_price_cents),
-                'potential_revenue' => $raffle->potentialRevenueCents() === null ? null : $this->formatReais($raffle->potentialRevenueCents()),
+                'number_price' => $raffle->number_price_cents === null ? null : Raffle::formatReais($raffle->number_price_cents),
+                'potential_revenue' => $raffle->potentialRevenueCents() === null ? null : Raffle::formatReais($raffle->potentialRevenueCents()),
                 'expected_draw_date' => $raffle->expected_draw_date?->toDateString(),
                 'receiving_account_id' => $account?->id,
             ],
@@ -52,17 +52,5 @@ class RaffleController extends Controller
                 PixKeyType::cases(),
             ),
         ]);
-    }
-
-    /**
-     * Format an amount in cents as reais with a comma, to be shown.
-     *
-     * @param int $cents
-     *
-     * @return string
-     */
-    private function formatReais(int $cents): string
-    {
-        return number_format($cents / 100, 2, ',', '.');
     }
 }

@@ -99,6 +99,14 @@ class Raffle extends Model
     public const FIRST_NUMBER = 0;
 
     /**
+     * The quantities of quotas offered as shortcuts at the full price, when the organizer did not register
+     * packages. A shortcut bigger than the total of the raffle is not offered.
+     *
+     * @var array<int, int>
+     */
+    public const DEFAULT_QUOTA_SHORTCUTS = [10, 50, 100];
+
+    /**
      * The default values of the attributes of a new raffle, which are the ones of the database.
      *
      * @var array<string, mixed>
@@ -169,6 +177,19 @@ class Raffle extends Model
         }
 
         return $this->total_numbers * $this->number_price_cents;
+    }
+
+    /**
+     * Write an amount in cents the way people read money in Brazil, with a comma for the cents and dots
+     * between the thousands, such as 1.234,56. It has no currency sign, so the screen decides where it goes.
+     *
+     * @param int $cents
+     *
+     * @return string
+     */
+    public static function formatReais(int $cents): string
+    {
+        return number_format($cents / 100, 2, ',', '.');
     }
 
     /**

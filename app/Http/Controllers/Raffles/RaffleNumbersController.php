@@ -33,10 +33,10 @@ class RaffleNumbersController extends Controller
             'raffle' => [
                 'id' => $raffle->id,
                 'total_numbers' => $raffle->total_numbers,
-                'number_price' => $raffle->number_price_cents === null ? null : $this->formatReais($raffle->number_price_cents),
+                'number_price' => $raffle->number_price_cents === null ? null : Raffle::formatReais($raffle->number_price_cents),
                 'modality' => $raffle->modality?->value,
                 'tier_label' => $raffle->tier?->label(),
-                'potential_revenue' => $raffle->potentialRevenueCents() === null ? null : $this->formatReais($raffle->potentialRevenueCents()),
+                'potential_revenue' => $raffle->potentialRevenueCents() === null ? null : Raffle::formatReais($raffle->potentialRevenueCents()),
                 'locked' => ! $raffle->isDraft(),
             ],
             'modalities' => array_map(
@@ -68,17 +68,5 @@ class RaffleNumbersController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('raffles.draft_saved')]);
 
         return to_route('company.raffles.rules.edit', [$company, $raffle]);
-    }
-
-    /**
-     * Format an amount in cents as reais with a comma, to be shown and typed again.
-     *
-     * @param int $cents
-     *
-     * @return string
-     */
-    private function formatReais(int $cents): string
-    {
-        return number_format($cents / 100, 2, ',', '.');
     }
 }

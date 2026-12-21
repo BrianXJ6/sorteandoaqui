@@ -207,4 +207,12 @@ class RaffleTest extends TestCase
     {
         $this->assertSame([], Raffle::factory()->active()->create()->numberStates());
     }
+
+    public function testWritesMoneyTheBrazilianWay(): void
+    {
+        $this->assertSame('0,05', Raffle::formatReais(5));
+        $this->assertSame('2,50', Raffle::formatReais(250));
+        $this->assertSame('1.234,56', Raffle::formatReais(123_456));
+        $this->assertSame('1.000.000,00', Raffle::formatReais(100_000_000));
+    }
 }
