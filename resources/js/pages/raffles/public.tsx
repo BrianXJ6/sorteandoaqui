@@ -1,6 +1,7 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import ReservationController from '@/actions/App/Http/Controllers/Raffles/ReservationController';
+import { recover } from '@/routes/purchases';
 
 type NumberState = 'free' | 'reserved' | 'under_review' | 'sold';
 
@@ -197,6 +198,13 @@ export default function PublicRaffle({ raffle, preview }: Props) {
                         </>
                     )}
                 </Form>
+            )}
+
+            {!preview && (
+                <p>
+                    Já comprou?{' '}
+                    <Link href={recover()}>Reenviar meus bilhetes</Link>
+                </p>
             )}
 
             <h2>Prêmios</h2>
