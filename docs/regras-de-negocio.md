@@ -508,8 +508,13 @@ dedicada; os dois últimos são verificações técnicas da fase de pagamento):*
   além do fiscal comum.
 - Se o gateway escolhido suporta repasse programado/com atraso pro
   organizador (mitigação de risco de estorno sem saldo), e como configurar.
+  **Pesquisado em 2026-12-22 (`docs/pesquisas.md`): a API do Mercado Pago não
+  oferece.** O prazo de liberação é do vendedor, e a mitigação precisa ser outra.
 - Mecânica exata de split/estorno via PIX no gateway escolhido (validar
-  contra documentação oficial, não assumir).
+  contra documentação oficial, não assumir). **Pesquisado em 2026-12-22: o
+  estorno com split é proporcional e a documentação não confirma PIX com split.**
+  Falta a confirmação do Mercado Pago e um teste real (item 3 de "Em aberto" em
+  `docs/pesquisas.md`).
 
 **Necessidade futura registrada (não implementar agora):** um **segundo
 gateway de pagamento como fallback** — a regra de negócio é não perder

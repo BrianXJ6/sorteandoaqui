@@ -66,8 +66,10 @@ fatia vira commits pequenos, com testes e Pint verdes:
 - [x] Resultado declarado e prêmio principal (aqui o Grátis já funciona de ponta a ponta). Com o botão
       "Registrar resultado" na tela de vendas, o encerramento, o e-mail ao ganhador e o resultado na página pública e
       na página de cada compra. A cota premiada e o ranking ficam para as suas fatias.
-- [ ] Pesquisa técnica do Mercado Pago (documentação oficial: cobrança PIX, webhook, split,
-      repasse programado, estorno)
+- [x] Pesquisa técnica do Mercado Pago (documentação oficial: cobrança PIX, webhook, split,
+      repasse programado, estorno). Resultado em `docs/pesquisas.md`. A taxa de ativação pode avançar. O
+      **split** espera a confirmação de que o PIX funciona com a comissão (item 3 de "Em aberto" nas
+      pesquisas).
 - [ ] Taxa de ativação (PIX via Mercado Pago, ativação automática por webhook), que libera os
       sorteios pagos
 - [ ] Admin mínimo (suspender conta)
