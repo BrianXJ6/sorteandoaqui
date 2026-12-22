@@ -63,7 +63,7 @@ It then `rsync`s the project into `docker/production/app/`, stripped of everythi
 
 **`composer.lock` and `package-lock.json` are intentionally *not* excluded**, even in projects that don't commit them to git — `composer install`/`npm ci` need the exact pinned versions for a reproducible build, and `npm ci` refuses to run at all without a lockfile.
 
-Finally it runs `docker build --no-cache` and `docker save`s the result as a `.tar` under `images/` — that file is what you ship to your server / registry / CI artifact store.
+Finally it runs `docker build --pull --no-cache` and `docker save`s the result as a `.tar` under `images/` — that file is what you ship to your server / registry / CI artifact store.
 
 ### 2. `Dockerfile` — three stages
 
@@ -152,6 +152,7 @@ stdout_logfile=/var/log/supervisor/queue-worker.out.log
 ## Tips & known quirks
 
 - **The exported `.tar` files in `images/` are large** (roughly the size of the final image) — `.dockerignore` already excludes them from being re-uploaded as build context on the next run, but don't commit them to git.
+- **`--pull` on every build** makes Docker fetch the newest `php`, `node` and `composer` base images instead of reusing the ones already on the build machine. PHP's security fixes arrive through the `php:8.5-fpm-alpine` base image, and `--no-cache` alone does not refresh it, so without `--pull` a build could ship a PHP that was already patched upstream.
 - **`--no-cache` on every build** means every run reinstalls Composer/npm dependencies from scratch — slower, but guarantees nothing stale leaks between builds. If build time becomes a problem, revisit this deliberately (e.g., BuildKit cache mounts) rather than silently dropping it.
 - **`.env` is never in the image, by design** — inject configuration at deploy time. Don't "fix" a missing-env error by copying `.env` into the Dockerfile.
 - **After any deploy**, `horizon:terminate` (or an equivalent for a plain queue worker) may still be worth running explicitly if you're doing a rolling/in-place update rather than a full container replacement — long-lived worker processes hold old code in memory otherwise.

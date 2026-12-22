@@ -74,7 +74,7 @@ rsync -avq \
     "$SOURCE" "$DESTINATION"
 
 # Starting the image build
-docker build -f "$SCRIPT_DIR/Dockerfile" -t "${PROJECT_NAME}:${PROJECT_VERSION}" --rm --no-cache "$SCRIPT_DIR"
+docker build -f "$SCRIPT_DIR/Dockerfile" -t "${PROJECT_NAME}:${PROJECT_VERSION}" --rm --pull --no-cache "$SCRIPT_DIR"
 
 # Export the image to a .tar file
 docker save -o "$IMAGE_PATH/${PROJECT_NAME}-${PROJECT_VERSION}.tar" "${PROJECT_NAME}:${PROJECT_VERSION}"
