@@ -13,6 +13,7 @@ return [
     'statuses' => [
         'draft' => 'Rascunho',
         'active' => 'No ar',
+        'closed' => 'Encerrado',
     ],
     'tiers' => [
         'free' => 'Grátis',

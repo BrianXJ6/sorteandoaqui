@@ -106,4 +106,14 @@ class DeleteReceivingAccountActionTest extends TestCase
 
         $this->assertSame($default->id, $raffle->fresh()->receiving_account_id);
     }
+
+    public function testDoesNotDeleteAnAccountThatAClosedRaffleUses(): void
+    {
+        $account = ReceivingAccount::factory()->default()->create();
+        Raffle::factory()->closed()->for($account->company)->create(['receiving_account_id' => $account->id]);
+
+        $this->expectException(ReceivingAccountInUse::class);
+
+        app(DeleteReceivingAccountAction::class)->handle($account);
+    }
 }

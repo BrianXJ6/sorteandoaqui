@@ -215,4 +215,47 @@ class RaffleTest extends TestCase
         $this->assertSame('1.234,56', Raffle::formatReais(123_456));
         $this->assertSame('1.000.000,00', Raffle::formatReais(100_000_000));
     }
+
+    public function testAClosedRaffleHasTheResultAsStructuredData(): void
+    {
+        $raffle = Raffle::factory()->closed(7)->create()->fresh();
+
+        $this->assertSame(RaffleStatus::Closed, $raffle->status);
+        $this->assertTrue($raffle->isClosed());
+        $this->assertSame(7, $raffle->winning_number);
+        $this->assertSame('Loteria Federal', $raffle->draw_note);
+        $this->assertNotNull($raffle->drawn_at);
+        $this->assertSame(7, $raffle->winnerPurchase->tickets()->firstOrFail()->number);
+        $this->assertSame('Encerrado', $raffle->status->label());
+    }
+
+    public function testARaffleThatWasNotDrawnHasNoResult(): void
+    {
+        $raffle = Raffle::factory()->active()->create();
+
+        $this->assertFalse($raffle->isClosed());
+        $this->assertNull($raffle->winning_number);
+        $this->assertNull($raffle->winnerPurchase);
+        $this->assertNull($raffle->drawn_at);
+    }
+
+    public function testDeletesAClosedRaffleTogetherWithTheWinnerPurchase(): void
+    {
+        $raffle = Raffle::factory()->closed()->create();
+        $winner = $raffle->winnerPurchase;
+
+        $raffle->delete();
+
+        $this->assertDatabaseMissing('raffles', ['id' => $raffle->id]);
+        $this->assertDatabaseMissing('purchases', ['id' => $winner->id]);
+    }
+
+    public function testDeletesTheCompanyWithItsClosedRaffles(): void
+    {
+        $raffle = Raffle::factory()->closed()->create();
+
+        Company::findOrFail($raffle->company_id)->delete();
+
+        $this->assertDatabaseMissing('raffles', ['id' => $raffle->id]);
+    }
 }

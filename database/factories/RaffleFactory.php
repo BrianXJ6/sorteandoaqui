@@ -6,7 +6,9 @@ use App\Enums\Raffles\RaffleModality;
 use App\Enums\Raffles\RaffleStatus;
 use App\Enums\Raffles\RaffleTier;
 use App\Models\Company;
+use App\Models\Purchase;
 use App\Models\Raffle;
+use App\Models\Ticket;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
@@ -50,6 +52,25 @@ class RaffleFactory extends Factory
             'number_price_cents' => null,
             'tier' => null,
         ]);
+    }
+
+    /**
+     * Indicate that the result was declared: the raffle is closed and a paid purchase holds the number that was
+     * drawn, so the raffle is consistent. The number is 3 unless told otherwise.
+     */
+    public function closed(int $winningNumber = 3): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => RaffleStatus::Closed,
+            'published_at' => Carbon::now()->subDay(),
+            'drawn_at' => Carbon::now(),
+            'draw_note' => 'Loteria Federal',
+        ])->afterCreating(function (Raffle $raffle) use ($winningNumber): void {
+            $purchase = Purchase::factory()->paid()->for($raffle)->create(['quantity' => 1]);
+            Ticket::factory()->for($purchase)->create(['number' => $winningNumber]);
+
+            $raffle->forceFill(['winning_number' => $winningNumber, 'winner_purchase_id' => $purchase->id])->save();
+        });
     }
 
     /**

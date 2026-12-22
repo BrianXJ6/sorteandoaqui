@@ -32,6 +32,10 @@ use Illuminate\Support\Str;
  * @property int $max_simultaneous_reservations
  * @property Carbon|null $expected_draw_date
  * @property Carbon|null $published_at
+ * @property int|null $winning_number
+ * @property int|null $winner_purchase_id
+ * @property Carbon|null $drawn_at
+ * @property string|null $draw_note
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -71,6 +75,12 @@ class Raffle extends Model
      * How many numbers a buyer can have reserved at the same time by default.
      */
     public const DEFAULT_MAX_SIMULTANEOUS_RESERVATIONS = 10;
+
+    /**
+     * Longest note about how the draw was done, in characters, such as the link of the live or the contest of the
+     * Federal Lottery.
+     */
+    public const DRAW_NOTE_MAX_LENGTH = 500;
 
     /**
      * Longest name of the main prize, in characters.
@@ -157,6 +167,7 @@ class Raffle extends Model
             'tier' => RaffleTier::class,
             'expected_draw_date' => 'date',
             'published_at' => 'datetime',
+            'drawn_at' => 'datetime',
         ];
     }
 
@@ -219,6 +230,26 @@ class Raffle extends Model
     public function formatNumber(int $number): string
     {
         return str_pad((string) $number, strlen((string) $this->lastNumber()), '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Determine whether the organizer already declared the result, which closes the raffle for good.
+     *
+     * @return bool
+     */
+    public function isClosed(): bool
+    {
+        return $this->status === RaffleStatus::Closed;
+    }
+
+    /**
+     * Get the purchase that holds the number that was drawn, once the result was declared.
+     *
+     * @return BelongsTo<Purchase, $this>
+     */
+    public function winnerPurchase(): BelongsTo
+    {
+        return $this->belongsTo(Purchase::class, 'winner_purchase_id');
     }
 
     /**

@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 class DeleteReceivingAccountAction
 {
     /**
-     * Delete the account. An account that receives the money of a published raffle cannot be deleted,
+     * Delete the account. An account that receives the money of a raffle that is on sale or closed cannot be deleted,
      * while the drafts that point to it are left without an account, because the default one is used
      * when they are published. When it was the default one and the company still has other accounts,
      * the oldest of them becomes the default, so a company with accounts always has a default.
@@ -28,7 +28,7 @@ class DeleteReceivingAccountAction
         DB::transaction(function () use ($account): void {
             Company::query()->whereKey($account->company_id)->lockForUpdate()->firstOrFail();
 
-            if ($account->raffles()->where('status', RaffleStatus::Active)->exists()) {
+            if ($account->raffles()->whereIn('status', [RaffleStatus::Active, RaffleStatus::Closed])->exists()) {
                 throw new ReceivingAccountInUse();
             }
 

@@ -6,6 +6,7 @@ enum RaffleStatus: string
 {
     case Draft = 'draft';
     case Active = 'active';
+    case Closed = 'closed';
 
     /**
      * Get the name of the status shown to people.
