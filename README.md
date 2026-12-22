@@ -10,8 +10,9 @@ recebe os números sem precisar de cadastro, e o pagamento cai direto na conta d
 > sorteio (criação em 3 passos e publicação do Grátis) já existem, e as regras de reserva de
 > números (atômica, com limite e expiração) estão prontas no domínio, e já existe a página pública do
 > sorteio, por onde o comprador reserva sem criar conta, paga por PIX com QR code e acompanha a compra por um
-> link. O organizador já acompanha as vendas, confere os pagamentos e é lembrado dos que esperam; o resultado do
-> sorteio, a taxa de ativação e o restante dos pagamentos ainda não. As telas novas são provisórias, sem
+> link. O organizador já acompanha as vendas, confere os pagamentos, é lembrado dos que esperam e registra o
+> resultado do sorteio, que encerra o sorteio e avisa o ganhador; a taxa de ativação, a cota premiada e o restante dos
+> pagamentos ainda não. As telas novas são provisórias, sem
 > estilo, até existir o design.
 
 ## Stack

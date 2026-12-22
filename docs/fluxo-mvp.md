@@ -63,7 +63,9 @@ fatia vira commits pequenos, com testes e Pint verdes:
       "não encontrei" e os lembretes são da fatia seguinte.
 - [x] Acompanhamento do organizador: baixa, "não encontrei" e lembretes. Com a tela de vendas (compartilhar,
       andamento e lista), a liberação manual de reservas e o contador "para conferir" no painel.
-- [ ] Resultado declarado e prêmio principal (aqui o Grátis já funciona de ponta a ponta)
+- [x] Resultado declarado e prêmio principal (aqui o Grátis já funciona de ponta a ponta). Com o botão
+      "Registrar resultado" na tela de vendas, o encerramento, o e-mail ao ganhador e o resultado na página pública e
+      na página de cada compra. A cota premiada e o ranking ficam para as suas fatias.
 - [ ] Pesquisa técnica do Mercado Pago (documentação oficial: cobrança PIX, webhook, split,
       repasse programado, estorno)
 - [ ] Taxa de ativação (PIX via Mercado Pago, ativação automática por webhook), que libera os

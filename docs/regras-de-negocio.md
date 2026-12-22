@@ -337,6 +337,30 @@ de `reserved`:
   recuperação, 5 pedidos por minuto e **3 por hora para o mesmo e-mail** (exista ou não compra), para o formulário
   não servir para lotar a caixa de entrada de outra pessoa.
 
+**Detalhes fechados na implementação do resultado declarado (2026-12-22):**
+- **Quem e quando.** Qualquer membro da empresa (dono ou colaborador) registra o resultado, pela tela de vendas,
+  enquanto o sorteio está no ar, porque a decisão de encerrar é do organizador. Um rascunho não tem número vendido,
+  então não há resultado a registrar. O organizador informa o **número sorteado** e, se quiser, **como foi sorteado**
+  (até 500 caracteres), e o navegador pergunta antes, porque não há volta.
+- **O número tem de ter sido vendido e pago.** Cada recusa explica o motivo no próprio campo: o número não existe
+  (e diz a faixa válida), ninguém o comprou (e lembra que a regra para número não vendido, como "vale o próximo", é
+  aplicada pelo organizador por fora), ou está reservado com o pagamento ainda não confirmado (e pede para dar baixa nas
+  vendas e tentar de novo). A plataforma nunca escolhe o vencedor.
+- **O resultado vale uma vez só e não muda.** É dado estruturado no sorteio (número, compra vencedora, momento e
+  anotação), gravado com o sorteio travado para dois pedidos não registrarem resultados diferentes. Corrigir um
+  resultado errado depois fica **em aberto** e, se vier, será uma ação do Suporte, com auditoria.
+- **O que acontece ao encerrar.** O sorteio passa a **Encerrado** e deixa de aceitar reservas (quem estava com a página
+  aberta recebe a mensagem "Este sorteio não está no ar"). As reservas ainda não pagas são **liberadas** sem avisar
+  ninguém, como na liberação manual. As compras em validação **continuam**, e o organizador ainda pode confirmá-las
+  ou dizer "não encontrei". Os números pagos não mudam.
+- **Quem vê o quê.** A **página pública** continua no mesmo endereço e mostra "Sorteio encerrado", o número sorteado,
+  a data em que o resultado foi registrado, como foi sorteado e o ganhador abreviado (primeiro nome e inicial do último,
+  como "Maria S."). A **página de cada compra** mostra o mesmo, e quem ganhou é parabenizado. Só a **tela de vendas**
+  mostra o ganhador completo (nome, e-mail e telefone), que é o que o organizador precisa para entregar o prêmio.
+- **E-mail.** Só o comprador do número sorteado é avisado, em fila, com o número, o nome do organizador e o link da
+  compra. Os outros compradores veem o resultado ao abrir a página, sem e-mail.
+- **Conta de recebimento.** Como o sorteio no ar, o encerrado impede a exclusão da conta de recebimento que ele usa.
+
 **Detalhes fechados na implementação do acompanhamento do organizador (2026-12-21):**
 - **Tela de vendas do sorteio** (`/empresas/{empresa}/sorteios/{sorteio}/vendas`), para qualquer membro da empresa:
   **Compartilhar** (link e QR code), **Andamento** (vendidos, reservados, livres, valor arrecadado e quantos
