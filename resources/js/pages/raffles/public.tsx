@@ -28,6 +28,12 @@ type Props = {
             max_simultaneous_reservations: number;
         };
         expected_draw_date: string | null;
+        result: {
+            winning_number: string;
+            winner: string;
+            drawn_on: string | null;
+            draw_note: string | null;
+        } | null;
     };
     preview: boolean;
 };
@@ -63,6 +69,22 @@ export default function PublicRaffle({ raffle, preview }: Props) {
                     <strong>Sorteio encerrado.</strong> Não é mais possível
                     participar.
                 </p>
+            )}
+            {raffle.result && (
+                <>
+                    <h2>Resultado</h2>
+                    <p>
+                        Número sorteado:{' '}
+                        <strong>{raffle.result.winning_number}</strong>
+                    </p>
+                    <p>Ganhador: {raffle.result.winner}</p>
+                    {raffle.result.drawn_on && (
+                        <p>Resultado registrado em {raffle.result.drawn_on}</p>
+                    )}
+                    {raffle.result.draw_note && (
+                        <p>Como foi sorteado: {raffle.result.draw_note}</p>
+                    )}
+                </>
             )}
 
             <h2>Andamento</h2>

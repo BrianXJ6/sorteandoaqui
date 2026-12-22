@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * @property int $id
@@ -61,6 +62,23 @@ class Purchase extends Model
     public function txid(): string
     {
         return 'SA'.str_pad((string) $this->id, 8, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Get the name of the buyer in the short form that the public may see, the first name and the initial of the last
+     * one, such as "Maria S.", so nobody is exposed by their full name. A single name stays as it is.
+     *
+     * @return string
+     */
+    public function publicBuyerName(): string
+    {
+        $names = preg_split('/\s+/u', trim($this->buyer_name), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        if (count($names) < 2) {
+            return $names[0] ?? '';
+        }
+
+        return $names[0].' '.Str::upper(Str::substr($names[count($names) - 1], 0, 1)).'.';
     }
 
     /**

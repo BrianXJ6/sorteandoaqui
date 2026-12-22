@@ -23,7 +23,7 @@ class PublicRaffleController extends Controller
         abort_unless($raffle->isPublic(), 404);
 
         return Inertia::render('raffles/public', [
-            'raffle' => RaffleStorefrontResource::make($raffle->load('company'))->resolve(),
+            'raffle' => RaffleStorefrontResource::make($raffle->load(['company', 'winnerPurchase']))->resolve(),
             'preview' => false,
         ]);
     }

@@ -8,6 +8,7 @@ use App\Models\Raffle;
 use App\Models\Ticket;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class PurchaseTest extends TestCase
@@ -68,5 +69,29 @@ class PurchaseTest extends TestCase
         Raffle::findOrFail($purchase->raffle_id)->delete();
 
         $this->assertDatabaseMissing('purchases', ['id' => $purchase->id]);
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function buyerNames(): array
+    {
+        return [
+            'two names' => ['Maria Silva', 'Maria S.'],
+            'many names keep the first and the initial of the last' => ['Maria da Silva Souza', 'Maria S.'],
+            'a single name stays whole' => ['Maria', 'Maria'],
+            'extra spaces around and between' => ['  Maria    Silva  ', 'Maria S.'],
+            'initial in lower case comes up in upper case' => ['maria silva', 'maria S.'],
+            'accented initial' => ['Ana Ávila', 'Ana Á.'],
+            'tab and line break count as spaces' => ["Maria\tda\nSilva", 'Maria S.'],
+        ];
+    }
+
+    #[DataProvider('buyerNames')]
+    public function testShowsTheBuyerToThePublicByTheFirstNameAndTheInitialOfTheLast(string $name, string $expected): void
+    {
+        $purchase = Purchase::factory()->make(['buyer_name' => $name]);
+
+        $this->assertSame($expected, $purchase->publicBuyerName());
     }
 }
