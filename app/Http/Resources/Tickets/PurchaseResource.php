@@ -4,13 +4,15 @@ namespace App\Http\Resources\Tickets;
 
 use App\Enums\Raffles\RaffleModality;
 use App\Enums\Tickets\PurchaseStatus;
+use App\Http\Resources\Raffles\RaffleResultResource;
 use App\Models\Purchase;
 use App\Models\Raffle;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * What a buyer sees of their own purchase, opened by the secret link. It says nothing about other buyers.
+ * What a buyer sees of their own purchase, opened by the secret link. It says nothing about other buyers, but for the
+ * public result of the raffle, once it is closed, and whether this purchase is the one that won.
  *
  * @property Purchase $resource
  */
@@ -41,6 +43,10 @@ class PurchaseResource extends JsonResource
                 'prize_name' => $raffle->prize_name,
                 'organizer' => $raffle->company->name,
                 'public_url' => route('raffles.public', $raffle->slug),
+                'result' => $raffle->isClosed() ? [
+                    ...RaffleResultResource::make($raffle)->resolve($request),
+                    'won' => $raffle->winner_purchase_id === $purchase->id,
+                ] : null,
             ],
             'numbers' => $purchase->tickets()
                 ->orderBy('number')

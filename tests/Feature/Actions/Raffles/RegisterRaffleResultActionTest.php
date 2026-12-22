@@ -15,8 +15,10 @@ use App\Exceptions\Tickets\RaffleNotOnSale;
 use App\Models\Purchase;
 use App\Models\Raffle;
 use App\Models\Ticket;
+use App\Notifications\Raffles\RaffleWon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Notification;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -272,5 +274,45 @@ class RegisterRaffleResultActionTest extends TestCase
     private function register(Raffle $raffle, int $number, ?string $note = null): Raffle
     {
         return app(RegisterRaffleResultAction::class)->handle($raffle, new RaffleResultDto($number, $note));
+    }
+
+    public function testTellsTheWinnerByEmailOnlyOnce(): void
+    {
+        Notification::fake();
+        $raffle = $this->raffle();
+        $winner = $this->holdNumber($raffle, 7, PurchaseStatus::Paid);
+        $winner->update(['buyer_email' => 'maria@example.com', 'buyer_name' => 'Maria Silva']);
+        $this->holdNumber($raffle, 2, PurchaseStatus::Paid);
+
+        $this->register($raffle, 7);
+        try {
+            $this->register($raffle->fresh(), 2);
+        } catch (RaffleResultAlreadyRegistered) {
+            // the second attempt is refused and must not warn anyone
+        }
+
+        Notification::assertSentOnDemandTimes(RaffleWon::class, 1);
+        Notification::assertSentOnDemand(
+            RaffleWon::class,
+            fn (RaffleWon $notification, array $channels, object $notifiable): bool => $notifiable->routes['mail'] === ['maria@example.com' => 'Maria Silva']
+                && $notification->purchase->is($winner),
+        );
+    }
+
+    public function testTellsNobodyWhenTheResultIsRefused(): void
+    {
+        Notification::fake();
+        $raffle = $this->raffle();
+        $this->holdNumber($raffle, 5, PurchaseStatus::UnderReview);
+
+        foreach ([5, 9, 500] as $number) {
+            try {
+                $this->register($raffle, $number);
+            } catch (WinningNumberNotPaid|WinningNumberNotSold|NumberOutOfRange) {
+                // the refusal is what this test is about
+            }
+        }
+
+        Notification::assertNothingSent();
     }
 }

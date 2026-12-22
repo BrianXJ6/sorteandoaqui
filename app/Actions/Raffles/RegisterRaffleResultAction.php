@@ -12,8 +12,10 @@ use App\Exceptions\Tickets\NumberOutOfRange;
 use App\Exceptions\Tickets\RaffleNotOnSale;
 use App\Models\Raffle;
 use App\Models\Ticket;
+use App\Notifications\Raffles\RaffleWon;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 
 class RegisterRaffleResultAction
 {
@@ -22,8 +24,8 @@ class RegisterRaffleResultAction
      * platform never chooses the winner: it only checks that the number exists, was sold and was paid, and the
      * organizer applies by themselves any rule for a number that was not sold. The result is registered only
      * once and cannot be changed, and closing the raffle releases the reservations that were not paid yet, while
-     * the purchases under review stay for the organizer to answer. The raffle row is locked so two results cannot
-     * be registered at the same time.
+     * the purchases under review stay for the organizer to answer. The buyer who holds the number is told by e-mail,
+     * in the queue. The raffle row is locked so two results cannot be registered at the same time.
      *
      * @param \App\Models\Raffle $raffle
      * @param \App\DTOs\Raffles\RaffleResultDto $dto
@@ -60,6 +62,9 @@ class RegisterRaffleResultAction
                 'drawn_at' => Carbon::now(),
                 'draw_note' => $dto->drawNote === null || trim($dto->drawNote) === '' ? null : trim($dto->drawNote),
             ])->save();
+
+            Notification::route('mail', [$ticket->purchase->buyer_email => $ticket->purchase->buyer_name])
+                ->notify(new RaffleWon($ticket->purchase));
 
             return $raffle;
         });

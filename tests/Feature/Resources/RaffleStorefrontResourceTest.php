@@ -171,19 +171,19 @@ class RaffleStorefrontResourceTest extends TestCase
     public function testGivesTheResultOfAClosedRaffleWithTheWinnerByTheShortNameOnly(): void
     {
         $raffle = Raffle::factory()->closed(7)->create(['modality' => RaffleModality::FixedNumbers, 'total_numbers' => 100]);
-        $raffle->winnerPurchase->update(['buyer_name' => 'Maria da Silva Souza', 'buyer_email' => 'maria.souza@example.com', 'buyer_phone' => '81988887777']);
+        $raffle->winnerPurchase->update(['buyer_name' => 'Maria da Quaresmeira Zyrkowski', 'buyer_email' => 'maria.zyrkowski@example.com', 'buyer_phone' => '81988887777']);
         $raffle->forceFill(['drawn_at' => '2027-02-10 20:30:00', 'draw_note' => 'Loteria Federal, 1º prêmio'])->save();
 
         $data = $this->storefront($raffle->fresh());
 
         $this->assertSame([
             'winning_number' => '07',
-            'winner' => 'Maria S.',
+            'winner' => 'Maria Z.',
             'drawn_on' => '2027-02-10',
             'draw_note' => 'Loteria Federal, 1º prêmio',
         ], $data['result']);
         $encoded = json_encode($data, JSON_THROW_ON_ERROR);
-        foreach (['Souza', 'Silva', 'maria.souza@example.com', '81988887777', $raffle->winnerPurchase->token] as $secret) {
+        foreach (['Zyrkowski', 'Quaresmeira', 'maria.zyrkowski@example.com', '81988887777', $raffle->winnerPurchase->token] as $secret) {
             $this->assertStringNotContainsString($secret, $encoded);
         }
     }

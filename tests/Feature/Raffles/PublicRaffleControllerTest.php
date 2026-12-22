@@ -120,17 +120,17 @@ class PublicRaffleControllerTest extends TestCase
     public function testShowsTheResultOfAClosedRaffleToAnyoneWithoutExposingTheWinner(): void
     {
         $raffle = Raffle::factory()->closed(3)->create();
-        $raffle->winnerPurchase->update(['buyer_name' => 'Joana Pereira Lima', 'buyer_email' => 'joana.lima@example.com', 'buyer_phone' => '81977776666']);
+        $raffle->winnerPurchase->update(['buyer_name' => 'Joana Quaresmeira Zyrkowski', 'buyer_email' => 'joana.zyrkowski@example.com', 'buyer_phone' => '81977776666']);
 
         $response = $this->get(route('raffles.public', $raffle->slug))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('raffle.result.winning_number', '3')
-                ->where('raffle.result.winner', 'Joana L.')
+                ->where('raffle.result.winner', 'Joana Z.')
                 ->where('raffle.result.draw_note', 'Loteria Federal')
                 ->has('raffle.result.drawn_on'));
 
-        foreach (['Pereira', 'Lima', 'joana.lima@example.com', '81977776666', $raffle->winnerPurchase->token] as $secret) {
+        foreach (['Quaresmeira', 'Zyrkowski', 'joana.zyrkowski@example.com', '81977776666', $raffle->winnerPurchase->token] as $secret) {
             $response->assertDontSee($secret, false);
         }
     }

@@ -193,4 +193,46 @@ class PurchaseControllerTest extends TestCase
 
         return $purchase;
     }
+
+    public function testShowsTheResultToTheBuyerWhoWonAndCongratulatesThem(): void
+    {
+        $raffle = Raffle::factory()->closed(7)->create(['total_numbers' => 100]);
+        $winner = $raffle->winnerPurchase;
+        $winner->update(['buyer_name' => 'Joana Quaresmeira Zyrkowski']);
+
+        $this->get(route('purchases.show', $winner->token))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('purchase.raffle.result.winning_number', '07')
+                ->where('purchase.raffle.result.winner', 'Joana Z.')
+                ->where('purchase.raffle.result.won', true)
+                ->where('purchase.raffle.result.draw_note', 'Loteria Federal'));
+    }
+
+    public function testShowsTheResultToTheOthersWithoutExposingTheWinner(): void
+    {
+        $raffle = Raffle::factory()->closed(7)->create(['total_numbers' => 100]);
+        $winner = $raffle->winnerPurchase;
+        $winner->update(['buyer_name' => 'Joana Quaresmeira Zyrkowski', 'buyer_email' => 'joana.zyrkowski@example.com', 'buyer_phone' => '81977776666']);
+        $other = Purchase::factory()->paid()->for($raffle)->create(['buyer_name' => 'Maria Silva']);
+
+        $response = $this->get(route('purchases.show', $other->token))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('purchase.raffle.result.winning_number', '07')
+                ->where('purchase.raffle.result.winner', 'Joana Z.')
+                ->where('purchase.raffle.result.won', false));
+
+        foreach (['Quaresmeira', 'Zyrkowski', 'joana.zyrkowski@example.com', '81977776666', $winner->token] as $secret) {
+            $response->assertDontSee($secret, false);
+        }
+    }
+
+    public function testHasNoResultWhileTheRaffleIsOnSale(): void
+    {
+        $purchase = $this->purchase(RaffleModality::FixedNumbers, total: 10, numbers: [1]);
+
+        $this->get(route('purchases.show', $purchase->token))
+            ->assertInertia(fn (Assert $page) => $page->where('purchase.raffle.result', null));
+    }
 }

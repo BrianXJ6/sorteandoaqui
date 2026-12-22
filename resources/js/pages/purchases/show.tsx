@@ -15,6 +15,13 @@ type Props = {
             prize_name: string;
             organizer: string;
             public_url: string;
+            result: {
+                winning_number: string;
+                winner: string;
+                drawn_on: string | null;
+                draw_note: string | null;
+                won: boolean;
+            } | null;
         };
         numbers: string[];
         numbers_after_payment: boolean;
@@ -88,6 +95,31 @@ export default function ShowPurchase({ purchase, payment }: Props) {
                     ficar livres. Se você pagou, fale com ele.{' '}
                     <a href={purchase.raffle.public_url}>Ver o sorteio</a>
                 </p>
+            )}
+
+            {purchase.raffle.result && (
+                <>
+                    <h2>Resultado do sorteio</h2>
+                    <p>
+                        Número sorteado:{' '}
+                        <strong>{purchase.raffle.result.winning_number}</strong>
+                    </p>
+                    {purchase.raffle.result.won ? (
+                        <p>
+                            <strong>Parabéns, você ganhou!</strong> Fale com o
+                            organizador, {purchase.raffle.organizer}, para
+                            combinar a entrega do prêmio.
+                        </p>
+                    ) : (
+                        <p>Ganhador: {purchase.raffle.result.winner}</p>
+                    )}
+                    {purchase.raffle.result.draw_note && (
+                        <p>
+                            Como foi sorteado:{' '}
+                            {purchase.raffle.result.draw_note}
+                        </p>
+                    )}
+                </>
             )}
 
             <h2>

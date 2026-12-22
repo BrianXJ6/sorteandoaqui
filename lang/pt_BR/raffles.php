@@ -2,6 +2,15 @@
 
 return [
     'draft_saved' => 'Rascunho salvo.',
+    'mail' => [
+        'won' => [
+            'subject' => 'Você ganhou o sorteio :prize!',
+            'greeting' => 'Parabéns, :name!',
+            'drawn' => 'O número :number foi o sorteado no sorteio :prize, e ele está na sua compra.',
+            'organizer' => 'Fale com o organizador, :organizer, para combinar a entrega do prêmio.',
+            'action' => 'Ver minha compra',
+        ],
+    ],
     'sales' => [
         'payment_confirmed' => 'Pagamento confirmado. Avisamos o comprador por e-mail.',
         'payment_not_found' => 'Marcado como não encontrado. Os números foram liberados e avisamos o comprador.',

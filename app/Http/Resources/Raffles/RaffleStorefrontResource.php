@@ -48,25 +48,7 @@ class RaffleStorefrontResource extends JsonResource
                 'max_simultaneous_reservations' => $raffle->max_simultaneous_reservations,
             ],
             'expected_draw_date' => $raffle->expected_draw_date?->toDateString(),
-            'result' => $raffle->isClosed() ? $this->result($raffle) : null,
-        ];
-    }
-
-    /**
-     * Describe the result that the organizer declared: the number that was drawn, who holds it by the short name only,
-     * when it was declared and how the draw was done. It never gives the contact of the winner.
-     *
-     * @param \App\Models\Raffle $raffle
-     *
-     * @return array{winning_number: string, winner: string, drawn_on: string|null, draw_note: string|null}
-     */
-    private function result(Raffle $raffle): array
-    {
-        return [
-            'winning_number' => $raffle->formatNumber((int) $raffle->winning_number),
-            'winner' => $raffle->winnerPurchase->publicBuyerName(),
-            'drawn_on' => $raffle->drawn_at?->toDateString(),
-            'draw_note' => $raffle->draw_note,
+            'result' => $raffle->isClosed() ? RaffleResultResource::make($raffle)->resolve($request) : null,
         ];
     }
 

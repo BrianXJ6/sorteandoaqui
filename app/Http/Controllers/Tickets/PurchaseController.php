@@ -22,7 +22,7 @@ class PurchaseController extends Controller
      */
     public function show(Purchase $purchase, BuildPixPaymentAction $buildPixPayment): Response
     {
-        $purchase->load('raffle.company');
+        $purchase->load(['raffle.company', 'raffle.winnerPurchase']);
 
         return Inertia::render('purchases/show', [
             'purchase' => PurchaseResource::make($purchase)->resolve(),
