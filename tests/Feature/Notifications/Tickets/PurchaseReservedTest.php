@@ -2,12 +2,14 @@
 
 namespace Tests\Feature\Notifications\Tickets;
 
+use App\Enums\Tickets\PurchaseStatus;
 use App\Models\Purchase;
 use App\Models\Raffle;
 use App\Notifications\Tickets\PurchaseReserved;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class PurchaseReservedTest extends TestCase
@@ -50,6 +52,34 @@ class PurchaseReservedTest extends TestCase
         $this->assertSame(['mail'], $notification->via(new \stdClass()));
         $this->assertInstanceOf(ShouldQueue::class, $notification);
         $this->assertTrue($notification->afterCommit);
+    }
+
+    /**
+     * @return array<string, array{PurchaseStatus}>
+     */
+    public static function statusesWithoutDeadline(): array
+    {
+        return [
+            'the buyer said that they paid' => [PurchaseStatus::UnderReview],
+            'the organizer confirmed the payment' => [PurchaseStatus::Paid],
+            'the organizer released the reservation' => [PurchaseStatus::Released],
+        ];
+    }
+
+    #[DataProvider('statusesWithoutDeadline')]
+    public function testStillSendsTheLinkWithoutTheDeadlineWhenThePurchaseIsNoLongerReserved(PurchaseStatus $status): void
+    {
+        $purchase = $this->purchase(quantity: 2, amountCents: 1_000);
+        $purchase->forceFill(['status' => $status, 'expires_at' => null])->save();
+
+        $mail = (new PurchaseReserved($purchase->fresh()))->toMail(new \stdClass());
+
+        $this->assertSame('Olá, Maria Silva!', $mail->greeting);
+        $this->assertContains('Você reservou 2 números no sorteio Cesta de café, no valor de R$ 10,00.', $mail->introLines);
+        $this->assertSame(route('purchases.show', $purchase->token), $mail->actionUrl);
+        foreach ($mail->introLines as $line) {
+            $this->assertStringNotContainsString('Pague por Pix até', $line);
+        }
     }
 
     /**

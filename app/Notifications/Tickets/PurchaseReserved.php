@@ -40,7 +40,10 @@ class PurchaseReserved extends Notification implements ShouldQueue
 
     /**
      * Build the e-mail with the secret link where the buyer sees the reservation and pays. It says when the
-     * reservation expires, because the numbers go back to the others after that.
+     * reservation expires, because the numbers go back to the others after that. The e-mail is queued, so by the time
+     * it is built the buyer may already have said that they paid, or the organizer may have answered, and then the
+     * purchase has no deadline anymore: the e-mail is still sent, since it carries the link to the purchase, only
+     * without the line about the deadline.
      *
      * @param mixed $notifiable
      *
@@ -58,7 +61,8 @@ class PurchaseReserved extends Notification implements ShouldQueue
                 'prize' => $purchase->raffle->prize_name,
                 'amount' => Raffle::formatReais($purchase->amount_cents),
             ]))
-            ->line(__('tickets.mail.reserved.deadline', ['deadline' => $purchase->expires_at->format('d/m/Y H:i')]))
+            ->when($purchase->expires_at !== null, fn (MailMessage $mail): MailMessage => $mail
+                ->line(__('tickets.mail.reserved.deadline', ['deadline' => $purchase->expires_at->format('d/m/Y H:i')])))
             ->action(__('tickets.mail.reserved.action'), route('purchases.show', $purchase->token))
             ->line(__('tickets.mail.reserved.keep'));
     }
