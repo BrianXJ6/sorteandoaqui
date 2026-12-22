@@ -228,4 +228,15 @@ class ReservationControllerTest extends TestCase
             ...$overrides,
         ];
     }
+
+    public function testRefusesToReserveInARaffleThatWasClosedWhileThePageWasOpen(): void
+    {
+        $raffle = Raffle::factory()->closed()->create(['modality' => RaffleModality::FixedNumbers]);
+        $before = Purchase::query()->count();
+
+        $this->post(route('raffles.reservations.store', $raffle->slug), $this->payload(['numbers' => [1]]))
+            ->assertSessionHasErrors(['raffle' => 'Este sorteio não está no ar.']);
+
+        $this->assertSame($before, Purchase::query()->count());
+    }
 }

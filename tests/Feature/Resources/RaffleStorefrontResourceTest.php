@@ -153,4 +153,13 @@ class RaffleStorefrontResourceTest extends TestCase
     {
         return RaffleStorefrontResource::make($raffle->load('company'))->resolve();
     }
+
+    public function testSaysWhetherTheRaffleIsOnSaleOrClosed(): void
+    {
+        $this->assertSame('active', $this->storefront($this->raffle(RaffleModality::FixedNumbers))['status']);
+
+        $closed = Raffle::factory()->closed()->create(['modality' => RaffleModality::FixedNumbers, 'total_numbers' => 10]);
+
+        $this->assertSame('closed', $this->storefront($closed)['status']);
+    }
 }

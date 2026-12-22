@@ -8,6 +8,7 @@ type NumberState = 'free' | 'reserved' | 'under_review' | 'sold';
 type Props = {
     raffle: {
         slug: string;
+        status: 'draft' | 'active' | 'closed';
         prize_name: string;
         description: string | null;
         organizer: string;
@@ -41,6 +42,7 @@ const stateLabels: Record<NumberState, string> = {
 // Provisional screen: raw markup to prove the flow until the design exists.
 export default function PublicRaffle({ raffle, preview }: Props) {
     const [quantity, setQuantity] = useState('');
+    const closed = raffle.status === 'closed';
 
     return (
         <>
@@ -56,6 +58,13 @@ export default function PublicRaffle({ raffle, preview }: Props) {
             <h1>{raffle.prize_name}</h1>
             <p>R$ {raffle.number_price} por número</p>
 
+            {closed && (
+                <p>
+                    <strong>Sorteio encerrado.</strong> Não é mais possível
+                    participar.
+                </p>
+            )}
+
             <h2>Andamento</h2>
             <progress
                 value={raffle.progress.sold}
@@ -67,7 +76,7 @@ export default function PublicRaffle({ raffle, preview }: Props) {
                 {raffle.progress.available} livres
             </p>
 
-            <h2>Participar</h2>
+            {!closed && <h2>Participar</h2>}
             {raffle.numbers !== null && preview && (
                 <ul>
                     {raffle.numbers.map((number) => (
@@ -87,7 +96,7 @@ export default function PublicRaffle({ raffle, preview }: Props) {
                 </ul>
             )}
 
-            {!preview && (
+            {!preview && !closed && (
                 <Form {...ReservationController.store.form(raffle.slug)}>
                     {({ errors, processing }) => (
                         <>

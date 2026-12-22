@@ -95,4 +95,25 @@ class PublicRaffleControllerTest extends TestCase
             ->assertDontSee('529.982.247-25', false)
             ->assertDontSee('Titular Reservado', false);
     }
+
+    public function testTellsThePageInWhichStateTheRaffleIs(): void
+    {
+        $raffle = Raffle::factory()->active()->create();
+
+        $this->get(route('raffles.public', $raffle->slug))
+            ->assertInertia(fn (Assert $page) => $page->where('raffle.status', 'active'));
+    }
+
+    public function testKeepsAClosedRaffleOnItsAddressSoTheResultCanBeSeen(): void
+    {
+        $raffle = Raffle::factory()->closed()->create(['prize_name' => 'Cesta de café']);
+
+        $this->get(route('raffles.public', $raffle->slug))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('raffles/public')
+                ->where('preview', false)
+                ->where('raffle.status', 'closed')
+                ->where('raffle.prize_name', 'Cesta de café'));
+    }
 }

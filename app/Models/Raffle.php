@@ -233,6 +233,17 @@ class Raffle extends Model
     }
 
     /**
+     * Determine whether the raffle exists for the public: it is on sale, or it was closed and shows its result. A
+     * draft does not exist for the public.
+     *
+     * @return bool
+     */
+    public function isPublic(): bool
+    {
+        return $this->status === RaffleStatus::Active || $this->status === RaffleStatus::Closed;
+    }
+
+    /**
      * Determine whether the organizer already declared the result, which closes the raffle for good.
      *
      * @return bool

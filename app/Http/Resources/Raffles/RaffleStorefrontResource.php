@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * What a buyer sees of a raffle that is on sale. It is the only place that decides it, so the public page
+ * What a buyer sees of a raffle that is on sale or closed. It is the only place that decides it, so the public page
  * and the preview shown to the organizer cannot differ. It never says who bought what.
  *
  * @property Raffle $resource
@@ -31,6 +31,7 @@ class RaffleStorefrontResource extends JsonResource
 
         return [
             'slug' => $raffle->slug,
+            'status' => $raffle->status->value,
             'prize_name' => $raffle->prize_name,
             'description' => $raffle->description,
             'organizer' => $raffle->company->name,
