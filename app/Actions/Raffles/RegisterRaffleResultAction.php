@@ -86,6 +86,7 @@ class RegisterRaffleResultAction
                 (string) $winningNumber,
                 $raffle->formatNumber(Raffle::FIRST_NUMBER),
                 $raffle->formatNumber($raffle->lastNumber()),
+                'winning_number',
             );
         }
 

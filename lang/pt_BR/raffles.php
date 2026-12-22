@@ -13,6 +13,7 @@ return [
     ],
     'sales' => [
         'payment_confirmed' => 'Pagamento confirmado. Avisamos o comprador por e-mail.',
+        'result_registered' => 'Resultado registrado e sorteio encerrado. Avisamos o ganhador por e-mail.',
         'payment_not_found' => 'Marcado como não encontrado. Os números foram liberados e avisamos o comprador.',
         'reservation_released' => 'Reserva liberada. Os números voltaram a ficar livres.',
     ],

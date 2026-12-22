@@ -108,6 +108,7 @@ class RegisterRaffleResultActionTest extends TestCase
             $this->fail('A number outside the raffle was accepted.');
         } catch (NumberOutOfRange $exception) {
             $this->assertStringContainsString('0 a 9', $exception->getMessage());
+            $this->assertSame('winning_number', $exception->field());
         }
 
         $this->assertSame(RaffleStatus::Active, $raffle->fresh()->status);

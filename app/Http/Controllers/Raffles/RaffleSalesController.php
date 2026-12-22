@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Raffles;
 use App\Enums\Raffles\RaffleStatus;
 use App\Enums\Tickets\PurchaseStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\Raffles\RaffleResultResource;
 use App\Http\Resources\Tickets\OrganizerPurchaseResource;
 use App\Models\Company;
 use App\Models\Raffle;
@@ -38,7 +39,8 @@ class RaffleSalesController extends Controller
         Gate::authorize('view', $raffle);
 
         $filter = PurchaseStatus::tryFrom((string) $request->query('status'));
-        $publicUrl = $raffle->status === RaffleStatus::Active ? route('raffles.public', $raffle->slug) : null;
+        $isOnSale = $raffle->status === RaffleStatus::Active;
+        $publicUrl = $raffle->isPublic() ? route('raffles.public', $raffle->slug) : null;
 
         $purchases = $raffle->purchases()
             ->with(['tickets', 'raffle'])
@@ -51,10 +53,11 @@ class RaffleSalesController extends Controller
             'company' => $company->only(['name', 'slug']),
             'raffle' => [
                 ...$raffle->only(['id', 'prize_name']),
-                'is_on_sale' => $publicUrl !== null,
+                'is_on_sale' => $isOnSale,
                 'public_url' => $publicUrl,
-                'qr_svg' => $publicUrl === null ? null : $qrCode->generate($publicUrl),
+                'qr_svg' => $isOnSale && $publicUrl !== null ? $qrCode->generate($publicUrl) : null,
             ],
+            'result' => $raffle->isClosed() ? $this->result($request, $raffle) : null,
             'progress' => $raffle->total_numbers === null ? null : [
                 ...$raffle->availability(),
                 'percent_sold' => intdiv($raffle->availability()['sold'] * 100, $raffle->total_numbers),
@@ -70,5 +73,28 @@ class RaffleSalesController extends Controller
             ],
             'filter' => $filter?->value,
         ]);
+    }
+
+    /**
+     * Describe the result for the organizer: what the public sees, but with the winner in full, since only the company
+     * can contact them to deliver the prize.
+     *
+     * @param \Illuminate\Http\Request $request
+     * @param \App\Models\Raffle $raffle
+     *
+     * @return array<string, mixed>
+     */
+    private function result(Request $request, Raffle $raffle): array
+    {
+        $winner = $raffle->loadMissing('winnerPurchase')->winnerPurchase;
+
+        return [
+            ...RaffleResultResource::make($raffle)->resolve($request),
+            'winner' => [
+                'name' => $winner->buyer_name,
+                'email' => $winner->buyer_email,
+                'phone' => $winner->buyer_phone,
+            ],
+        ];
     }
 }

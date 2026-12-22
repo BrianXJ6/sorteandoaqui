@@ -201,6 +201,7 @@ return [
         'code' => 'código',
         'current_password' => 'senha atual',
         'description' => 'descrição',
+        'draw_note' => 'como foi sorteado',
         'email' => 'e-mail',
         'holder_name' => 'nome do titular',
         'expected_draw_date' => 'data prevista',
@@ -219,5 +220,6 @@ return [
         'recovery_code' => 'código de recuperação',
         'reservation_expiry_hours' => 'expiração da reserva',
         'total_numbers' => 'quantidade de números',
+        'winning_number' => 'número sorteado',
     ],
 ];

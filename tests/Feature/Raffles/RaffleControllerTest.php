@@ -156,4 +156,18 @@ class RaffleControllerTest extends TestCase
 
         return [$member->user, $member->company];
     }
+
+    public function testTellsTheReviewPageWhenTheRaffleWasClosed(): void
+    {
+        $member = CompanyMember::factory()->create();
+        $closed = Raffle::factory()->closed()->for($member->company)->create();
+        $active = Raffle::factory()->active()->for($member->company)->create();
+
+        $this->actingAs($member->user)
+            ->get(route('company.raffles.show', [$member->company, $closed]))
+            ->assertInertia(fn (Assert $page) => $page->where('raffle.is_closed', true)->where('raffle.is_draft', false));
+        $this->actingAs($member->user)
+            ->get(route('company.raffles.show', [$member->company, $active]))
+            ->assertInertia(fn (Assert $page) => $page->where('raffle.is_closed', false));
+    }
 }

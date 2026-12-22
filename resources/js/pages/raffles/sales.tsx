@@ -1,6 +1,8 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import { useState } from 'react';
 import ConfirmPaymentController from '@/actions/App/Http/Controllers/Raffles/ConfirmPaymentController';
 import RaffleSalesController from '@/actions/App/Http/Controllers/Raffles/RaffleSalesController';
+import RegisterRaffleResultController from '@/actions/App/Http/Controllers/Raffles/RegisterRaffleResultController';
 import RejectPaymentController from '@/actions/App/Http/Controllers/Raffles/RejectPaymentController';
 import ReleaseReservationController from '@/actions/App/Http/Controllers/Raffles/ReleaseReservationController';
 
@@ -30,6 +32,12 @@ type Props = {
         public_url: string | null;
         qr_svg: string | null;
     };
+    result: {
+        winning_number: string;
+        winner: { name: string; email: string; phone: string | null };
+        drawn_on: string | null;
+        draw_note: string | null;
+    } | null;
     progress: {
         total: number;
         sold: number;
@@ -53,12 +61,14 @@ type Props = {
 export default function RaffleSales({
     company,
     raffle,
+    result,
     progress,
     purchases,
     pagination,
     filter,
 }: Props) {
     const target = { company: company.slug, raffle: raffle.id };
+    const [winningNumber, setWinningNumber] = useState('');
 
     return (
         <>
@@ -90,6 +100,88 @@ export default function RaffleSales({
                 </>
             ) : (
                 <p>O link aparece quando o sorteio for publicado.</p>
+            )}
+
+            <h2>Resultado</h2>
+            {result ? (
+                <>
+                    <p>
+                        Sorteio encerrado. Número sorteado:{' '}
+                        <strong>{result.winning_number}</strong>
+                    </p>
+                    <p>
+                        Ganhador: {result.winner.name} · {result.winner.email}
+                        {result.winner.phone && ` · ${result.winner.phone}`}
+                    </p>
+                    {result.drawn_on && (
+                        <p>Resultado registrado em {result.drawn_on}</p>
+                    )}
+                    {result.draw_note && (
+                        <p>Como foi sorteado: {result.draw_note}</p>
+                    )}
+                </>
+            ) : raffle.is_on_sale ? (
+                <Form
+                    {...RegisterRaffleResultController.form(target)}
+                    onSubmit={(event) => {
+                        if (
+                            !window.confirm(
+                                `Registrar o número ${winningNumber} como sorteado? O sorteio será encerrado e o resultado não poderá ser alterado.`,
+                            )
+                        ) {
+                            event.preventDefault();
+                        }
+                    }}
+                >
+                    {({ errors, processing }) => (
+                        <>
+                            <p>
+                                Faça o sorteio fora da plataforma e informe aqui
+                                o número sorteado.
+                            </p>
+                            <p>
+                                <label htmlFor="winning_number">
+                                    Número sorteado
+                                </label>
+                                <br />
+                                <input
+                                    id="winning_number"
+                                    name="winning_number"
+                                    type="number"
+                                    min={0}
+                                    required
+                                    value={winningNumber}
+                                    onChange={(event) =>
+                                        setWinningNumber(event.target.value)
+                                    }
+                                />
+                                {errors.winning_number && (
+                                    <span> {errors.winning_number}</span>
+                                )}
+                            </p>
+                            <p>
+                                <label htmlFor="draw_note">
+                                    Como foi sorteado (opcional)
+                                </label>
+                                <br />
+                                <input
+                                    id="draw_note"
+                                    name="draw_note"
+                                    maxLength={500}
+                                />
+                                {errors.draw_note && (
+                                    <span> {errors.draw_note}</span>
+                                )}
+                            </p>
+                            {errors.raffle && <p>{errors.raffle}</p>}
+                            <button type="submit" disabled={processing}>
+                                Registrar resultado
+                            </button>
+                        </>
+                    )}
+                </Form>
+            ) : (
+                <p>O resultado só pode ser registrado com o sorteio no ar.</p>
             )}
 
             <h2>Andamento</h2>

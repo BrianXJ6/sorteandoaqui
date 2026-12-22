@@ -111,7 +111,7 @@ class CompanyDashboardTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->where('raffles.1.id', $busy->id)
                 ->where('raffles.1.to_check', 2)
-                ->where('raffles.1.is_on_sale', true)
+                ->where('raffles.1.has_sales', true)
                 ->where('raffles.0.id', $quiet->id)
                 ->where('raffles.0.to_check', 0));
     }
@@ -123,7 +123,7 @@ class CompanyDashboardTest extends TestCase
 
         $this->actingAs($member->user)
             ->get(route('company.dashboard', $member->company))
-            ->assertInertia(fn (Assert $page) => $page->where('raffles.0.is_on_sale', false));
+            ->assertInertia(fn (Assert $page) => $page->where('raffles.0.has_sales', false));
     }
 
     public function testOnlyTheOwnerIsToldToManageTheCompany(): void
@@ -162,5 +162,17 @@ class CompanyDashboardTest extends TestCase
         $this->actingAs($user)
             ->get(route('company.dashboard', $company))
             ->assertNotFound();
+    }
+
+    public function testKeepsTheSalesOfAClosedRaffleAndSaysItIsClosed(): void
+    {
+        $member = CompanyMember::factory()->create();
+        Raffle::factory()->closed()->for($member->company)->create();
+
+        $this->actingAs($member->user)
+            ->get(route('company.dashboard', $member->company))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('raffles.0.has_sales', true)
+                ->where('raffles.0.status_label', 'Encerrado'));
     }
 }

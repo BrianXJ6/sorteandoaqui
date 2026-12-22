@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Companies;
 
-use App\Enums\Raffles\RaffleStatus;
 use App\Enums\Tickets\PurchaseStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Company;
@@ -34,7 +33,7 @@ class DashboardController extends Controller
                 ->map(fn (Raffle $raffle): array => [
                     ...$raffle->only(['id', 'prize_name']),
                     'status_label' => $raffle->status->label(),
-                    'is_on_sale' => $raffle->status === RaffleStatus::Active,
+                    'has_sales' => ! $raffle->isDraft(),
                     'to_check' => (int) $raffle->getAttribute('to_check_count'),
                     'tier_label' => $raffle->tier?->label(),
                 ])

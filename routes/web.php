@@ -15,6 +15,7 @@ use App\Http\Controllers\Raffles\RafflePreviewController;
 use App\Http\Controllers\Raffles\RaffleReceivingAccountController;
 use App\Http\Controllers\Raffles\RaffleRulesController;
 use App\Http\Controllers\Raffles\RaffleSalesController;
+use App\Http\Controllers\Raffles\RegisterRaffleResultController;
 use App\Http\Controllers\Raffles\RejectPaymentController;
 use App\Http\Controllers\Raffles\ReleaseReservationController;
 use App\Http\Controllers\Raffles\ReservationController;
@@ -71,6 +72,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('{raffle}/vendas/{purchase}/pago', ConfirmPaymentController::class)->name('sales.confirm');
             Route::post('{raffle}/vendas/{purchase}/nao-encontrei', RejectPaymentController::class)->name('sales.reject');
             Route::post('{raffle}/vendas/{purchase}/liberar', ReleaseReservationController::class)->name('sales.release');
+            Route::post('{raffle}/resultado', RegisterRaffleResultController::class)->name('result');
         });
 
     Route::scopeBindings()

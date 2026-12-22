@@ -87,4 +87,18 @@ class RafflePolicy
     {
         return $raffle->company->hasMember($user);
     }
+
+    /**
+     * Determine whether the user can register the result of the raffle. Any member of the company can, because a
+     * collaborator manages the raffles, and the action refuses a second result.
+     *
+     * @param \App\Models\User $user
+     * @param \App\Models\Raffle $raffle
+     *
+     * @return bool
+     */
+    public function registerResult(User $user, Raffle $raffle): bool
+    {
+        return $raffle->company->hasMember($user);
+    }
 }

@@ -25,6 +25,8 @@ class RafflePolicyTest extends TestCase
             'view' => ['view'],
             'update' => ['update'],
             'publish' => ['publish'],
+            'manage sales' => ['manageSales'],
+            'register result' => ['registerResult'],
         ];
     }
 

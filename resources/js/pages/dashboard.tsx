@@ -18,7 +18,7 @@ type Props = {
         id: number;
         prize_name: string;
         status_label: string;
-        is_on_sale: boolean;
+        has_sales: boolean;
         to_check: number;
         tier_label: string | null;
     }[];
@@ -65,7 +65,7 @@ export default function Dashboard({
                                     · {raffle.status_label}
                                     {raffle.tier_label &&
                                         ` · ${raffle.tier_label}`}
-                                    {raffle.is_on_sale && (
+                                    {raffle.has_sales && (
                                         <>
                                             {' · '}
                                             <Link

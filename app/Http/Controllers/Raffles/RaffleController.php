@@ -33,6 +33,7 @@ class RaffleController extends Controller
             'raffle' => [
                 ...$raffle->only(['id', 'prize_name', 'description', 'total_numbers', 'reservation_expiry_hours', 'max_simultaneous_reservations']),
                 'is_draft' => $raffle->isDraft(),
+                'is_closed' => $raffle->isClosed(),
                 'modality_label' => $raffle->modality?->label(),
                 'tier_label' => $raffle->tier?->label(),
                 'number_price' => $raffle->number_price_cents === null ? null : Raffle::formatReais($raffle->number_price_cents),

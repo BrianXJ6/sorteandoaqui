@@ -219,4 +219,32 @@ class RaffleSalesControllerTest extends TestCase
 
         return [$member->user, $member->company, $raffle];
     }
+
+    public function testGivesTheOrganizerTheWinnerInFullOnceTheRaffleIsClosed(): void
+    {
+        $member = CompanyMember::factory()->create();
+        $raffle = Raffle::factory()->closed(3)->for($member->company)->create(['modality' => RaffleModality::FixedNumbers, 'total_numbers' => 10]);
+        $raffle->winnerPurchase->update(['buyer_name' => 'Joana Quaresmeira Zyrkowski', 'buyer_email' => 'joana.zyrkowski@example.com', 'buyer_phone' => '81977776666']);
+
+        $this->actingAs($member->user)
+            ->get(route('company.raffles.sales', [$member->company, $raffle]))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('result.winning_number', '3')
+                ->where('result.winner', ['name' => 'Joana Quaresmeira Zyrkowski', 'email' => 'joana.zyrkowski@example.com', 'phone' => '81977776666'])
+                ->where('result.draw_note', 'Loteria Federal')
+                ->has('result.drawn_on')
+                ->where('raffle.is_on_sale', false)
+                ->where('raffle.public_url', route('raffles.public', $raffle->slug))
+                ->where('raffle.qr_svg', null));
+    }
+
+    public function testHasNoResultWhileTheRaffleIsOnSale(): void
+    {
+        [$user, $company, $raffle] = $this->setUpRaffle();
+
+        $this->actingAs($user)
+            ->get(route('company.raffles.sales', [$company, $raffle]))
+            ->assertInertia(fn (Assert $page) => $page->where('result', null)->where('raffle.is_on_sale', true));
+    }
 }
