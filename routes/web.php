@@ -30,6 +30,7 @@ use App\Http\Controllers\Tickets\ReportPaymentController;
 use App\Http\Middleware\EnsureCompanyCanOperate;
 use App\Http\Middleware\EnsureUserHasInternalRole;
 use App\Http\Middleware\KeepPageOutOfSearchEngines;
+use App\Http\Middleware\RememberCurrentCompany;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -55,7 +56,7 @@ Route::middleware([KeepPageOutOfSearchEngines::class, 'throttle:purchase-access'
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', EntryController::class)->name('dashboard');
 
-    Route::middleware(EnsureCompanyCanOperate::class)->group(function () {
+    Route::middleware([EnsureCompanyCanOperate::class, RememberCurrentCompany::class])->group(function () {
         Route::get('empresas/{company}/painel', DashboardController::class)->name('company.dashboard');
 
         Route::get('empresas/{company}/perfil', [CompanyProfileController::class, 'edit'])->name('company.profile.edit');
