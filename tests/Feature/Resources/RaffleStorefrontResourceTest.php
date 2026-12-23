@@ -195,4 +195,30 @@ class RaffleStorefrontResourceTest extends TestCase
 
         $this->assertNull($this->storefront($raffle->fresh())['result']['draw_note']);
     }
+
+    public function testSaysTheRaffleIsUnavailableWhileTheAccountIsSuspendedOrBlocked(): void
+    {
+        foreach ([Company::factory()->suspended(), Company::factory()->blocked()] as $factory) {
+            $raffle = Raffle::factory()->active()->for($factory)->create(['modality' => RaffleModality::FixedNumbers, 'total_numbers' => 10]);
+
+            $this->assertSame('unavailable', $this->storefront($raffle)['status']);
+        }
+    }
+
+    public function testShowsNoResultOfAClosedRaffleWhileTheAccountCannotOperate(): void
+    {
+        $raffle = Raffle::factory()->closed()->for(Company::factory()->suspended())->create(['modality' => RaffleModality::FixedNumbers, 'total_numbers' => 10]);
+
+        $data = $this->storefront($raffle->fresh());
+
+        $this->assertSame('unavailable', $data['status']);
+        $this->assertNull($data['result']);
+    }
+
+    public function testTheRaffleOfAnActiveAccountKeepsItsOwnStatus(): void
+    {
+        $raffle = Raffle::factory()->active()->create(['modality' => RaffleModality::FixedNumbers, 'total_numbers' => 10]);
+
+        $this->assertSame('active', $this->storefront($raffle)['status']);
+    }
 }

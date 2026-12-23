@@ -235,4 +235,36 @@ class PurchaseControllerTest extends TestCase
         $this->get(route('purchases.show', $purchase->token))
             ->assertInertia(fn (Assert $page) => $page->where('purchase.raffle.result', null));
     }
+
+    public function testHidesThePixAndWarnsTheBuyerWhileTheAccountOfTheOrganizerIsSuspended(): void
+    {
+        $raffle = Raffle::factory()->active()->for(Company::factory()->suspended())->create();
+        $purchase = Purchase::factory()->for($raffle)->create();
+
+        $this->get(route('purchases.show', $purchase->token))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('payment', null)
+                ->where('purchase.payment_paused', true));
+    }
+
+    public function testDoesNotPauseAPurchaseThatIsAlreadyPaidWhenTheAccountIsSuspended(): void
+    {
+        $raffle = Raffle::factory()->active()->for(Company::factory()->suspended())->create();
+        $purchase = Purchase::factory()->paid()->for($raffle)->create();
+
+        $this->get(route('purchases.show', $purchase->token))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('payment', null)
+                ->where('purchase.payment_paused', false)
+                ->where('purchase.status', 'paid'));
+    }
+
+    public function testTheReservationOfAnActiveAccountIsNotPaused(): void
+    {
+        $purchase = $this->purchase(RaffleModality::FixedNumbers, total: 10, numbers: [1]);
+
+        $this->get(route('purchases.show', $purchase->token))
+            ->assertInertia(fn (Assert $page) => $page->where('purchase.payment_paused', false)->has('payment.copy_paste'));
+    }
 }

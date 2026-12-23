@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * What a buyer sees of a raffle that is on sale or closed. It is the only place that decides it, so the public page
+ * What a buyer sees of a raffle that is on sale or closed, or that is unavailable while its account is suspended or blocked. It is the only place that decides it, so the public page
  * and the preview shown to the organizer cannot differ. It never says who bought what.
  *
  * @property Raffle $resource
@@ -28,10 +28,11 @@ class RaffleStorefrontResource extends JsonResource
     {
         $raffle = $this->resource;
         $availability = $raffle->availability();
+        $operates = $raffle->company->canOperate();
 
         return [
             'slug' => $raffle->slug,
-            'status' => $raffle->status->value,
+            'status' => $operates ? $raffle->status->value : 'unavailable',
             'prize_name' => $raffle->prize_name,
             'description' => $raffle->description,
             'organizer' => $raffle->company->name,
@@ -48,7 +49,7 @@ class RaffleStorefrontResource extends JsonResource
                 'max_simultaneous_reservations' => $raffle->max_simultaneous_reservations,
             ],
             'expected_draw_date' => $raffle->expected_draw_date?->toDateString(),
-            'result' => $raffle->isClosed() ? RaffleResultResource::make($raffle)->resolve($request) : null,
+            'result' => $operates && $raffle->isClosed() ? RaffleResultResource::make($raffle)->resolve($request) : null,
         ];
     }
 

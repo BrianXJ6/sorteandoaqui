@@ -195,4 +195,32 @@ class SendPaymentReviewRemindersActionTest extends TestCase
     {
         return app(SendPaymentReviewRemindersAction::class)->handle();
     }
+
+    public function testDoesNotRemindAnAccountThatIsSuspendedOrBlockedAndKeepsWhatWaits(): void
+    {
+        Notification::fake();
+        $this->travelTo(Carbon::parse('2027-01-15 12:00:00'));
+        [,, $raffle] = $this->companyWithRaffle();
+        $purchase = $this->waiting($raffle, reportedAt: '2027-01-13 12:00:00');
+        Company::query()->whereKey($raffle->company_id)->update(['status' => 'suspended', 'status_reason' => 'Em análise.']);
+
+        $this->assertSame(0, $this->remind());
+
+        Notification::assertNothingSent();
+        $this->assertNull($purchase->fresh()->last_reminder_at);
+    }
+
+    public function testRemindsTheAccountOnceItIsActiveAgain(): void
+    {
+        Notification::fake();
+        $this->travelTo(Carbon::parse('2027-01-15 12:00:00'));
+        [,, $raffle] = $this->companyWithRaffle();
+        $this->waiting($raffle, reportedAt: '2027-01-13 12:00:00');
+        Company::query()->whereKey($raffle->company_id)->update(['status' => 'blocked', 'status_reason' => 'Fraude.']);
+        $this->assertSame(0, $this->remind());
+
+        Company::query()->whereKey($raffle->company_id)->update(['status' => 'active', 'status_reason' => null]);
+
+        $this->assertSame(1, $this->remind());
+    }
 }

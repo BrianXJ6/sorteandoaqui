@@ -11,6 +11,7 @@ use App\Exceptions\Tickets\NumberOutOfRange;
 use App\Exceptions\Tickets\NumbersUnavailable;
 use App\Exceptions\Tickets\RaffleNotOnSale;
 use App\Exceptions\Tickets\ReservationTypeMismatch;
+use App\Models\Company;
 use App\Models\Purchase;
 use App\Models\Raffle;
 use App\Models\Ticket;
@@ -436,5 +437,37 @@ class ReserveNumbersActionTest extends TestCase
             $raffle,
             new ReserveNumbersDto('Maria Silva', $buyerEmail, $buyerPhone, $numbers),
         );
+    }
+
+    public function testRefusesToReserveWhileTheAccountIsSuspendedOrBlockedAndKeepsTheNumbersFree(): void
+    {
+        Notification::fake();
+        foreach ([Company::factory()->suspended()->create(), Company::factory()->blocked()->create()] as $company) {
+            $raffle = $this->raffle(['company_id' => $company->id]);
+
+            try {
+                $this->reserve($raffle, [1]);
+
+                $this->fail('A reservation was made in the raffle of an account that cannot operate.');
+            } catch (RaffleNotOnSale) {
+                // the refusal is what this test is about
+            }
+
+            $this->assertSame(0, $raffle->tickets()->count());
+        }
+
+        $this->assertSame(0, Purchase::query()->count());
+        Notification::assertNothingSent();
+    }
+
+    public function testReservesAgainOnceTheAccountIsActiveAgain(): void
+    {
+        $company = Company::factory()->suspended()->create();
+        $raffle = $this->raffle(['company_id' => $company->id]);
+        Company::query()->whereKey($company->id)->update(['status' => 'active', 'status_reason' => null]);
+
+        $purchase = $this->reserve($raffle, [1]);
+
+        $this->assertSame(PurchaseStatus::Reserved, $purchase->status);
     }
 }

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Raffles;
 
+use App\Models\Company;
 use App\Models\Purchase;
 use App\Models\Raffle;
 use App\Models\ReceivingAccount;
@@ -141,5 +142,17 @@ class PublicRaffleControllerTest extends TestCase
 
         $this->get(route('raffles.public', $raffle->slug))
             ->assertInertia(fn (Assert $page) => $page->where('raffle.result', null));
+    }
+
+    public function testTheLinkStillOpensButTheRaffleIsUnavailableWhileTheAccountIsSuspended(): void
+    {
+        $raffle = Raffle::factory()->active()->for(Company::factory()->suspended())->create();
+
+        $this->get(route('raffles.public', $raffle->slug))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('raffles/public')
+                ->where('raffle.status', 'unavailable')
+                ->where('raffle.result', null));
     }
 }

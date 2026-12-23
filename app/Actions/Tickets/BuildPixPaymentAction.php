@@ -29,7 +29,8 @@ class BuildPixPaymentAction
      * Build what the buyer needs to pay a purchase by Pix: the "copia e cola" and the QR code, both with the
      * exact amount of the purchase and its identifier, paying the receiving account of the raffle. It only
      * exists while the purchase is reserved, because after the buyer says that it was paid, or after it is paid
-     * or released, there is nothing left to pay.
+     * or released, there is nothing left to pay. It does not exist either while the account of the organizer is suspended
+     * or blocked, so nobody pays the key of someone the administration cut off.
      *
      * @param \App\Models\Purchase $purchase
      *
@@ -44,6 +45,10 @@ class BuildPixPaymentAction
         }
 
         $purchase->loadMissing('raffle.company', 'raffle.receivingAccount');
+
+        if (! $purchase->raffle->company->canOperate()) {
+            return null;
+        }
 
         $account = $purchase->raffle->receivingAccount
             ?? throw new LogicException('A raffle that is on sale always has a receiving account.');

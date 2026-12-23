@@ -25,6 +25,7 @@ type Props = {
         };
         numbers: string[];
         numbers_after_payment: boolean;
+        payment_paused: boolean;
     };
     payment: {
         amount: string;
@@ -139,6 +140,14 @@ export default function ShowPurchase({ purchase, payment }: Props) {
                         <li key={number}>{number}</li>
                     ))}
                 </ul>
+            )}
+
+            {purchase.payment_paused && (
+                <p>
+                    <strong>Pagamento suspenso.</strong> O organizador deste
+                    sorteio está temporariamente indisponível. Não faça o
+                    pagamento agora.
+                </p>
             )}
 
             {payment && (

@@ -4,6 +4,7 @@ namespace Tests\Feature\Raffles;
 
 use App\Enums\Raffles\RaffleModality;
 use App\Enums\Tickets\PurchaseStatus;
+use App\Models\Company;
 use App\Models\Purchase;
 use App\Models\Raffle;
 use App\Models\Ticket;
@@ -238,5 +239,15 @@ class ReservationControllerTest extends TestCase
             ->assertSessionHasErrors(['raffle' => 'Este sorteio não está no ar.']);
 
         $this->assertSame($before, Purchase::query()->count());
+    }
+
+    public function testExplainsThatTheRaffleIsNotOnSaleWhileTheAccountIsSuspended(): void
+    {
+        $raffle = Raffle::factory()->active()->for(Company::factory()->suspended())->create(['modality' => RaffleModality::FixedNumbers, 'total_numbers' => 10]);
+
+        $this->post(route('raffles.reservations.store', $raffle->slug), $this->payload(['numbers' => [1]]))
+            ->assertSessionHasErrors(['raffle' => 'Este sorteio não está no ar.']);
+
+        $this->assertSame(0, Purchase::query()->count());
     }
 }

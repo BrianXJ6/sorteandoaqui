@@ -12,6 +12,7 @@ use App\Exceptions\Tickets\NumbersUnavailable;
 use App\Exceptions\Tickets\RaffleNotOnSale;
 use App\Exceptions\Tickets\ReservationLimitReached;
 use App\Exceptions\Tickets\ReservationTypeMismatch;
+use App\Models\Company;
 use App\Models\Purchase;
 use App\Models\Raffle;
 use App\Notifications\Tickets\PurchaseReserved;
@@ -48,7 +49,7 @@ class ReserveNumbersAction
         return DB::transaction(function () use ($raffle, $dto): Purchase {
             $raffle = $raffle->reloadLocked();
 
-            if ($raffle->status !== RaffleStatus::Active || $raffle->modality === null) {
+            if ($raffle->status !== RaffleStatus::Active || $raffle->modality === null || ! $this->accountCanOperate($raffle)) {
                 throw new RaffleNotOnSale();
             }
 
@@ -62,6 +63,19 @@ class ReserveNumbersAction
 
             return $purchase;
         });
+    }
+
+    /**
+     * Determine whether the account that organizes the raffle can still operate, since a suspended or blocked account stops
+     * selling at once: nobody can reserve its numbers, and the buyer is told that the raffle is not on sale.
+     *
+     * @param \App\Models\Raffle $raffle
+     *
+     * @return bool
+     */
+    private function accountCanOperate(Raffle $raffle): bool
+    {
+        return Company::query()->whereKey($raffle->company_id)->firstOrFail()->canOperate();
     }
 
     /**

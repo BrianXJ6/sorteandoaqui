@@ -53,6 +53,7 @@ class PurchaseResource extends JsonResource
                 ->pluck('number')
                 ->map(fn (int $number): string => $raffle->formatNumber($number))
                 ->all(),
+            'payment_paused' => $purchase->status === PurchaseStatus::Reserved && ! $raffle->company->canOperate(),
             'numbers_after_payment' => $raffle->modality === RaffleModality::RandomQuotas
                 && $purchase->status !== PurchaseStatus::Paid,
         ];

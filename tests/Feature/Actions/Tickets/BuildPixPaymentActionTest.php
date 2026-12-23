@@ -136,4 +136,25 @@ class BuildPixPaymentActionTest extends TestCase
     {
         return app(BuildPixPaymentAction::class)->handle($purchase);
     }
+
+    public function testBuildsNoPaymentWhileTheAccountIsSuspendedOrBlocked(): void
+    {
+        foreach (['suspended', 'blocked'] as $status) {
+            [$purchase] = $this->reservation();
+            Company::query()->whereKey($purchase->raffle->company_id)->update(['status' => $status, 'status_reason' => 'Em análise.']);
+
+            $this->assertNull($this->payment(Purchase::query()->findOrFail($purchase->id)));
+        }
+    }
+
+    public function testBuildsThePaymentAgainOnceTheAccountIsActiveAgain(): void
+    {
+        [$purchase] = $this->reservation();
+        Company::query()->whereKey($purchase->raffle->company_id)->update(['status' => 'suspended', 'status_reason' => 'Em análise.']);
+        $this->assertNull($this->payment(Purchase::query()->findOrFail($purchase->id)));
+
+        Company::query()->whereKey($purchase->raffle->company_id)->update(['status' => 'active', 'status_reason' => null]);
+
+        $this->assertNotNull($this->payment(Purchase::query()->findOrFail($purchase->id)));
+    }
 }

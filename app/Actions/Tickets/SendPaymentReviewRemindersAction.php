@@ -2,6 +2,7 @@
 
 namespace App\Actions\Tickets;
 
+use App\Enums\Companies\CompanyStatus;
 use App\Enums\Tickets\PurchaseStatus;
 use App\Models\Company;
 use App\Models\Purchase;
@@ -37,6 +38,7 @@ class SendPaymentReviewRemindersAction
     {
         $dueCompanies = Company::query()
             ->whereIn('id', $this->dueCompanyIds())
+            ->where('status', CompanyStatus::Active)
             ->get();
 
         return $dueCompanies->filter(fn (Company $company): bool => $this->remind($company))->count();
@@ -82,7 +84,11 @@ class SendPaymentReviewRemindersAction
     private function remind(Company $company): bool
     {
         return DB::transaction(function () use ($company): bool {
-            Company::query()->whereKey($company->id)->lockForUpdate()->firstOrFail();
+            $locked = $company->reloadLocked();
+
+            if (! $locked->canOperate()) {
+                return false;
+            }
 
             $stillDue = $this->duePurchases()
                 ->whereIn('raffle_id', $company->raffles()->select('id'))
