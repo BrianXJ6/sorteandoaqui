@@ -2,6 +2,7 @@
 
 namespace App\Actions\Raffles;
 
+use App\Actions\Tickets\ReleaseUnpaidReservationsAction;
 use App\DTOs\Raffles\RaffleResultDto;
 use App\Enums\Raffles\RaffleStatus;
 use App\Enums\Tickets\PurchaseStatus;
@@ -19,6 +20,17 @@ use Illuminate\Support\Facades\Notification;
 
 class RegisterRaffleResultAction
 {
+    /**
+     * Create the action.
+     *
+     * @param \App\Actions\Tickets\ReleaseUnpaidReservationsAction $releaseUnpaidReservations
+     *
+     * @return void
+     */
+    public function __construct(private readonly ReleaseUnpaidReservationsAction $releaseUnpaidReservations)
+    {
+    }
+
     /**
      * Register the result that the organizer declares and close the raffle. The draw is always external, so the
      * platform never chooses the winner: it only checks that the number exists, was sold and was paid, and the
@@ -53,7 +65,7 @@ class RegisterRaffleResultAction
 
             $ticket = $this->ticketOfTheWinningNumber($raffle, $dto->winningNumber);
 
-            $this->releaseTheReservationsThatWereNotPaid($raffle);
+            $this->releaseUnpaidReservations->handle($raffle);
 
             $raffle->forceFill([
                 'status' => RaffleStatus::Closed,
@@ -98,25 +110,5 @@ class RegisterRaffleResultAction
         }
 
         return $ticket;
-    }
-
-    /**
-     * Give back the numbers of the reservations that nobody said were paid and mark them as released, since a closed
-     * raffle sells nothing more. It does not warn the buyers, as the manual release does not.
-     *
-     * @param \App\Models\Raffle $raffle
-     *
-     * @return void
-     */
-    private function releaseTheReservationsThatWereNotPaid(Raffle $raffle): void
-    {
-        $reserved = $raffle->purchases()->where('status', PurchaseStatus::Reserved)->pluck('id');
-
-        Ticket::query()->whereIn('purchase_id', $reserved)->delete();
-
-        $raffle->purchases()->whereIn('id', $reserved)->update([
-            'status' => PurchaseStatus::Released,
-            'expires_at' => null,
-        ]);
     }
 }
