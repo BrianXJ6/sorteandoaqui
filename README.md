@@ -11,7 +11,7 @@ recebe os números sem precisar de cadastro, e o pagamento cai direto na conta d
 > números (atômica, com limite e expiração) estão prontas no domínio, e já existe a página pública do
 > sorteio, por onde o comprador reserva sem criar conta, paga por PIX com QR code e acompanha a compra por um
 > link. O organizador já acompanha as vendas, confere os pagamentos, é lembrado dos que esperam e registra o
-> resultado do sorteio, que encerra o sorteio e avisa o ganhador, e a administração pode suspender uma conta e o suporte corrigir um sorteio com auditoria;
+> resultado do sorteio, que encerra o sorteio e avisa o ganhador, e a administração pode suspender uma conta e o suporte corrigir um sorteio com auditoria, e quem tem mais de uma empresa escolhe entre elas;
 > a taxa de ativação, a cota premiada e o restante dos pagamentos ainda não. As telas novas são provisórias,
 > sem estilo, até existir o design.
 

@@ -86,7 +86,8 @@ fatia vira commits pequenos, com testes e Pint verdes:
 - [ ] Cancelamento com estorno e reembolso individual
 - [x] Painel interno do Suporte e auditoria. Com a área `/suporte`, a lista de sorteios sem dados financeiros, a correção dos campos
       travados com motivo e a trilha de auditoria por sorteio. A tela de auditoria geral e o painel do Vendedor ficam para depois.
-- [ ] Seletor de várias empresas
+- [x] Seletor de várias empresas. O login abre a última empresa usada que pode operar, e um seletor simples mostra as empresas da pessoa,
+      com a suspensa desabilitada e o motivo. Falta um jeito de a pessoa ter mais de uma empresa (ver as regras).
 - [ ] Vitrine pública
 - [ ] Split no gateway escolhido (última fatia)
 

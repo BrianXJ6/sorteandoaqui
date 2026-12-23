@@ -779,6 +779,20 @@ leads.
   escala para o Admin, como as regras dizem, mas ainda não existe a denúncia que o dispara. (3) Se a faixa pudesse mudar numa correção, a
   diferença da taxa de ativação teria de ser cobrada, e isso espera a taxa de ativação.
 
+**Detalhes fechados na implementação do seletor de empresas (2026-12-23):**
+- **Para onde o login leva.** Para a **última empresa usada** que ainda pode operar. Se ela foi suspensa ou bloqueada, vai para a primeira
+  que entrou (pela ordem de vínculo) e pode operar, para a pessoa não começar numa página que a recusa. Se nenhuma pode operar, vai para a
+  última usada, ou para a primeira, e lá lê o motivo. Quem tem uma só empresa continua entrando direto nela, e quem nunca usou nenhuma abre a
+  primeira.
+- **O que conta como "usada".** Abrir qualquer tela da área de uma empresa **que pode operar**. A empresa suspensa nunca vira a última usada,
+  e se a última usada for apagada o sistema a esquece.
+- **O seletor (provisório).** Aparece só para quem tem duas ou mais empresas, no painel e na página que recusa uma empresa suspensa, como uma
+  lista simples: a atual em destaque, as outras como link, e a que não pode operar desabilitada, com o status e o motivo. Quem está numa
+  empresa suspensa consegue assim trocar para uma que funciona, em vez de ficar preso. A barra lateral e o logo da empresa esperam o design.
+- **Em aberto.** Hoje **ninguém consegue entrar numa segunda empresa pela aplicação**: criar outra empresa e convidar colaboradores não
+  existem (colaboradores são pós-MVP), então o seletor só aparece para vínculos criados direto no banco. Falta decidir como uma pessoa (uma
+  agência, por exemplo) passa a ter mais de uma empresa.
+
 ## 8. Descoberta de rifas, confiança e reembolso individual (fechado)
 
 **Descoberta pública:** as duas abordagens convivem, não são excludentes
