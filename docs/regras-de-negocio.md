@@ -759,6 +759,26 @@ leads.
   conta suspensa que já disseram "já paguei" ficam esperando uma conferência que o organizador não consegue fazer. (3) O seletor de várias
   empresas ainda não existe, então a regra de mostrá-las desabilitadas, com o motivo, espera por ele.
 
+**Detalhes fechados na implementação do painel do Suporte (2026-12-23):**
+- **Quem entra.** O Suporte e o Admin, em `/suporte/sorteios`. Para qualquer outra pessoa, inclusive o dono do sorteio e o Vendedor, a área
+  responde 404. O Vendedor continua sem tela (os leads ficam para depois).
+- **O que o Suporte vê.** Uma lista de sorteios, do mais novo para o mais antigo, com a conta dona e o status dela, a faixa, a modalidade,
+  a quantidade e o valor por número. Dá para buscar pelo prêmio, pelo endereço ou pelo nome da conta, e filtrar por status. **Nenhum dado
+  financeiro**: sem vendas, sem valor arrecadado, sem compradores e sem conta de recebimento, e um teste fixa os campos exatos de cada linha
+  para ninguém acrescentar um por descuido. O valor por número aparece porque é um dos campos que ele corrige.
+- **O que o Suporte corrige (decisão provisória, para revisão).** Os campos travados na publicação: **o nome do prêmio, a quantidade de números
+  e o valor por número**, e só em sorteio **no ar** (o rascunho o organizador edita, e o encerrado não muda mais). As regras que protegem a
+  taxa de ativação valem para ele também: a correção **não pode mudar a faixa** (Grátis, Básica ou Avançada) **nem tornar a modalidade
+  impossível**, e a quantidade **não pode ficar abaixo do que já está em uso** (o maior número com bilhete mais um, e o que está vendido ou
+  reservado nas cotas). As compras já feitas **mantêm o valor**, o limite de reservas por comprador desce junto se ficar maior que a
+  quantidade, e o **endereço do sorteio não muda**. A modalidade e a faixa não são corrigíveis pelo Suporte.
+- **Motivo e auditoria.** Todo pedido de correção exige um **motivo** (até 500 caracteres). Cada correção grava um evento próprio
+  (`support_correction`) com **quem fez, quando, os valores de antes e de depois e o motivo**, e a tela de correção lista as últimas dez do
+  sorteio. As edições do rascunho **não** são auditadas, e pedir os valores que o sorteio já tem não muda nem grava nada.
+- **Em aberto.** (1) Não existe ainda uma tela de auditoria geral: a trilha só aparece por sorteio. (2) O Suporte não suspende conta: ele
+  escala para o Admin, como as regras dizem, mas ainda não existe a denúncia que o dispara. (3) Se a faixa pudesse mudar numa correção, a
+  diferença da taxa de ativação teria de ser cobrada, e isso espera a taxa de ativação.
+
 ## 8. Descoberta de rifas, confiança e reembolso individual (fechado)
 
 **Descoberta pública:** as duas abordagens convivem, não são excludentes

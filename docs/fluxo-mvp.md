@@ -84,7 +84,8 @@ fatia vira commits pequenos, com testes e Pint verdes:
 - [ ] Cota premiada e ranking de compradores
 - [ ] Pacotes de cotas e promoções
 - [ ] Cancelamento com estorno e reembolso individual
-- [ ] Painel interno do Suporte e auditoria
+- [x] Painel interno do Suporte e auditoria. Com a área `/suporte`, a lista de sorteios sem dados financeiros, a correção dos campos
+      travados com motivo e a trilha de auditoria por sorteio. A tela de auditoria geral e o painel do Vendedor ficam para depois.
 - [ ] Seletor de várias empresas
 - [ ] Vitrine pública
 - [ ] Split no gateway escolhido (última fatia)

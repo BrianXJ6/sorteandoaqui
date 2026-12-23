@@ -11,7 +11,7 @@ recebe os números sem precisar de cadastro, e o pagamento cai direto na conta d
 > números (atômica, com limite e expiração) estão prontas no domínio, e já existe a página pública do
 > sorteio, por onde o comprador reserva sem criar conta, paga por PIX com QR code e acompanha a compra por um
 > link. O organizador já acompanha as vendas, confere os pagamentos, é lembrado dos que esperam e registra o
-> resultado do sorteio, que encerra o sorteio e avisa o ganhador, e a administração pode suspender uma conta;
+> resultado do sorteio, que encerra o sorteio e avisa o ganhador, e a administração pode suspender uma conta e o suporte corrigir um sorteio com auditoria;
 > a taxa de ativação, a cota premiada e o restante dos pagamentos ainda não. As telas novas são provisórias,
 > sem estilo, até existir o design.
 
@@ -35,10 +35,11 @@ docker compose exec -u sail sorteandoaqui npm install
 docker compose exec sorteandoaqui php artisan migrate
 ```
 
-Para dar o papel de Admin a um usuário já cadastrado, que abre a tela de administração em `/admin/empresas`:
+Para dar um papel interno a um usuário já cadastrado (`admin`, que abre `/admin/empresas`, ou `support`, que abre `/suporte/sorteios`):
 
 ```bash
-docker compose exec sorteandoaqui php artisan user:grant-role seu@email.com
+docker compose exec sorteandoaqui php artisan user:grant-role seu@email.com          # admin
+docker compose exec sorteandoaqui php artisan user:grant-role seu@email.com support
 ```
 
 A aplicação fica em <http://localhost:8000>. No primeiro boot o container cria o `.env` a partir do
