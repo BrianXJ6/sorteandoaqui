@@ -138,4 +138,13 @@ class ShowcaseControllerTest extends TestCase
         $this->get(route('raffles.showcase', ['page' => 2]))
             ->assertInertia(fn (Assert $page) => $page->has('raffles', 1)->where('pagination.current_page', 2));
     }
+
+    public function testLeavesOutACancelledRaffle(): void
+    {
+        Raffle::factory()->active()->create(['prize_name' => 'No ar']);
+        Raffle::factory()->cancelled()->create(['prize_name' => 'Cancelado']);
+
+        $this->get(route('raffles.showcase'))
+            ->assertInertia(fn (Assert $page) => $page->has('raffles', 1)->where('raffles.0.prize_name', 'No ar'));
+    }
 }

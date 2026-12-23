@@ -8,7 +8,7 @@ type NumberState = 'free' | 'reserved' | 'under_review' | 'sold';
 type Props = {
     raffle: {
         slug: string;
-        status: 'draft' | 'active' | 'closed' | 'unavailable';
+        status: 'draft' | 'active' | 'closed' | 'cancelled' | 'unavailable';
         prize_name: string;
         description: string | null;
         organizer: string;
@@ -50,6 +50,7 @@ export default function PublicRaffle({ raffle, preview }: Props) {
     const [quantity, setQuantity] = useState('');
     const closed = raffle.status === 'closed';
     const unavailable = raffle.status === 'unavailable';
+    const cancelled = raffle.status === 'cancelled';
 
     return (
         <>
@@ -65,6 +66,12 @@ export default function PublicRaffle({ raffle, preview }: Props) {
             <h1>{raffle.prize_name}</h1>
             <p>R$ {raffle.number_price} por número</p>
 
+            {cancelled && (
+                <p>
+                    <strong>Sorteio cancelado pelo organizador.</strong> Não é
+                    mais possível participar.
+                </p>
+            )}
             {unavailable && (
                 <p>
                     <strong>Sorteio temporariamente indisponível.</strong> Não é
@@ -105,7 +112,7 @@ export default function PublicRaffle({ raffle, preview }: Props) {
                 {raffle.progress.available} livres
             </p>
 
-            {!closed && !unavailable && <h2>Participar</h2>}
+            {!closed && !unavailable && !cancelled && <h2>Participar</h2>}
             {raffle.numbers !== null && preview && (
                 <ul>
                     {raffle.numbers.map((number) => (
@@ -125,7 +132,7 @@ export default function PublicRaffle({ raffle, preview }: Props) {
                 </ul>
             )}
 
-            {!preview && !closed && !unavailable && (
+            {!preview && !closed && !unavailable && !cancelled && (
                 <Form {...ReservationController.store.form(raffle.slug)}>
                     {({ errors, processing }) => (
                         <>

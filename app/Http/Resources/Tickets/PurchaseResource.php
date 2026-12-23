@@ -43,6 +43,7 @@ class PurchaseResource extends JsonResource
                 'prize_name' => $raffle->prize_name,
                 'organizer' => $raffle->company->name,
                 'public_url' => route('raffles.public', $raffle->slug),
+                'is_cancelled' => $raffle->isCancelled(),
                 'result' => $raffle->isClosed() ? [
                     ...RaffleResultResource::make($raffle)->resolve($request),
                     'won' => $raffle->winner_purchase_id === $purchase->id,

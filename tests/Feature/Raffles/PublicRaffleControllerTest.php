@@ -155,4 +155,16 @@ class PublicRaffleControllerTest extends TestCase
                 ->where('raffle.status', 'unavailable')
                 ->where('raffle.result', null));
     }
+
+    public function testAPageOfACancelledRaffleStillOpensAndSaysSo(): void
+    {
+        $raffle = Raffle::factory()->cancelled()->create(['prize_name' => 'Cesta de café']);
+
+        $this->get(route('raffles.public', $raffle->slug))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('raffles/public')
+                ->where('raffle.status', 'cancelled')
+                ->where('raffle.result', null));
+    }
 }

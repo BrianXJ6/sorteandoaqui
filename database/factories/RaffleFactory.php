@@ -56,6 +56,18 @@ class RaffleFactory extends Factory
     }
 
     /**
+     * Indicate that the organizer cancelled the raffle, which was on sale before.
+     */
+    public function cancelled(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => RaffleStatus::Cancelled,
+            'published_at' => Carbon::now()->subDay(),
+            'cancelled_at' => Carbon::now(),
+        ]);
+    }
+
+    /**
      * Indicate that the result was declared: the raffle is closed and a paid purchase holds the number that was
      * drawn, so the raffle is consistent. The number is 3 unless told otherwise.
      */

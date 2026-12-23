@@ -1,6 +1,7 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import ConfirmPaymentController from '@/actions/App/Http/Controllers/Raffles/ConfirmPaymentController';
+import CancelRaffleController from '@/actions/App/Http/Controllers/Raffles/CancelRaffleController';
 import RaffleSalesController from '@/actions/App/Http/Controllers/Raffles/RaffleSalesController';
 import RegisterRaffleResultController from '@/actions/App/Http/Controllers/Raffles/RegisterRaffleResultController';
 import RejectPaymentController from '@/actions/App/Http/Controllers/Raffles/RejectPaymentController';
@@ -29,6 +30,9 @@ type Props = {
         id: number;
         prize_name: string;
         is_on_sale: boolean;
+        is_cancelled: boolean;
+        cancelled_at: string | null;
+        can_cancel: boolean;
         public_url: string | null;
         qr_svg: string | null;
     };
@@ -202,6 +206,39 @@ export default function RaffleSales({
                 <p>Informe a quantidade de números para ver o andamento.</p>
             )}
 
+            {raffle.is_cancelled && (
+                <p>
+                    <strong>Sorteio cancelado</strong>
+                    {raffle.cancelled_at && ` em ${raffle.cancelled_at}`}. As
+                    vendas pararam, os compradores foram avisados e a devolução
+                    do dinheiro é entre você e eles: veja quem pagou em
+                    &quot;Pagas&quot; abaixo.
+                </p>
+            )}
+            {raffle.can_cancel && (
+                <Form
+                    {...CancelRaffleController.form(target)}
+                    onSubmit={(event) => {
+                        if (
+                            !window.confirm(
+                                `Cancelar o sorteio "${raffle.prize_name}" da empresa ${company.name}? As vendas param para sempre, os compradores são avisados e a devolução do dinheiro de quem já pagou é entre você e eles.`,
+                            )
+                        ) {
+                            event.preventDefault();
+                        }
+                    }}
+                >
+                    {({ errors, processing }) => (
+                        <p>
+                            <button type="submit" disabled={processing}>
+                                Cancelar sorteio
+                            </button>
+                            {errors.raffle && <span> {errors.raffle}</span>}
+                        </p>
+                    )}
+                </Form>
+            )}
+
             <h2>Vendas</h2>
             <p>
                 <Link href={RaffleSalesController.index(target)}>Todas</Link>
@@ -212,6 +249,14 @@ export default function RaffleSales({
                     })}
                 >
                     Para conferir
+                </Link>
+                {' · '}
+                <Link
+                    href={RaffleSalesController.index(target, {
+                        query: { status: 'paid' },
+                    })}
+                >
+                    Pagas
                 </Link>
                 {filter && ` (filtro: ${filter})`}
             </p>

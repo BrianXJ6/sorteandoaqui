@@ -170,4 +170,14 @@ class RaffleControllerTest extends TestCase
             ->get(route('company.raffles.show', [$member->company, $active]))
             ->assertInertia(fn (Assert $page) => $page->where('raffle.is_closed', false));
     }
+
+    public function testTellsTheReviewPageWhenTheRaffleWasCancelled(): void
+    {
+        $member = CompanyMember::factory()->create();
+        $raffle = Raffle::factory()->cancelled()->for($member->company)->create();
+
+        $this->actingAs($member->user)
+            ->get(route('company.raffles.show', [$member->company, $raffle]))
+            ->assertInertia(fn (Assert $page) => $page->where('raffle.is_cancelled', true)->where('raffle.is_draft', false));
+    }
 }

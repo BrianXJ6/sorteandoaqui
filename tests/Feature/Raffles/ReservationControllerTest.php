@@ -250,4 +250,14 @@ class ReservationControllerTest extends TestCase
 
         $this->assertSame(0, Purchase::query()->count());
     }
+
+    public function testExplainsThatTheRaffleIsNotOnSaleOnceItWasCancelled(): void
+    {
+        $raffle = Raffle::factory()->cancelled()->create(['modality' => RaffleModality::FixedNumbers, 'total_numbers' => 10]);
+
+        $this->post(route('raffles.reservations.store', $raffle->slug), $this->payload(['numbers' => [1]]))
+            ->assertSessionHasErrors(['raffle' => 'Este sorteio não está no ar.']);
+
+        $this->assertSame(0, Purchase::query()->count());
+    }
 }

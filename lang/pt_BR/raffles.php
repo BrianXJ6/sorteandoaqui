@@ -2,7 +2,15 @@
 
 return [
     'draft_saved' => 'Rascunho salvo.',
+    'not_cancellable' => 'Só um sorteio que está no ar pode ser cancelado: o rascunho ainda não foi publicado e o encerrado já tem o resultado declarado.',
     'mail' => [
+        'cancelled' => [
+            'subject' => 'O sorteio :prize foi cancelado',
+            'greeting' => 'Olá, :name!',
+            'cancelled' => 'O organizador, :organizer, cancelou o sorteio :prize.',
+            'refund' => 'Se você já pagou, fale com :organizer para combinar a devolução do valor: o pagamento foi feito direto a quem organizou o sorteio, então é com essa pessoa que o dinheiro volta.',
+            'action' => 'Ver minha compra',
+        ],
         'won' => [
             'subject' => 'Você ganhou o sorteio :prize!',
             'greeting' => 'Parabéns, :name!',
@@ -13,6 +21,7 @@ return [
     ],
     'sales' => [
         'payment_confirmed' => 'Pagamento confirmado. Avisamos o comprador por e-mail.',
+        'cancelled' => 'Sorteio cancelado. Avisamos os compradores por e-mail.',
         'result_registered' => 'Resultado registrado e sorteio encerrado. Avisamos o ganhador por e-mail.',
         'payment_not_found' => 'Marcado como não encontrado. Os números foram liberados e avisamos o comprador.',
         'reservation_released' => 'Reserva liberada. Os números voltaram a ficar livres.',
@@ -27,6 +36,7 @@ return [
         'draft' => 'Rascunho',
         'active' => 'No ar',
         'closed' => 'Encerrado',
+        'cancelled' => 'Cancelado',
     ],
     'tiers' => [
         'free' => 'Grátis',

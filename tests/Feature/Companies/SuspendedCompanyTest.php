@@ -48,6 +48,7 @@ class SuspendedCompanyTest extends TestCase
             'company.raffles.preview' => 'GET',
             'company.raffles.publish' => 'POST',
             'company.raffles.result' => 'POST',
+            'company.raffles.cancel' => 'POST',
             'company.raffles.sales' => 'GET',
             'company.raffles.sales.confirm' => 'POST',
             'company.raffles.sales.reject' => 'POST',

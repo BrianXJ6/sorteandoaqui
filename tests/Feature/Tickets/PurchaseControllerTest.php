@@ -267,4 +267,25 @@ class PurchaseControllerTest extends TestCase
         $this->get(route('purchases.show', $purchase->token))
             ->assertInertia(fn (Assert $page) => $page->where('purchase.payment_paused', false)->has('payment.copy_paste'));
     }
+
+    public function testTellsTheBuyerThatTheRaffleWasCancelled(): void
+    {
+        $raffle = Raffle::factory()->cancelled()->create();
+        $purchase = Purchase::factory()->paid()->for($raffle)->create();
+
+        $this->get(route('purchases.show', $purchase->token))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('purchase.raffle.is_cancelled', true)
+                ->where('purchase.status', 'paid')
+                ->where('payment', null));
+    }
+
+    public function testARaffleThatIsOnSaleIsNotMarkedAsCancelled(): void
+    {
+        $purchase = $this->purchase(RaffleModality::FixedNumbers, total: 10, numbers: [1]);
+
+        $this->get(route('purchases.show', $purchase->token))
+            ->assertInertia(fn (Assert $page) => $page->where('purchase.raffle.is_cancelled', false));
+    }
 }

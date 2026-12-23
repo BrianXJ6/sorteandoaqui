@@ -247,4 +247,30 @@ class RaffleSalesControllerTest extends TestCase
             ->get(route('company.raffles.sales', [$company, $raffle]))
             ->assertInertia(fn (Assert $page) => $page->where('result', null)->where('raffle.is_on_sale', true));
     }
+
+    public function testOffersTheCancellationOnlyWhileTheRaffleIsOnSale(): void
+    {
+        [$user, $company, $raffle] = $this->setUpRaffle();
+
+        $this->actingAs($user)
+            ->get(route('company.raffles.sales', [$company, $raffle]))
+            ->assertInertia(fn (Assert $page) => $page->where('raffle.can_cancel', true)->where('raffle.is_cancelled', false));
+    }
+
+    public function testShowsACancelledRaffleWithItsDateAndStillListsWhoPaidToGiveTheMoneyBack(): void
+    {
+        $member = CompanyMember::factory()->owner()->create();
+        $raffle = Raffle::factory()->cancelled()->for($member->company)->create(['cancelled_at' => '2027-01-20 15:00:00']);
+        Purchase::factory()->paid()->for($raffle)->create(['buyer_name' => 'Maria Silva', 'buyer_email' => 'maria@example.com']);
+
+        $this->actingAs($member->user)
+            ->get(route('company.raffles.sales', [$member->company, $raffle, 'status' => 'paid']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('raffle.is_cancelled', true)
+                ->where('raffle.cancelled_at', '2027-01-20')
+                ->where('raffle.can_cancel', false)
+                ->has('purchases', 1)
+                ->where('purchases.0.buyer_email', 'maria@example.com'));
+    }
 }

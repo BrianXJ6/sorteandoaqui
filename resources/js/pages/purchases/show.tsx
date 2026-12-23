@@ -15,6 +15,7 @@ type Props = {
             prize_name: string;
             organizer: string;
             public_url: string;
+            is_cancelled: boolean;
             result: {
                 winning_number: string;
                 winner: string;
@@ -140,6 +141,15 @@ export default function ShowPurchase({ purchase, payment }: Props) {
                         <li key={number}>{number}</li>
                     ))}
                 </ul>
+            )}
+
+            {purchase.raffle.is_cancelled && (
+                <p>
+                    <strong>Sorteio cancelado.</strong> O organizador cancelou
+                    este sorteio. Se você pagou, fale com{' '}
+                    {purchase.raffle.organizer} para combinar a devolução do
+                    valor.
+                </p>
             )}
 
             {purchase.payment_paused && (

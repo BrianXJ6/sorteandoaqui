@@ -54,6 +54,9 @@ class RaffleSalesController extends Controller
             'raffle' => [
                 ...$raffle->only(['id', 'prize_name']),
                 'is_on_sale' => $isOnSale,
+                'is_cancelled' => $raffle->isCancelled(),
+                'cancelled_at' => $raffle->cancelled_at?->toDateString(),
+                'can_cancel' => $isOnSale,
                 'public_url' => $publicUrl,
                 'qr_svg' => $isOnSale && $publicUrl !== null ? $qrCode->generate($publicUrl) : null,
             ],

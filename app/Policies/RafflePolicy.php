@@ -117,4 +117,18 @@ class RafflePolicy
     {
         return $user->hasAnyRole([InternalRole::Admin->value, InternalRole::Support->value]);
     }
+
+    /**
+     * Determine whether the user can cancel the raffle. Any member of the company can, because a collaborator manages the raffles, and
+     * the screen asks for confirmation with the name of the company since there is no way back.
+     *
+     * @param \App\Models\User $user
+     * @param \App\Models\Raffle $raffle
+     *
+     * @return bool
+     */
+    public function cancel(User $user, Raffle $raffle): bool
+    {
+        return $raffle->company->hasMember($user);
+    }
 }

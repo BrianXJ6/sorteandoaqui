@@ -8,6 +8,7 @@ use App\Http\Controllers\Companies\DashboardController;
 use App\Http\Controllers\Companies\DefaultReceivingAccountController;
 use App\Http\Controllers\Companies\EntryController;
 use App\Http\Controllers\Companies\ReceivingAccountController;
+use App\Http\Controllers\Raffles\CancelRaffleController;
 use App\Http\Controllers\Raffles\ConfirmPaymentController;
 use App\Http\Controllers\Raffles\PublicRaffleController;
 use App\Http\Controllers\Raffles\PublishRaffleController;
@@ -85,6 +86,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 Route::post('{raffle}/vendas/{purchase}/nao-encontrei', RejectPaymentController::class)->name('sales.reject');
                 Route::post('{raffle}/vendas/{purchase}/liberar', ReleaseReservationController::class)->name('sales.release');
                 Route::post('{raffle}/resultado', RegisterRaffleResultController::class)->name('result');
+                Route::post('{raffle}/cancelar', CancelRaffleController::class)->name('cancel');
             });
 
         Route::scopeBindings()

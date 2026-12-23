@@ -30,6 +30,7 @@ type Props = {
         public_url: string | null;
         is_draft: boolean;
         is_closed: boolean;
+        is_cancelled: boolean;
     };
     accounts: { id: number; name: string }[];
     canManageAccounts: boolean;
@@ -56,6 +57,8 @@ export default function ShowRaffle({
                 <p>Rascunho: confira os dados antes de publicar.</p>
             ) : raffle.is_closed ? (
                 <p>Sorteio encerrado: o resultado já foi registrado.</p>
+            ) : raffle.is_cancelled ? (
+                <p>Sorteio cancelado: as vendas pararam.</p>
             ) : (
                 <p>Seu sorteio está no ar.</p>
             )}

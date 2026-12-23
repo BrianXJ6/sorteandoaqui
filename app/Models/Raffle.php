@@ -38,6 +38,7 @@ use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
  * @property int|null $winning_number
  * @property int|null $winner_purchase_id
  * @property Carbon|null $drawn_at
+ * @property Carbon|null $cancelled_at
  * @property string|null $draw_note
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -186,6 +187,7 @@ class Raffle extends Model implements AuditableContract
             'expected_draw_date' => 'date',
             'published_at' => 'datetime',
             'drawn_at' => 'datetime',
+            'cancelled_at' => 'datetime',
             'is_listed' => 'boolean',
         ];
     }
@@ -267,14 +269,24 @@ class Raffle extends Model implements AuditableContract
     }
 
     /**
-     * Determine whether the raffle exists for the public: it is on sale, or it was closed and shows its result. A
-     * draft does not exist for the public.
+     * Determine whether the raffle exists for the public: it is on sale, it was closed and shows its result, or it was cancelled
+     * and says so, so the link that was shared never leads to a page that looks broken. A draft does not exist for the public.
      *
      * @return bool
      */
     public function isPublic(): bool
     {
-        return $this->status === RaffleStatus::Active || $this->status === RaffleStatus::Closed;
+        return in_array($this->status, [RaffleStatus::Active, RaffleStatus::Closed, RaffleStatus::Cancelled], true);
+    }
+
+    /**
+     * Determine whether the organizer cancelled the raffle, which stops its sales for good.
+     *
+     * @return bool
+     */
+    public function isCancelled(): bool
+    {
+        return $this->status === RaffleStatus::Cancelled;
     }
 
     /**
