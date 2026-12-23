@@ -4,7 +4,9 @@ namespace Tests\Feature\Actions\Raffles;
 
 use App\Actions\Raffles\CancelRaffleAction;
 use App\Actions\Raffles\PublishRaffleAction;
+use App\Actions\Raffles\RegisterRaffleResultAction;
 use App\Actions\Tickets\ReserveNumbersAction;
+use App\DTOs\Raffles\RaffleResultDto;
 use App\DTOs\Tickets\ReserveNumbersDto;
 use App\Enums\Raffles\RaffleStatus;
 use App\Enums\Tickets\PurchaseStatus;
@@ -190,5 +192,25 @@ class CancelRaffleActionTest extends TestCase
     private function cancel(Raffle $raffle): Raffle
     {
         return app(CancelRaffleAction::class)->handle($raffle);
+    }
+
+    public function testAfterTheCancellationNoResultCanBeDeclared(): void
+    {
+        Notification::fake();
+        $raffle = Raffle::factory()->active()->create();
+        $purchase = $this->hold($raffle, 3, PurchaseStatus::Paid);
+        $this->cancel($raffle);
+
+        try {
+            app(RegisterRaffleResultAction::class)->handle($raffle->fresh(), new RaffleResultDto(3));
+
+            $this->fail('A result was declared for a raffle that was cancelled.');
+        } catch (RaffleNotOnSale $exception) {
+            $this->assertSame('raffle', $exception->field());
+        }
+
+        $this->assertSame(RaffleStatus::Cancelled, $raffle->fresh()->status);
+        $this->assertNull($raffle->fresh()->winning_number);
+        $this->assertSame(PurchaseStatus::Paid, $purchase->fresh()->status);
     }
 }
