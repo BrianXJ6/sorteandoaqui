@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
+use OwenIt\Auditing\Auditable;
+use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
 /**
  * @property int $id
@@ -50,11 +52,20 @@ use Illuminate\Support\Str;
     'max_simultaneous_reservations',
     'expected_draw_date',
 ])]
-class Raffle extends Model
+class Raffle extends Model implements AuditableContract
 {
     /** @use HasFactory<RaffleFactory> */
     use HasFactory;
+    use Auditable;
     use ReloadsLocked;
+
+    /**
+     * The events that are audited by the model itself: none, since the edits of a draft are not worth keeping. What is
+     * audited is the correction that the support makes to a published raffle, which the action records as an event of its own.
+     *
+     * @var array<int, string>
+     */
+    protected $auditEvents = [];
 
     /**
      * How long a reserved number is held for the buyer by default, in hours.

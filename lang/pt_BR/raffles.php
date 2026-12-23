@@ -38,6 +38,10 @@ return [
         'random_quotas' => 'Cotas aleatórias (o sistema atribui os números)',
     ],
     'number_price_out_of_range' => 'O valor por número deve ficar entre R$ 0,01 e R$ 10.000,00.',
+    'correction_reason_required' => 'Informe o motivo da correção: ele fica registrado na auditoria.',
+    'raffle_not_correctable' => 'Só um sorteio que está no ar pode ser corrigido pelo atendimento. O rascunho o organizador edita, e o sorteio encerrado não muda mais.',
+    'correction_changes_structure' => 'Esta correção mudaria a faixa ou a modalidade do sorteio, o que só o organizador pode fazer antes de publicar. Mantenha a quantidade e o valor na mesma faixa.',
+    'total_numbers_below_used' => 'A quantidade não pode ficar abaixo de :minimum, porque já há números reservados ou vendidos até aí.',
     'fields_locked' => 'Este campo não pode mais ser alterado depois que o sorteio é publicado.',
     'modality_not_allowed' => 'Esta modalidade não é permitida para a quantidade de números e o valor informados. '
         .'O sorteio grátis só tem números fixos, e acima de 100 números só existem cotas aleatórias.',
