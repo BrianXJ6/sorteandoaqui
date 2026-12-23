@@ -22,6 +22,7 @@ use App\Http\Controllers\Raffles\RegisterRaffleResultController;
 use App\Http\Controllers\Raffles\RejectPaymentController;
 use App\Http\Controllers\Raffles\ReleaseReservationController;
 use App\Http\Controllers\Raffles\ReservationController;
+use App\Http\Controllers\Raffles\ShowcaseController;
 use App\Http\Controllers\Support\RaffleController as SupportRaffleController;
 use App\Http\Controllers\Support\RaffleCorrectionController;
 use App\Http\Controllers\Tickets\PurchaseController;
@@ -35,6 +36,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
 
+Route::get('sorteios', ShowcaseController::class)->name('raffles.showcase');
 Route::get('sorteio/{raffle:slug}', PublicRaffleController::class)->name('raffles.public');
 Route::post('sorteio/{raffle:slug}/reservas', [ReservationController::class, 'store'])
     ->middleware('throttle:reservations')
