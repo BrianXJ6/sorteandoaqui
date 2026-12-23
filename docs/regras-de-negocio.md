@@ -806,6 +806,22 @@ leads.
   A página inicial do kit ainda não leva à vitrine, porque ela espera o design, e o que ajuda o SEO (mapa do site, dados estruturados, endereço
   canônico das páginas) não foi feito.
 
+**Detalhes fechados na implementação do cancelamento do sorteio (2026-12-23):**
+- **Quem e quando.** Qualquer membro da empresa pode cancelar um sorteio que está **no ar**, pela tela de vendas, depois de confirmar com o nome da
+  empresa. Rascunho e sorteio encerrado não se cancelam. Cancelar de novo não muda nada nem avisa ninguém outra vez.
+- **O que acontece (PIX manual).** As vendas param para sempre, as reservas ainda não pagas são **liberadas** e as compras **pagas** e as **em
+  validação** continuam como estão, porque a devolução é "100% manual" entre o organizador e o comprador, como as regras já diziam. A plataforma não
+  devolve dinheiro nem tem job para isso.
+- **Quem é avisado (decisão provisória).** Por e-mail, em fila, **uma vez por compra**, quem estava com compra paga, em validação ou com reserva
+  ainda aberta (esse último pode ter pago sem apertar "já paguei"). O e-mail diz que o organizador cancelou, que o dinheiro volta **dele** e não da
+  plataforma, e leva ao link da compra. Quem já tinha a reserva vencida ou liberada não recebe nada.
+- **Como as telas mostram.** O link do sorteio continua abrindo e diz "cancelado", sem formulário, a página da compra explica e manda falar com o
+  organizador, a vitrine tira o sorteio, e a tela de vendas mostra o aviso com a data e o filtro **Pagas**, que é a lista de quem devolver, com os
+  contatos. O sorteio Grátis cancelado libera a vaga de "um no ar por vez", e o limite de três por mês continua contando os publicados.
+- **Em aberto.** (1) Não existe ainda como o organizador **marcar quem já foi reembolsado**: as compras continuam "pagas". (2) O **cancelamento
+  automático** depois do teto de seis meses e o aviso antes dele não existem. (3) O **estorno via gateway** e o **reembolso individual** dependem do
+  gateway. (4) Um e-mail por compra pode ser muito para quem fez várias, e ficaria melhor um por pessoa.
+
 ## 8. Descoberta de rifas, confiança e reembolso individual (fechado)
 
 **Descoberta pública:** as duas abordagens convivem, não são excludentes
