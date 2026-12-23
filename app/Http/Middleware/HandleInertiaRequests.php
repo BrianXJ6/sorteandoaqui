@@ -48,7 +48,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
-            'companies' => fn (): array => $this->companiesOf($request),
+            'myCompanies' => fn (): array => $this->companiesOf($request),
             'currentCompany' => fn (): ?string => $request->route('company') instanceof Company ? $request->route('company')->slug : null,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

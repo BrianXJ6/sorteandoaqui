@@ -3,9 +3,9 @@ import DashboardController from '@/actions/App/Http/Controllers/Companies/Dashbo
 
 // Provisional component: raw markup until the design exists. It only shows up for a person who belongs to more than one account.
 export default function CompanySwitcher() {
-    const { companies, currentCompany } = usePage().props;
+    const { myCompanies, currentCompany } = usePage().props;
 
-    if (companies.length < 2) {
+    if (myCompanies.length < 2) {
         return null;
     }
 
@@ -13,7 +13,7 @@ export default function CompanySwitcher() {
         <nav aria-label="Suas empresas">
             <strong>Suas empresas:</strong>
             <ul>
-                {companies.map((company) => (
+                {myCompanies.map((company) => (
                     <li key={company.slug}>
                         {company.can_operate ? (
                             <Link href={DashboardController(company.slug)}>

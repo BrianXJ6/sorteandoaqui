@@ -13,7 +13,7 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth;
             sidebarOpen: boolean;
-            companies: CompanyOption[];
+            myCompanies: CompanyOption[];
             currentCompany: string | null;
             [key: string]: unknown;
         };

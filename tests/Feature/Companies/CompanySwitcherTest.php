@@ -19,7 +19,7 @@ class CompanySwitcherTest extends TestCase
         $raffle = Raffle::factory()->active()->create();
 
         $this->get(route('raffles.public', $raffle->slug))
-            ->assertInertia(fn (Assert $page) => $page->where('companies', [])->where('currentCompany', null));
+            ->assertInertia(fn (Assert $page) => $page->where('myCompanies', [])->where('currentCompany', null));
     }
 
     public function testListsTheAccountsOfThePersonInTheOrderTheyJoinedAndMarksTheCurrentOne(): void
@@ -32,10 +32,10 @@ class CompanySwitcherTest extends TestCase
             ->get(route('company.dashboard', $second))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->has('companies', 2)
-                ->where('companies.0.name', 'Padaria do Zé')
-                ->where('companies.0.can_operate', true)
-                ->where('companies.1.slug', 'loja-da-ana')
+                ->has('myCompanies', 2)
+                ->where('myCompanies.0.name', 'Padaria do Zé')
+                ->where('myCompanies.0.can_operate', true)
+                ->where('myCompanies.1.slug', 'loja-da-ana')
                 ->where('currentCompany', 'loja-da-ana'));
     }
 
@@ -49,12 +49,12 @@ class CompanySwitcherTest extends TestCase
         $this->actingAs($user)
             ->get(route('company.dashboard', $working))
             ->assertInertia(fn (Assert $page) => $page
-                ->where('companies.1.can_operate', false)
-                ->where('companies.1.status', 'suspended')
-                ->where('companies.1.status_label', 'Suspensa')
-                ->where('companies.1.status_reason', 'Em análise.')
-                ->where('companies.2.status', 'blocked')
-                ->where('companies.2.status_reason', 'Fraude comprovada.'));
+                ->where('myCompanies.1.can_operate', false)
+                ->where('myCompanies.1.status', 'suspended')
+                ->where('myCompanies.1.status_label', 'Suspensa')
+                ->where('myCompanies.1.status_reason', 'Em análise.')
+                ->where('myCompanies.2.status', 'blocked')
+                ->where('myCompanies.2.status_reason', 'Fraude comprovada.'));
     }
 
     public function testOnlyTheAccountsOfThePersonAppear(): void
@@ -65,7 +65,7 @@ class CompanySwitcherTest extends TestCase
 
         $this->actingAs($user)
             ->get(route('company.dashboard', $mine))
-            ->assertInertia(fn (Assert $page) => $page->has('companies', 1)->where('companies.0.slug', $mine->slug));
+            ->assertInertia(fn (Assert $page) => $page->has('myCompanies', 1)->where('myCompanies.0.slug', $mine->slug));
     }
 
     public function testThereIsNoCurrentAccountOutsideTheAreaOfAnAccount(): void
@@ -75,7 +75,7 @@ class CompanySwitcherTest extends TestCase
 
         $this->actingAs($user)
             ->get(route('profile.edit'))
-            ->assertInertia(fn (Assert $page) => $page->where('currentCompany', null)->has('companies', 1));
+            ->assertInertia(fn (Assert $page) => $page->where('currentCompany', null)->has('myCompanies', 1));
     }
 
     public function testThePageThatTurnsAnAccountAwayStillOffersTheOthersToSwitchTo(): void
@@ -89,10 +89,24 @@ class CompanySwitcherTest extends TestCase
             ->assertForbidden()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('companies/unavailable')
-                ->has('companies', 2)
-                ->where('companies.0.can_operate', false)
-                ->where('companies.1.slug', $working->slug)
-                ->where('companies.1.can_operate', true)
+                ->has('myCompanies', 2)
+                ->where('myCompanies.0.can_operate', false)
+                ->where('myCompanies.1.slug', $working->slug)
+                ->where('myCompanies.1.can_operate', true)
                 ->where('currentCompany', $suspended->slug));
+    }
+
+    public function testAPageWithItsOwnListOfCompaniesDoesNotReplaceTheSelector(): void
+    {
+        $admin = User::factory()->internal()->create();
+        CompanyMember::factory()->for($admin)->create();
+        Company::factory()->count(2)->create();
+
+        $this->actingAs($admin)
+            ->get(route('admin.companies.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('companies', 3)
+                ->where('myCompanies.0.can_operate', true)
+                ->has('myCompanies', 1));
     }
 }
