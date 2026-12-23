@@ -822,6 +822,19 @@ leads.
   automático** depois do teto de seis meses e o aviso antes dele não existem. (3) O **estorno via gateway** e o **reembolso individual** dependem do
   gateway. (4) Um e-mail por compra pode ser muito para quem fez várias, e ficaria melhor um por pessoa.
 
+**Detalhes fechados na implementação do teto de seis meses (2026-12-23):**
+- **O limite.** Seis **meses de calendário** depois da publicação (31/08 mais seis meses é 28/02, sem estourar para março), para o sorteio que continua
+  **no ar** sem resultado. Rascunho, encerrado e cancelado não entram. A contagem é a mesma no aviso, no e-mail e no cancelamento.
+- **Quando roda.** Um job diário, às 3h (fuso de Recife). Ele primeiro **avisa** e depois **cancela**, e é único para uma execução lenta não se repetir.
+- **O aviso.** Uma **única vez**, nos últimos **30 dias** antes do limite, por e-mail para todos os membros da empresa: quantos dias faltam, a data, o
+  que acontece (cancelamento automático, compradores avisados, devolução entre organizador e comprador) e o que fazer antes (registrar o resultado ou
+  cancelar). A conta suspensa ou bloqueada **não** recebe o aviso, porque ninguém ali pode agir, mas o sorteio dela **é cancelado** no limite do mesmo
+  jeito, porque nenhum sorteio pode ficar pendurado.
+- **O cancelamento.** É o mesmo do organizador (ver o cancelamento do sorteio), então os compradores são avisados e a devolução fica com o organizador.
+  Um sorteio que não puder ser cancelado por uma corrida não impede os outros.
+- **O que o organizador pode fazer.** Registrar o resultado ou cancelar por conta própria. **Não existe pedido de prorrogação** (decisão provisória).
+  Sorteios que já estejam perto do limite quando a regra entrar no ar recebem o aviso, ou são cancelados, na primeira execução.
+
 ## 8. Descoberta de rifas, confiança e reembolso individual (fechado)
 
 **Descoberta pública:** as duas abordagens convivem, não são excludentes

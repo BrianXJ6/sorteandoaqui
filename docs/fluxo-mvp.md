@@ -85,7 +85,8 @@ fatia vira commits pequenos, com testes e Pint verdes:
 - [ ] Pacotes de cotas e promoções
 - [x] Cancelamento do sorteio no PIX manual: as vendas param, as reservas são soltas, os compradores são avisados e o organizador
       tem a lista de quem pagou para devolver.
-- [ ] Estorno automático via gateway, cancelamento por prazo (teto de seis meses) e reembolso individual
+- [x] Teto de seis meses: aviso 30 dias antes e cancelamento automático (job diário), usando o cancelamento do organizador.
+- [ ] Estorno automático via gateway e reembolso individual
 - [x] Painel interno do Suporte e auditoria. Com a área `/suporte`, a lista de sorteios sem dados financeiros, a correção dos campos
       travados com motivo e a trilha de auditoria por sorteio. A tela de auditoria geral e o painel do Vendedor ficam para depois.
 - [x] Seletor de várias empresas. O login abre a última empresa usada que pode operar, e um seletor simples mostra as empresas da pessoa,
