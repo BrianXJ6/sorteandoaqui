@@ -61,11 +61,37 @@ dois lados, a comissão parece funcionar sem transferir nada.
    e a comissão se combinam (a documentação diz que a tarifa sai primeiro e a comissão incide sobre o
    restante).
 
-### 4. Gateways que ofereçam split via PIX
+### 4. Validar a lista curta de gateways (PagBank e Asaas) por escrito
 
-Pesquisa de mercado de gateways brasileiros em que a comissão da plataforma seja dividida **no ato do
-pagamento por PIX**, sem custódia do dinheiro pela plataforma e **sem cartão de crédito** (chargeback).
-Critérios, resultado e recomendação ficam registrados aqui quando a pesquisa for feita.
+A pesquisa de gateways (seção "Gateways com split via PIX" em "Concluídas") deixou **PagBank** e
+**Asaas** na lista curta, e vários pontos que as páginas oficiais não respondem ou que não foram
+lidos. Antes de integrar, é preciso resposta por escrito de cada um e a leitura dos documentos que
+faltaram:
+
+1. **Aceitam uma plataforma de tecnologia cujos clientes organizam sorteios?** O posicionamento do
+   projeto é vender tecnologia, e o organizador responde pela legalidade do sorteio dele (seção 6 de
+   `regras-de-negocio.md`). Isso vale para a nossa responsabilidade, mas as regras do gateway olham a
+   atividade de quem recebe o dinheiro: o cadastro de conta do PagBank, por exemplo, exige uma categoria
+   de negócio para cada vendedor (a lista lida não tem sorteio), e as regras gerais de vários provedores
+   proíbem jogos de azar sem autorização. Perguntar à área de conformidade, **descrevendo o negócio como
+   ele é**, e guardar a resposta por escrito.
+2. **Pessoa física como organizador:** o PagBank (Connect) e o Asaas (subconta com titular CPF)
+   permitem receber PIX com split? Limites e documentos para CPF.
+3. **Onde o dinheiro cai primeiro:** na conta do organizador, com a plataforma recebendo só a
+   comissão, ou na conta da plataforma? No PagBank, a página lida não diz quem é o recebedor primário
+   quando o vendedor conectado cria o pedido.
+4. **Tarifa por PIX recebido para valores de R$ 1 a R$ 50**, com e sem split, e quem a paga. O Asaas
+   mostra R$ 1,08 ou R$ 2,15 fixos por PIX (a página não deixa claro qual vale).
+5. **Estorno de PIX com split:** prazo, parcial, o que acontece se o organizador não tem saldo, e como
+   o MED (devolução por fraude) afeta o saldo dele.
+6. **Retenção:** a custódia do PagBank (documentos "pedido com custódia" e "liberar divisão com
+   custódia", não lidos) e a Conta Escrow do Asaas (até 45 dias) servem de colchão para estornos?
+7. **Produção:** o Asaas exige que a subconta seja gerida em modelo BaaS habilitado pelo gerente de
+   conta depois do período de avaliação (10 subcontas, R$ 2.000 por subconta, 60 dias). O PagBank
+   exige contrato ou aprovação para o split?
+8. **Documentos que faltam:** termos do Asaas (a página redirecionou para o login), "Regras de Uso" do
+   PagBank (PDF recusado pela ferramenta de leitura), termos de uso e de atividades proibidas do
+   Pagar.me, contrato de API PIX da Efí, e a assinatura dos webhooks do PagBank.
 
 ## Concluídas
 
@@ -221,3 +247,70 @@ tratado de outro modo.
 adotado para o split, e o gateway será escolhido na pesquisa do item 4 de "Em aberto". Cartão de crédito
 fica fora, por causa do chargeback, e pedir o CPF do comprador é aceitável. Isso não apaga o que foi
 apurado acima, que serve de base de comparação para os outros gateways.
+
+### Gateways com split via PIX (concluída em 2026-12-23)
+
+Documentação oficial de dez provedores, em duas rodadas de leitura. Onde a página só veio em resumo
+de leitura, ou não foi lida, está dito. Critérios do dono: **split no PIX**, **sem cartão de crédito**
+(chargeback) e CPF do comprador aceitável. Critérios acrescentados por esta pesquisa: o dinheiro do
+organizador não passar por conta da plataforma, o organizador poder ser **pessoa física**, estorno
+com split, custo em valores baixos (cotas de centavos) e política de **sorteios e rifas**.
+
+| Provedor | PIX com split | Onde o dinheiro cai primeiro | Pessoa física | Estorno com split | Custo do PIX recebido | Veredito |
+|---|---|---|---|---|---|---|
+| **PagBank** | Sim, `splits` no pedido (exemplo com valor fixo) | Não dito | Conta `SELLER` com CPF existe; Connect com PF não dito | Proporcional ou personalizado; **só quem criou cancela e todos precisam ter saldo** | Não dito (0,99% de uma oferta de link) | **Lista curta** |
+| **Asaas** | Sim, `walletId` com valor fixo ou percentual, no ato do pagamento | Quem emite a cobrança; com a **subconta emissora**, na conta do organizador | Titular CPF aparece no cadastro; receber split não confirmado | **Reverte os repasses automaticamente** | **R$ 1,08 ou R$ 2,15 fixos** | **Lista curta** |
+| Efí | Sim, entre contas Efí, por cobrança | A plataforma emite e repassa | Conta PF existe; split com PF não dito | **Não é possível estornar cobrança com split** | 1,19% pela API | Descartada |
+| Woovi | Sim, parceiro e subconta virtual | Saldo na conta principal da plataforma | **Termos vedam uso por pessoa física** | Não dito | 0,80% com mínimo de R$ 0,50 ou R$ 0,85 fixos | Descartada para PF |
+| Pagar.me | Sim, só para clientes PSP | Recebedor dentro da conta da plataforma | Sim, com dados e KYC | Não dito | Não dito | Reserva (contrato) |
+| Transfeera | Sim, no QR, por chave PIX, até agendável | Conta da plataforma primeiro | Chave CPF vale, sem conta | Devolução parcial; com split não dito | "Consulte" | Reserva (custódia) |
+| Iugu | PIX com split não confirmado | A conta mestre recebe primeiro | Sim, com KYC | **PIX só total** e até 90 dias | Não dito | Reserva |
+| Stripe | PIX com Connect não confirmado | Saldo da plataforma | Não dito | Não dito | Não dito | **Descartada: proíbe sorteios** |
+| Cielo / Braspag | "Em breve", só para quem usa o gateway deles | Não dito | Não dito | Não dito | Não dito | Descartada |
+| Mercado Pago | Não confirmado (ver seção anterior) | Conta do vendedor (OAuth) | Sim | Proporcional | Não lido | Suspensa pelo dono |
+
+**Por que PagBank e Asaas na lista curta:**
+- **PagBank** é o único, além do Mercado Pago, com **Connect (OAuth)** em que o vendedor conecta a
+  conta que **já tem** (`https://connect.pagbank.com.br/oauth2/authorize`, escopos `payments.create`,
+  `payments.refund` e outros, código de 10 minutos, `refresh_token` que muda a cada renovação) **e** um
+  pedido com split no PIX. É o que mais se aproxima do desenho original (conta própria do organizador,
+  sem subconta nossa). Falta saber quem é o recebedor primário quando o vendedor conectado cria o
+  pedido, a tarifa, o PIX com split em porcentagem, o prazo de estorno e o contrato.
+- **Asaas** tem a documentação mais completa: o split sai no ato da confirmação, a cobrança pode ser
+  criada **com a chave de API da subconta do organizador** (o dinheiro cai na conta dele e a
+  plataforma recebe só a comissão), a **Conta Escrow** retém até 45 dias (só vale para cobranças
+  criadas pela própria subconta emissora) e o estorno **reverte os repasses**. O custo é que a
+  subconta é **criada pela plataforma** (o modelo que o projeto quis evitar, embora o titular seja o
+  organizador, com login e documentos dele), a conta-pai precisa ser **CNPJ**, a gestão das chaves de
+  API depois do período de avaliação exige o modelo BaaS habilitado pelo Asaas, e a **tarifa fixa** por
+  PIX (R$ 1,08 ou R$ 2,15) torna cobranças de R$ 1,00 inviáveis e pesa nas pequenas.
+
+**Por que os outros ficaram de fora:**
+- **Efí:** a documentação do PIX diz que não é possível estornar cobrança repassada por split, o que
+  quebra o cancelamento com estorno automático. As duas páginas também discordam sobre o limite de
+  contas (20 ou sem limite).
+- **Woovi:** só vende para empresas, e o saldo das subcontas fica na conta principal da plataforma.
+- **Stripe:** a lista de negócios proibidos inclui "sorteios e concursos" e "loterias".
+- **Cielo/Braspag:** o PIX com split ainda é anunciado como "em breve".
+
+**Achados que valem para qualquer escolha:**
+- **Duas arquiteturas de conta.** (1) O organizador emite a cobrança e a plataforma recebe só a
+  comissão: Asaas com subconta emissora, e as conexões por OAuth (PagBank, Mercado Pago). (2) A
+  plataforma emite e repassa: Efí, Transfeera, Pagar.me, Iugu e Woovi, em que o valor passa por
+  conta ou saldo em nome da plataforma, o que conflita com o princípio de não custodiar. Se isso
+  caracteriza intermediação financeira é **questão para o advogado**, não técnica.
+- **Tarifa fixa por PIX** pesa nas cotas baratas (Asaas R$ 1,08 ou R$ 2,15, Woovi mínimo de R$ 0,50),
+  enquanto as percentuais pesam pouco (Efí 1,19%). O desenho do pacote de cotas e do valor mínimo de
+  compra deve levar isso em conta.
+- **Sorteios, a atividade dos organizadores.** Stripe proíbe. A Iugu proíbe "jogos de azar e loterias
+  sem autorização federal" (cláusula lida só em resumo) e a Woovi proíbe jogos de azar sem autorização.
+  Nos outros, nada foi encontrado nas páginas lidas, mas **os termos do Asaas, do Pagar.me e o PDF do
+  PagBank não foram lidos**. O gateway pode encerrar a conta e reter saldo por violar os termos (a Efí
+  diz isso), o que travaria o dinheiro de todos os organizadores de uma vez. Por isso "não mencionam"
+  não basta: a plataforma precisa da aceitação por escrito, com o negócio descrito corretamente.
+- **PIX não tem chargeback**, mas tem o **MED** (devolução por fraude ou golpe), que pode bloquear o
+  saldo do organizador por um tempo (termos da Woovi). O risco é bem menor que o do cartão, e o
+  desenho do estorno e da retenção deve prevê-lo.
+- **Retenção como colchão de estorno** existe no Asaas (Escrow) e, ao que parece, no PagBank
+  (custódia, não lida), o que responde à preocupação com organizador sem saldo, em vez do repasse com
+  atraso que o Mercado Pago não oferece.

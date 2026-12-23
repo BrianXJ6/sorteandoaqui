@@ -69,8 +69,10 @@ fatia vira commits pequenos, com testes e Pint verdes:
 - [x] Pesquisa técnica do Mercado Pago (documentação oficial: cobrança PIX, webhook, split,
       repasse programado, estorno). Resultado em `docs/pesquisas.md`: a documentação não confirma PIX com
       split, e o dono decidiu (2026-12-23) não adotar o Mercado Pago para o split.
-- [ ] Pesquisa de gateways com split via PIX (sem cartão de crédito), que define o gateway da taxa de
-      ativação e do split
+- [x] Pesquisa de gateways com split via PIX (sem cartão de crédito). Lista curta: **PagBank** e
+      **Asaas**. Falta a confirmação por escrito de cada um, principalmente quanto a sorteios, pessoa
+      física e tarifa (item 4 de "Em aberto" em `docs/pesquisas.md`). O gateway da taxa de ativação e do
+      split sai daí.
 - [ ] Taxa de ativação (PIX pelo gateway escolhido na pesquisa anterior, ativação automática por webhook),
       que libera os sorteios pagos
 - [ ] Admin mínimo (suspender conta)
