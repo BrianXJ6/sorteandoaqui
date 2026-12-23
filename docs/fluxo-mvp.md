@@ -67,11 +67,12 @@ fatia vira commits pequenos, com testes e Pint verdes:
       "Registrar resultado" na tela de vendas, o encerramento, o e-mail ao ganhador e o resultado na página pública e
       na página de cada compra. A cota premiada e o ranking ficam para as suas fatias.
 - [x] Pesquisa técnica do Mercado Pago (documentação oficial: cobrança PIX, webhook, split,
-      repasse programado, estorno). Resultado em `docs/pesquisas.md`. A taxa de ativação pode avançar. O
-      **split** espera a confirmação de que o PIX funciona com a comissão (item 3 de "Em aberto" nas
-      pesquisas).
-- [ ] Taxa de ativação (PIX via Mercado Pago, ativação automática por webhook), que libera os
-      sorteios pagos
+      repasse programado, estorno). Resultado em `docs/pesquisas.md`: a documentação não confirma PIX com
+      split, e o dono decidiu (2026-12-23) não adotar o Mercado Pago para o split.
+- [ ] Pesquisa de gateways com split via PIX (sem cartão de crédito), que define o gateway da taxa de
+      ativação e do split
+- [ ] Taxa de ativação (PIX pelo gateway escolhido na pesquisa anterior, ativação automática por webhook),
+      que libera os sorteios pagos
 - [ ] Admin mínimo (suspender conta)
 
 *Depois do núcleo, ainda no MVP*

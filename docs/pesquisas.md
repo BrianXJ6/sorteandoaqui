@@ -30,6 +30,10 @@ ela importa e em que pé está, para ninguém esquecer de voltar a ela.
 
 ### 3. Validação com o Mercado Pago: PIX com split, API de cobrança e prazos
 
+> **Suspenso em 2026-12-23.** O dono decidiu não construir sobre um gateway que talvez não cubra o
+> split no PIX, e a escolha do gateway passa para a pesquisa de alternativas (item 4). Estas perguntas
+> só voltam a valer se o Mercado Pago for retomado como opção.
+
 A pesquisa técnica (seção "Mercado Pago" em "Concluídas") deixou pontos que a documentação oficial
 **não resolve** e que decidem o desenho do split. Antes de escrever qualquer código de split, é
 preciso uma resposta por escrito do Mercado Pago (suporte ou contato comercial) e um teste real
@@ -56,6 +60,12 @@ dois lados, a comissão parece funcionar sem transferir nada.
 8. **Tarifa e valor mínimo do PIX** para cobranças muito baratas (cotas de centavos), e como a tarifa
    e a comissão se combinam (a documentação diz que a tarifa sai primeiro e a comissão incide sobre o
    restante).
+
+### 4. Gateways que ofereçam split via PIX
+
+Pesquisa de mercado de gateways brasileiros em que a comissão da plataforma seja dividida **no ato do
+pagamento por PIX**, sem custódia do dinheiro pela plataforma e **sem cartão de crédito** (chargeback).
+Critérios, resultado e recomendação ficam registrados aqui quando a pesquisa for feita.
 
 ## Concluídas
 
@@ -206,3 +216,8 @@ tratado de outro modo.
   comprador pode receber só parte, e dizer isso nos termos de uso.
 - **Teste:** só com transações reais de valor baixo e duas contas distintas, já que o ambiente de teste
   não cobre o split (relato de comunidade).
+
+**Decisão do dono (2026-12-23):** como a documentação não confirma o PIX com split, o Mercado Pago não será
+adotado para o split, e o gateway será escolhido na pesquisa do item 4 de "Em aberto". Cartão de crédito
+fica fora, por causa do chargeback, e pedir o CPF do comprador é aceitável. Isso não apaga o que foi
+apurado acima, que serve de base de comparação para os outros gateways.

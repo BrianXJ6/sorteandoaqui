@@ -431,6 +431,15 @@ o código da compra como identificador da transação (`txid`), para o organizad
 no extrato; só o dono da empresa mexe nas contas (o colaborador não acessa cobrança); a primeira
 conta vira a padrão, e apagar a padrão promove a mais antiga.
 
+**Decisão de 2026-12-23 sobre o gateway e os meios de pagamento:** o Mercado Pago **deixa de ser o
+candidato principal** do split. A pesquisa técnica (`docs/pesquisas.md`) não encontrou na documentação
+oficial a confirmação de que o PIX funciona com a comissão (ela é silenciosa), e o dono decidiu que
+não vale integrar um gateway que talvez não cubra 100% do modelo. O gateway será escolhido numa nova
+pesquisa, e os critérios já fechados são: **o split tem de funcionar no PIX** e **não haverá cartão de
+crédito**, porque o chargeback já prejudicou muito um negócio anterior do dono. Pedir o CPF do comprador
+é aceitável. A decisão vale tanto para o split quanto para a taxa de ativação, que deve usar o mesmo
+gateway, para haver uma integração só.
+
 **2. Split (recomendado, habilitado automaticamente a quem conectar
 gateway)** — **cada organizador precisa de sua própria conta no gateway**
 (Mercado Pago, candidato principal — confiança do público BR, já é
