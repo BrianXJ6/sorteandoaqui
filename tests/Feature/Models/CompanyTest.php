@@ -3,10 +3,12 @@
 namespace Tests\Feature\Models;
 
 use App\Enums\Companies\CompanyRole;
+use App\Enums\Companies\CompanyStatus;
 use App\Models\Company;
 use App\Models\CompanyMember;
 use App\Models\ReceivingAccount;
 use App\Models\User;
+use Illuminate\Database\Eloquent\MassAssignmentException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -94,5 +96,42 @@ class CompanyTest extends TestCase
         $this->assertTrue($company->hasMember($collaborator));
         $this->assertFalse($company->hasMember(CompanyMember::factory()->owner()->create()->user));
         $this->assertFalse($company->hasMember(User::factory()->create()));
+    }
+
+    public function testANewAccountStartsActive(): void
+    {
+        $company = Company::factory()->create()->fresh();
+
+        $this->assertSame(CompanyStatus::Active, $company->status);
+        $this->assertNull($company->status_reason);
+        $this->assertTrue($company->canOperate());
+    }
+
+    public function testASuspendedOrBlockedAccountCannotOperate(): void
+    {
+        $suspended = Company::factory()->suspended('Em análise.')->create()->fresh();
+        $blocked = Company::factory()->blocked('Fraude comprovada.')->create()->fresh();
+
+        $this->assertSame(CompanyStatus::Suspended, $suspended->status);
+        $this->assertSame('Em análise.', $suspended->status_reason);
+        $this->assertFalse($suspended->canOperate());
+        $this->assertSame(CompanyStatus::Blocked, $blocked->status);
+        $this->assertSame('Fraude comprovada.', $blocked->status_reason);
+        $this->assertFalse($blocked->canOperate());
+    }
+
+    public function testTheStatusCannotBeSetByMassAssignment(): void
+    {
+        $this->expectException(MassAssignmentException::class);
+
+        Company::query()->create(['name' => 'Padaria', 'slug' => 'padaria', 'status' => CompanyStatus::Blocked]);
+    }
+
+    public function testReloadsTheLockedRecordWithItsCurrentStatus(): void
+    {
+        $company = Company::factory()->create();
+        Company::query()->whereKey($company->id)->update(['status' => 'suspended']);
+
+        $this->assertSame(CompanyStatus::Suspended, $company->reloadLocked()->status);
     }
 }

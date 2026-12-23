@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Concerns\ReloadsLocked;
 use App\Enums\Companies\CompanyRole;
+use App\Enums\Companies\CompanyStatus;
 use Database\Factories\CompanyFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,6 +17,8 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property string $name
  * @property string $slug
+ * @property CompanyStatus $status
+ * @property string|null $status_reason
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -23,6 +27,35 @@ class Company extends Model
 {
     /** @use HasFactory<CompanyFactory> */
     use HasFactory;
+    use ReloadsLocked;
+
+    /**
+     * Longest reason for the status of an account, in characters, which the organizer reads.
+     */
+    public const STATUS_REASON_MAX_LENGTH = 500;
+
+    /**
+     * Get the attributes that should be cast. The status is never mass assigned: only the action that changes it,
+     * with a reason, writes it.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'status' => CompanyStatus::class,
+        ];
+    }
+
+    /**
+     * Determine whether the account can operate, which only an active one can.
+     *
+     * @return bool
+     */
+    public function canOperate(): bool
+    {
+        return $this->status->canOperate();
+    }
 
     /**
      * Get the route key for the model.
