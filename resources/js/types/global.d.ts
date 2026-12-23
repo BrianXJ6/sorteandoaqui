@@ -1,4 +1,5 @@
 import type { Auth } from '@/types/auth';
+import type { CompanyOption } from '@/types/company';
 
 declare module 'react' {
     interface InputHTMLAttributes<T> {
@@ -12,6 +13,8 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth;
             sidebarOpen: boolean;
+            companies: CompanyOption[];
+            currentCompany: string | null;
             [key: string]: unknown;
         };
     }

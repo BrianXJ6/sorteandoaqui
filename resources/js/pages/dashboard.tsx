@@ -4,6 +4,7 @@ import ReceivingAccountController from '@/actions/App/Http/Controllers/Companies
 import RaffleController from '@/actions/App/Http/Controllers/Raffles/RaffleController';
 import RaffleDetailsController from '@/actions/App/Http/Controllers/Raffles/RaffleDetailsController';
 import RaffleSalesController from '@/actions/App/Http/Controllers/Raffles/RaffleSalesController';
+import CompanySwitcher from '@/components/company-switcher';
 import { PlaceholderPattern } from '@/components/ui/placeholder-pattern';
 import { dashboard } from '@/routes';
 
@@ -34,6 +35,7 @@ export default function Dashboard({
         <>
             <Head title="Dashboard" />
             <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
+                <CompanySwitcher />
                 <h1 className="text-xl font-semibold">{company.name}</h1>
                 {raffles.length === 0 ? (
                     <div>

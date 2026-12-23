@@ -1,4 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
+import CompanySwitcher from '@/components/company-switcher';
 
 type Props = {
     company: { name: string; slug: string };
@@ -11,6 +12,8 @@ export default function CompanyUnavailable({ company, status, reason }: Props) {
     return (
         <>
             <Head title="Conta indisponível" />
+
+            <CompanySwitcher />
 
             <h1>{company.name}</h1>
             <p>

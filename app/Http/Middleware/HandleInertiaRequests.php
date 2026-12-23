@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Company;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -47,7 +48,39 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'companies' => fn (): array => $this->companiesOf($request),
+            'currentCompany' => fn (): ?string => $request->route('company') instanceof Company ? $request->route('company')->slug : null,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+    }
+
+    /**
+     * List the accounts of the signed-in person for the selector, in the order they joined, with what the selector needs to show an account
+     * that cannot operate as disabled and say why. A guest has none.
+     *
+     * @param \Illuminate\Http\Request $request
+     *
+     * @return array<int, array{name: string, slug: string, status: string, status_label: string, status_reason: string|null, can_operate: bool}>
+     */
+    private function companiesOf(Request $request): array
+    {
+        $user = $request->user();
+
+        if ($user === null) {
+            return [];
+        }
+
+        return $user->companies()
+            ->orderBy('company_members.id')
+            ->get()
+            ->map(fn (Company $company): array => [
+                'name' => $company->name,
+                'slug' => $company->slug,
+                'status' => $company->status->value,
+                'status_label' => $company->status->label(),
+                'status_reason' => $company->status_reason,
+                'can_operate' => $company->canOperate(),
+            ])
+            ->all();
     }
 }
