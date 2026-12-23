@@ -85,7 +85,7 @@ fatia vira commits pequenos, com testes e Pint verdes:
 - [ ] Painel interno do Suporte e auditoria
 - [ ] Seletor de várias empresas
 - [ ] Vitrine pública
-- [ ] Split no Mercado Pago (última fatia)
+- [ ] Split no gateway escolhido (última fatia)
 
 **Pós-MVP:** colaboradores, assinatura e créditos, domínio próprio, segundo gateway, Vendedor e
 leads, denúncia de sorteio.
