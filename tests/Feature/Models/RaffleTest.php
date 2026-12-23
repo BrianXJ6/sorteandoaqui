@@ -14,6 +14,7 @@ use App\Models\Ticket;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class RaffleTest extends TestCase
@@ -257,5 +258,28 @@ class RaffleTest extends TestCase
         Company::findOrFail($raffle->company_id)->delete();
 
         $this->assertDatabaseMissing('raffles', ['id' => $raffle->id]);
+    }
+
+    /**
+     * @return array<string, array{string, int}>
+     */
+    public static function typedPrices(): array
+    {
+        return [
+            'whole reais' => ['5', 500],
+            'comma with two places' => ['5,00', 500],
+            'dot with two places' => ['12.30', 1230],
+            'one decimal place is tenths' => ['5,5', 550],
+            'a cent' => ['0,01', 1],
+            'thousands of reais' => ['1000', 100_000],
+            'the highest allowed' => ['10000,00', 1_000_000],
+        ];
+    }
+
+    #[DataProvider('typedPrices')]
+    public function testTurnsAPriceTypedInReaisIntoCents(string $typed, int $cents): void
+    {
+        $this->assertSame($cents, Raffle::parseReais($typed));
+        $this->assertSame(Raffle::formatReais($cents), Raffle::formatReais(Raffle::parseReais($typed)));
     }
 }

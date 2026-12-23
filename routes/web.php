@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\Users\InternalRole;
 use App\Http\Controllers\Admin\CompanyController as AdminCompanyController;
 use App\Http\Controllers\Admin\CompanyStatusController as AdminCompanyStatusController;
 use App\Http\Controllers\Companies\CompanyProfileController;
@@ -25,7 +26,7 @@ use App\Http\Controllers\Tickets\PurchaseController;
 use App\Http\Controllers\Tickets\PurchaseRecoveryController;
 use App\Http\Controllers\Tickets\ReportPaymentController;
 use App\Http\Middleware\EnsureCompanyCanOperate;
-use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\EnsureUserHasInternalRole;
 use App\Http\Middleware\KeepPageOutOfSearchEngines;
 use Illuminate\Support\Facades\Route;
 
@@ -93,7 +94,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 });
 
-Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class])
+Route::middleware(['auth', 'verified', EnsureUserHasInternalRole::class.':'.InternalRole::Admin->value])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {

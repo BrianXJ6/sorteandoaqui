@@ -47,7 +47,7 @@ class UpdateRaffleNumbersRequest extends FormRequest implements ProvidesDto
     {
         return RaffleNumbersDto::from([
             ...$this->validated(),
-            'number_price_cents' => $this->priceInCents((string) $this->validated('number_price')),
+            'number_price_cents' => Raffle::parseReais((string) $this->validated('number_price')),
         ]);
     }
 
@@ -62,25 +62,10 @@ class UpdateRaffleNumbersRequest extends FormRequest implements ProvidesDto
      */
     private function priceIsWithinTheLimits(string $attribute, mixed $value, Closure $fail): void
     {
-        $cents = $this->priceInCents((string) $value);
+        $cents = Raffle::parseReais((string) $value);
 
         if ($cents < Raffle::MIN_NUMBER_PRICE_CENTS || $cents > Raffle::MAX_NUMBER_PRICE_CENTS) {
             $fail('raffles.number_price_out_of_range')->translate();
         }
-    }
-
-    /**
-     * Convert a price typed in reais into cents by its digits, without floating point, so no cent is
-     * lost to rounding. The text has already matched the format of a price.
-     *
-     * @param string $price
-     *
-     * @return int
-     */
-    private function priceInCents(string $price): int
-    {
-        [$reais, $cents] = array_pad(explode('.', str_replace(',', '.', $price)), 2, '0');
-
-        return (int) $reais * 100 + (int) str_pad($cents, 2, '0');
     }
 }

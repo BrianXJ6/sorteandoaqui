@@ -210,6 +210,21 @@ class Raffle extends Model
     }
 
     /**
+     * Turn a price typed in reais, with a dot or a comma, into cents: "5,5" is 550 and "12.30" is 1230. It expects the text to
+     * have been validated as at most two decimal places, which is what the forms that take a price do.
+     *
+     * @param string $price
+     *
+     * @return int
+     */
+    public static function parseReais(string $price): int
+    {
+        [$reais, $cents] = array_pad(explode('.', str_replace(',', '.', $price)), 2, '0');
+
+        return (int) $reais * 100 + (int) str_pad($cents, 2, '0');
+    }
+
+    /**
      * Get the last number of the raffle, or null while its quantity of numbers is not set.
      *
      * @return int|null
