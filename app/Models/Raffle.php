@@ -94,6 +94,11 @@ class Raffle extends Model implements AuditableContract
     public const DRAW_NOTE_MAX_LENGTH = 500;
 
     /**
+     * Longest reason for a correction that the support makes to the locked fields, in characters, which stays in the audit trail.
+     */
+    public const CORRECTION_REASON_MAX_LENGTH = 500;
+
+    /**
      * Longest name of the main prize, in characters.
      */
     public const PRIZE_NAME_MAX_LENGTH = 100;

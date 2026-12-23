@@ -22,6 +22,8 @@ use App\Http\Controllers\Raffles\RegisterRaffleResultController;
 use App\Http\Controllers\Raffles\RejectPaymentController;
 use App\Http\Controllers\Raffles\ReleaseReservationController;
 use App\Http\Controllers\Raffles\ReservationController;
+use App\Http\Controllers\Support\RaffleController as SupportRaffleController;
+use App\Http\Controllers\Support\RaffleCorrectionController;
 use App\Http\Controllers\Tickets\PurchaseController;
 use App\Http\Controllers\Tickets\PurchaseRecoveryController;
 use App\Http\Controllers\Tickets\ReportPaymentController;
@@ -100,6 +102,15 @@ Route::middleware(['auth', 'verified', EnsureUserHasInternalRole::class.':'.Inte
     ->group(function () {
         Route::get('empresas', [AdminCompanyController::class, 'index'])->name('companies.index');
         Route::patch('empresas/{managedCompany}/status', AdminCompanyStatusController::class)->name('companies.status');
+    });
+
+Route::middleware(['auth', 'verified', EnsureUserHasInternalRole::class.':'.InternalRole::Support->value.','.InternalRole::Admin->value])
+    ->prefix('suporte')
+    ->name('support.')
+    ->group(function () {
+        Route::get('sorteios', [SupportRaffleController::class, 'index'])->name('raffles.index');
+        Route::get('sorteios/{raffle}/corrigir', [RaffleCorrectionController::class, 'edit'])->name('raffles.correction.edit');
+        Route::patch('sorteios/{raffle}/corrigir', [RaffleCorrectionController::class, 'update'])->name('raffles.correction.update');
     });
 
 require __DIR__.'/settings.php';
