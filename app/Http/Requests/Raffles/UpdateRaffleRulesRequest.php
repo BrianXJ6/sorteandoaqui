@@ -37,6 +37,7 @@ class UpdateRaffleRulesRequest extends FormRequest implements ProvidesDto
             ],
             'max_simultaneous_reservations' => ['required', 'integer', 'min:1'],
             'expected_draw_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:today'],
+            'is_listed' => ['sometimes', 'boolean'],
         ];
     }
 

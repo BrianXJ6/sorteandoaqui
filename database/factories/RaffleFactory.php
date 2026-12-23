@@ -32,6 +32,7 @@ class RaffleFactory extends Factory
             'prize_name' => fake()->words(3, true),
             'description' => fake()->sentence(),
             'status' => RaffleStatus::Draft,
+            'is_listed' => true,
             'modality' => RaffleModality::FixedNumbers,
             'total_numbers' => 10,
             'number_price_cents' => 500,

@@ -31,6 +31,7 @@ class RaffleRulesController extends Controller
             'raffle' => [
                 ...$raffle->only(['id', 'total_numbers', 'reservation_expiry_hours', 'max_simultaneous_reservations']),
                 'expected_draw_date' => $raffle->expected_draw_date?->toDateString(),
+                'is_listed' => $raffle->is_listed,
             ],
             'limits' => [
                 'min_expiry_hours' => Raffle::MIN_RESERVATION_EXPIRY_HOURS,

@@ -96,4 +96,29 @@ class UpdateRaffleRulesActionTest extends TestCase
     {
         return app(UpdateRaffleRulesAction::class)->handle($raffle, $dto);
     }
+
+    public function testAFreshRaffleIsListedInTheShowcaseByDefault(): void
+    {
+        $this->assertTrue(Raffle::factory()->create()->fresh()->is_listed);
+    }
+
+    public function testTakesTheRaffleOutOfTheShowcaseAndPutsItBack(): void
+    {
+        $raffle = Raffle::factory()->create(['total_numbers' => 50]);
+
+        $this->action($raffle, new RaffleRulesDto(24, 5, null, false));
+        $this->assertFalse($raffle->fresh()->is_listed);
+
+        $this->action($raffle->fresh(), new RaffleRulesDto(24, 5, null, true));
+        $this->assertTrue($raffle->fresh()->is_listed);
+    }
+
+    public function testLeavesTheListingAsItIsWhenNothingIsSaidAboutIt(): void
+    {
+        $raffle = Raffle::factory()->create(['total_numbers' => 50, 'is_listed' => false]);
+
+        $this->action($raffle, new RaffleRulesDto(24, 5));
+
+        $this->assertFalse($raffle->fresh()->is_listed);
+    }
 }
