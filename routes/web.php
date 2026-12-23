@@ -22,6 +22,7 @@ use App\Http\Controllers\Raffles\ReservationController;
 use App\Http\Controllers\Tickets\PurchaseController;
 use App\Http\Controllers\Tickets\PurchaseRecoveryController;
 use App\Http\Controllers\Tickets\ReportPaymentController;
+use App\Http\Middleware\EnsureCompanyCanOperate;
 use App\Http\Middleware\KeepPageOutOfSearchEngines;
 use Illuminate\Support\Facades\Route;
 
@@ -47,43 +48,46 @@ Route::middleware([KeepPageOutOfSearchEngines::class, 'throttle:purchase-access'
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', EntryController::class)->name('dashboard');
-    Route::get('empresas/{company}/painel', DashboardController::class)->name('company.dashboard');
 
-    Route::get('empresas/{company}/perfil', [CompanyProfileController::class, 'edit'])->name('company.profile.edit');
-    Route::patch('empresas/{company}/perfil', [CompanyProfileController::class, 'update'])->name('company.profile.update');
+    Route::middleware(EnsureCompanyCanOperate::class)->group(function () {
+        Route::get('empresas/{company}/painel', DashboardController::class)->name('company.dashboard');
 
-    Route::scopeBindings()
-        ->prefix('empresas/{company}/sorteios')
-        ->name('company.raffles.')
-        ->group(function () {
-            Route::get('novo', [RaffleDetailsController::class, 'create'])->name('create');
-            Route::post('/', [RaffleDetailsController::class, 'store'])->name('store');
-            Route::get('{raffle}/detalhes', [RaffleDetailsController::class, 'edit'])->name('details.edit');
-            Route::patch('{raffle}/detalhes', [RaffleDetailsController::class, 'update'])->name('details.update');
-            Route::get('{raffle}/numeros', [RaffleNumbersController::class, 'edit'])->name('numbers.edit');
-            Route::patch('{raffle}/numeros', [RaffleNumbersController::class, 'update'])->name('numbers.update');
-            Route::get('{raffle}/regras', [RaffleRulesController::class, 'edit'])->name('rules.edit');
-            Route::patch('{raffle}/regras', [RaffleRulesController::class, 'update'])->name('rules.update');
-            Route::get('{raffle}', [RaffleController::class, 'show'])->name('show');
-            Route::get('{raffle}/previa', RafflePreviewController::class)->name('preview');
-            Route::patch('{raffle}/recebimento', [RaffleReceivingAccountController::class, 'update'])->name('receiving-account.update');
-            Route::post('{raffle}/publicar', PublishRaffleController::class)->name('publish');
-            Route::get('{raffle}/vendas', [RaffleSalesController::class, 'index'])->name('sales');
-            Route::post('{raffle}/vendas/{purchase}/pago', ConfirmPaymentController::class)->name('sales.confirm');
-            Route::post('{raffle}/vendas/{purchase}/nao-encontrei', RejectPaymentController::class)->name('sales.reject');
-            Route::post('{raffle}/vendas/{purchase}/liberar', ReleaseReservationController::class)->name('sales.release');
-            Route::post('{raffle}/resultado', RegisterRaffleResultController::class)->name('result');
-        });
+        Route::get('empresas/{company}/perfil', [CompanyProfileController::class, 'edit'])->name('company.profile.edit');
+        Route::patch('empresas/{company}/perfil', [CompanyProfileController::class, 'update'])->name('company.profile.update');
 
-    Route::scopeBindings()
-        ->prefix('empresas/{company}/recebimento')
-        ->name('company.receiving-accounts.')
-        ->group(function () {
-            Route::get('/', [ReceivingAccountController::class, 'index'])->name('index');
-            Route::post('/', [ReceivingAccountController::class, 'store'])->name('store');
-            Route::patch('{receivingAccount}/padrao', DefaultReceivingAccountController::class)->name('default');
-            Route::delete('{receivingAccount}', [ReceivingAccountController::class, 'destroy'])->name('destroy');
-        });
+        Route::scopeBindings()
+            ->prefix('empresas/{company}/sorteios')
+            ->name('company.raffles.')
+            ->group(function () {
+                Route::get('novo', [RaffleDetailsController::class, 'create'])->name('create');
+                Route::post('/', [RaffleDetailsController::class, 'store'])->name('store');
+                Route::get('{raffle}/detalhes', [RaffleDetailsController::class, 'edit'])->name('details.edit');
+                Route::patch('{raffle}/detalhes', [RaffleDetailsController::class, 'update'])->name('details.update');
+                Route::get('{raffle}/numeros', [RaffleNumbersController::class, 'edit'])->name('numbers.edit');
+                Route::patch('{raffle}/numeros', [RaffleNumbersController::class, 'update'])->name('numbers.update');
+                Route::get('{raffle}/regras', [RaffleRulesController::class, 'edit'])->name('rules.edit');
+                Route::patch('{raffle}/regras', [RaffleRulesController::class, 'update'])->name('rules.update');
+                Route::get('{raffle}', [RaffleController::class, 'show'])->name('show');
+                Route::get('{raffle}/previa', RafflePreviewController::class)->name('preview');
+                Route::patch('{raffle}/recebimento', [RaffleReceivingAccountController::class, 'update'])->name('receiving-account.update');
+                Route::post('{raffle}/publicar', PublishRaffleController::class)->name('publish');
+                Route::get('{raffle}/vendas', [RaffleSalesController::class, 'index'])->name('sales');
+                Route::post('{raffle}/vendas/{purchase}/pago', ConfirmPaymentController::class)->name('sales.confirm');
+                Route::post('{raffle}/vendas/{purchase}/nao-encontrei', RejectPaymentController::class)->name('sales.reject');
+                Route::post('{raffle}/vendas/{purchase}/liberar', ReleaseReservationController::class)->name('sales.release');
+                Route::post('{raffle}/resultado', RegisterRaffleResultController::class)->name('result');
+            });
+
+        Route::scopeBindings()
+            ->prefix('empresas/{company}/recebimento')
+            ->name('company.receiving-accounts.')
+            ->group(function () {
+                Route::get('/', [ReceivingAccountController::class, 'index'])->name('index');
+                Route::post('/', [ReceivingAccountController::class, 'store'])->name('store');
+                Route::patch('{receivingAccount}/padrao', DefaultReceivingAccountController::class)->name('default');
+                Route::delete('{receivingAccount}', [ReceivingAccountController::class, 'destroy'])->name('destroy');
+            });
+    });
 });
 
 require __DIR__.'/settings.php';
