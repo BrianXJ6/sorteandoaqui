@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\CompanyController as AdminCompanyController;
+use App\Http\Controllers\Admin\CompanyStatusController as AdminCompanyStatusController;
 use App\Http\Controllers\Companies\CompanyProfileController;
 use App\Http\Controllers\Companies\DashboardController;
 use App\Http\Controllers\Companies\DefaultReceivingAccountController;
@@ -23,6 +25,7 @@ use App\Http\Controllers\Tickets\PurchaseController;
 use App\Http\Controllers\Tickets\PurchaseRecoveryController;
 use App\Http\Controllers\Tickets\ReportPaymentController;
 use App\Http\Middleware\EnsureCompanyCanOperate;
+use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\KeepPageOutOfSearchEngines;
 use Illuminate\Support\Facades\Route;
 
@@ -89,5 +92,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
             });
     });
 });
+
+Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('empresas', [AdminCompanyController::class, 'index'])->name('companies.index');
+        Route::patch('empresas/{managedCompany}/status', AdminCompanyStatusController::class)->name('companies.status');
+    });
 
 require __DIR__.'/settings.php';

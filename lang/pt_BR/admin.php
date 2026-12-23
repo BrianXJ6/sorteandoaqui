@@ -8,6 +8,7 @@ return [
     ],
     'company_status' => [
         'reason_required' => 'Informe o motivo: o organizador vai lê-lo.',
+        'changed' => 'A conta :company ficou :status.',
     ],
     'grant_role' => [
         'granted' => 'O papel :role foi dado a :email.',

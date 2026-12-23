@@ -2,10 +2,12 @@
 
 namespace Database\Factories;
 
+use App\Enums\Users\InternalRole;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Spatie\Permission\Models\Role;
 
 /**
  * @extends Factory<User>
@@ -56,5 +58,17 @@ class UserFactory extends Factory
             'two_factor_recovery_codes' => encrypt(json_encode(['recovery-code-1'])),
             'two_factor_confirmed_at' => now(),
         ]);
+    }
+
+    /**
+     * Indicate that the user has an internal role of the platform, the Admin unless told otherwise, creating the role if it does
+     * not exist yet.
+     */
+    public function internal(InternalRole $role = InternalRole::Admin): static
+    {
+        return $this->afterCreating(function (User $user) use ($role): void {
+            Role::findOrCreate($role->value, 'web');
+            $user->assignRole($role->value);
+        });
     }
 }
