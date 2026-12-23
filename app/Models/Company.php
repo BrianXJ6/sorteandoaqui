@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use OwenIt\Auditing\Auditable;
+use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
 /**
  * @property int $id
@@ -23,16 +25,32 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['name', 'slug'])]
-class Company extends Model
+class Company extends Model implements AuditableContract
 {
     /** @use HasFactory<CompanyFactory> */
     use HasFactory;
+    use Auditable;
     use ReloadsLocked;
 
     /**
      * Longest reason for the status of an account, in characters, which the organizer reads.
      */
     public const STATUS_REASON_MAX_LENGTH = 500;
+
+    /**
+     * The attributes that are audited: only the status and its reason, so the trail shows who cut an account off and why,
+     * without recording every change of the profile.
+     *
+     * @var array<int, string>
+     */
+    protected $auditInclude = ['status', 'status_reason'];
+
+    /**
+     * The events that are audited: a change, since an account is created active and the creation says nothing.
+     *
+     * @var array<int, string>
+     */
+    protected $auditEvents = ['updated'];
 
     /**
      * Get the attributes that should be cast. The status is never mass assigned: only the action that changes it,
