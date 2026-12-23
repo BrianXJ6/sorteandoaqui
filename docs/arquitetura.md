@@ -415,3 +415,30 @@ métodos privados; dividir em providers só quando crescer):
 **Equipe interna:** fica na mesma tabela `users`, no guard `web`, com papel
 global do Spatie (Admin, Suporte, Vendedor) e sem vínculo a empresa. Um login
 só, e as rotas internas protegidas por middleware de papel.
+
+## 8. Convenções que surgiram na implementação (2026-12-23)
+
+Registradas aqui porque valem para as próximas fatias e não aparecem no código de forma óbvia.
+
+- **Papéis internos.** Os papéis `admin`, `support` e `seller` são papéis globais do Spatie, criados sob demanda pelo comando
+  `php artisan user:grant-role <e-mail> [papel]` (não há seeder). As áreas internas ficam atrás do middleware `EnsureUserHasInternalRole`,
+  que recebe a lista de papéis aceitos (`:admin` ou `:support,admin`) e responde **404** para quem não tem nenhum, para a área nem revelar
+  que existe. O Admin entra em tudo do Suporte, e o Suporte nunca vê dado financeiro (um teste fixa as chaves de cada linha).
+- **Nome do parâmetro de rota.** `{company}` só encontra empresas **do usuário logado** (binding em `AppServiceProvider`). Uma rota que
+  precisa achar qualquer empresa, como as do Admin, usa outro nome (`{managedCompany}`).
+- **Toda rota da área da empresa passa por `EnsureCompanyCanOperate`.** Um teste percorre as rotas com `empresas/{company}` e falha se uma
+  nova ficar fora, e outro falha se a lista testada não cobrir todas. Ao criar rota nova nessa área, ela entra no grupo de `routes/web.php` e
+  no provedor de `SuspendedCompanyTest`.
+- **Suspensão alcança o público.** Quem decide mostrar ou vender algo de um sorteio pergunta também `company->canOperate()`: a página pública,
+  a reserva, o PIX da reserva, os lembretes e a vitrine. Ao criar algo público novo, perguntar isso.
+- **Auditoria.** O `laravel-auditing` só audita o que um modelo declara. `Company` audita `status` e `status_reason` (evento `updated`), e
+  `Raffle` não audita nada sozinho (`$auditEvents = []`): a correção do Suporte grava um **evento customizado** (`support_correction`) com os
+  valores antes e depois e o motivo. `empty_values` está desligado, e o console não é auditado (`audit.console`), então os testes ligam isso.
+- **Props compartilhadas do Inertia.** Uma prop da página com o mesmo nome de uma compartilhada **vence** a compartilhada. Por isso as empresas
+  do seletor se chamam `myCompanies` e não `companies`, e um teste guarda isso. Prefixar o que é compartilhado.
+- **Modo estrito e fábricas.** Com `Model::shouldBeStrict()`, ler uma coluna que a fábrica não declarou lança `MissingAttributeException`. Toda
+  coluna nova que o código lê precisa entrar na `definition()` da fábrica.
+- **Dados aleatórios em teste.** Nunca procurar sobrenomes comuns (Silva, Souza) numa saída que também leva dados do Faker: a empresa
+  "da Cruz-Souza" já quebrou um teste de forma intermitente. Usar valores raros (Zyrkowski).
+- **Mutação antes de confiar.** Para cada regra nova, quebrar a regra de propósito e ver o teste falhar. Guardar o arquivo em cópia antes e
+  restaurar com `cp`, **nunca** com `git checkout` (já descartou trabalho não commitado).
