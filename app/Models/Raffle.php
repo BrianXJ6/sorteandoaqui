@@ -7,6 +7,7 @@ use App\Enums\Raffles\RaffleModality;
 use App\Enums\Raffles\RaffleStatus;
 use App\Enums\Raffles\RaffleTier;
 use App\Enums\Tickets\PurchaseStatus;
+use Carbon\CarbonInterface;
 use Database\Factories\RaffleFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -39,6 +40,7 @@ use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
  * @property int|null $winner_purchase_id
  * @property Carbon|null $drawn_at
  * @property Carbon|null $cancelled_at
+ * @property Carbon|null $time_cap_warned_at
  * @property string|null $draw_note
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -100,6 +102,16 @@ class Raffle extends Model implements AuditableContract
      * Longest reason for a correction that the support makes to the locked fields, in characters, which stays in the audit trail.
      */
     public const CORRECTION_REASON_MAX_LENGTH = 500;
+
+    /**
+     * How many months a raffle can stay on sale without a result before it is cancelled, so no raffle hangs there forever.
+     */
+    public const TIME_CAP_MONTHS = 6;
+
+    /**
+     * How many days before the time limit the organizer is warned.
+     */
+    public const TIME_CAP_WARNING_DAYS = 30;
 
     /**
      * Longest name of the main prize, in characters.
@@ -188,6 +200,7 @@ class Raffle extends Model implements AuditableContract
             'published_at' => 'datetime',
             'drawn_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            'time_cap_warned_at' => 'datetime',
             'is_listed' => 'boolean',
         ];
     }
@@ -277,6 +290,17 @@ class Raffle extends Model implements AuditableContract
     public function isPublic(): bool
     {
         return in_array($this->status, [RaffleStatus::Active, RaffleStatus::Closed, RaffleStatus::Cancelled], true);
+    }
+
+    /**
+     * Get the moment when the raffle reaches the time limit and is cancelled if it has no result yet: six months after it was
+     * published, or null while it was not published.
+     *
+     * @return \Carbon\CarbonInterface|null
+     */
+    public function timeCapAt(): ?CarbonInterface
+    {
+        return $this->published_at?->copy()->addMonthsNoOverflow(self::TIME_CAP_MONTHS);
     }
 
     /**

@@ -4,6 +4,14 @@ return [
     'draft_saved' => 'Rascunho salvo.',
     'not_cancellable' => 'Só um sorteio que está no ar pode ser cancelado: o rascunho ainda não foi publicado e o encerrado já tem o resultado declarado.',
     'mail' => [
+        'time_cap' => [
+            'subject' => 'O sorteio :prize será cancelado em :days dias se não tiver resultado',
+            'greeting' => 'Olá!',
+            'limit' => 'Todo sorteio tem um prazo máximo de seis meses no ar. O sorteio :prize chega a esse limite em :date.',
+            'consequence' => 'Se até lá o resultado não tiver sido registrado, ele será cancelado automaticamente, os compradores serão avisados e a devolução do dinheiro de quem pagou fica entre você e eles.',
+            'act' => 'Registre o resultado ou cancele você mesmo antes dessa data.',
+            'action' => 'Ver as vendas',
+        ],
         'cancelled' => [
             'subject' => 'O sorteio :prize foi cancelado',
             'greeting' => 'Olá, :name!',

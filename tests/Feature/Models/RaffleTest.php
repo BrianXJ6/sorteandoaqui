@@ -13,6 +13,7 @@ use App\Models\ReceivingAccount;
 use App\Models\Ticket;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -281,5 +282,24 @@ class RaffleTest extends TestCase
     {
         $this->assertSame($cents, Raffle::parseReais($typed));
         $this->assertSame(Raffle::formatReais($cents), Raffle::formatReais(Raffle::parseReais($typed)));
+    }
+
+    public function testTheTimeLimitIsSixMonthsAfterThePublication(): void
+    {
+        $raffle = Raffle::factory()->active()->create(['published_at' => Carbon::parse('2027-01-15 10:30:00')]);
+
+        $this->assertSame('2027-07-15 10:30:00', $raffle->fresh()->timeCapAt()->toDateTimeString());
+    }
+
+    public function testTheTimeLimitOfADayAtTheEndOfAMonthDoesNotOverflowIntoTheNextMonth(): void
+    {
+        $raffle = Raffle::factory()->active()->create(['published_at' => Carbon::parse('2026-08-31 10:00:00')]);
+
+        $this->assertSame('2027-02-28 10:00:00', $raffle->fresh()->timeCapAt()->toDateTimeString());
+    }
+
+    public function testADraftHasNoTimeLimit(): void
+    {
+        $this->assertNull(Raffle::factory()->create()->fresh()->timeCapAt());
     }
 }
