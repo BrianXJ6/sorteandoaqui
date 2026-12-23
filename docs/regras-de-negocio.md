@@ -738,6 +738,27 @@ mínimo necessário: Admin vê financeiro/configuração geral, Suporte vê
 dados de atendimento + edição de rifa (auditada), Vendedor vê os próprios
 leads.
 
+**Detalhes fechados na implementação do Admin mínimo (2026-12-23):**
+- **Status da conta.** A conta (a empresa) está `ativa`, `suspensa` ou `bloqueada`, e o Admin muda isso por uma tela (`/admin/empresas`),
+  com um **motivo obrigatório** ao suspender ou bloquear (até 500 caracteres), que o organizador lê. Reativar limpa o motivo. A mudança
+  vale na hora, e quem pede o mesmo status e motivo que a conta já tem não muda nada.
+- **O que a suspensão faz (decisão provisória, para revisão).** Suspensa e bloqueada se comportam **igual** por enquanto: o organizador
+  e os colaboradores veem só uma página com o status e o motivo no lugar de qualquer tela da área da empresa; o link público dos sorteios
+  continua abrindo, mas diz "indisponível", sem formulário e sem resultado; uma nova reserva é recusada com "este sorteio não está no ar";
+  uma reserva já feita deixa de mostrar a chave e o QR do PIX e avisa o comprador para não pagar; uma compra já paga mantém os números; e
+  os lembretes de pagamento para conferir pulam a conta. A diferença entre suspender e bloquear fica só como registro, para quando houver
+  uma regra (por exemplo, o Suporte poder reativar uma suspensão, mas não um bloqueio).
+- **Quem pode.** Só o papel **Admin**. Ser dono da conta não dá esse direito, e o Suporte e o Vendedor também não o têm. A área do Admin
+  responde 404 para quem não é Admin, para nem revelar que existe. Os três papéis internos existem como nomes (`admin`, `support`,
+  `seller`), mas só o Admin tem tela por enquanto. O primeiro Admin sai de um comando, já que ninguém pode dar o papel pela aplicação antes
+  de existir um: `php artisan user:grant-role <e-mail> [admin|support|seller]`.
+- **Auditoria.** Cada mudança de status grava quem fez, quando, o status de antes e o de depois e o motivo, usando o `laravel-auditing`.
+  Só o status e o motivo são auditados, e uma auditoria sem nenhuma mudança deixou de ser gravada. Mudanças feitas pelo console (Artisan,
+  Tinker) **não** são auditadas, porque o pacote não audita o console por padrão.
+- **Em aberto.** (1) O organizador **não recebe e-mail** quando a conta é suspensa: ele só vê a página ao entrar. (2) Os compradores de uma
+  conta suspensa que já disseram "já paguei" ficam esperando uma conferência que o organizador não consegue fazer. (3) O seletor de várias
+  empresas ainda não existe, então a regra de mostrá-las desabilitadas, com o motivo, espera por ele.
+
 ## 8. Descoberta de rifas, confiança e reembolso individual (fechado)
 
 **Descoberta pública:** as duas abordagens convivem, não são excludentes

@@ -11,9 +11,9 @@ recebe os números sem precisar de cadastro, e o pagamento cai direto na conta d
 > números (atômica, com limite e expiração) estão prontas no domínio, e já existe a página pública do
 > sorteio, por onde o comprador reserva sem criar conta, paga por PIX com QR code e acompanha a compra por um
 > link. O organizador já acompanha as vendas, confere os pagamentos, é lembrado dos que esperam e registra o
-> resultado do sorteio, que encerra o sorteio e avisa o ganhador; a taxa de ativação, a cota premiada e o restante dos
-> pagamentos ainda não. As telas novas são provisórias, sem
-> estilo, até existir o design.
+> resultado do sorteio, que encerra o sorteio e avisa o ganhador, e a administração pode suspender uma conta;
+> a taxa de ativação, a cota premiada e o restante dos pagamentos ainda não. As telas novas são provisórias,
+> sem estilo, até existir o design.
 
 ## Stack
 
@@ -33,6 +33,12 @@ Requer Docker. O ambiente completo (app, MySQL, Redis, MinIO, Mailpit) sobe com:
 docker compose up -d
 docker compose exec -u sail sorteandoaqui npm install
 docker compose exec sorteandoaqui php artisan migrate
+```
+
+Para dar o papel de Admin a um usuário já cadastrado, que abre a tela de administração em `/admin/empresas`:
+
+```bash
+docker compose exec sorteandoaqui php artisan user:grant-role seu@email.com
 ```
 
 A aplicação fica em <http://localhost:8000>. No primeiro boot o container cria o `.env` a partir do

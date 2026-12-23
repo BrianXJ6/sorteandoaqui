@@ -75,7 +75,9 @@ fatia vira commits pequenos, com testes e Pint verdes:
       split sai daí.
 - [ ] Taxa de ativação (PIX pelo gateway escolhido na pesquisa anterior, ativação automática por webhook),
       que libera os sorteios pagos
-- [ ] Admin mínimo (suspender conta)
+- [x] Admin mínimo (suspender conta). Com o status da conta (ativa, suspensa, bloqueada) e o motivo, a tela do Admin, o papel
+      Admin e a trilha de auditoria. A suspensão vale para o organizador e para o público (as regras provisórias estão em
+      `regras-de-negocio.md`).
 
 *Depois do núcleo, ainda no MVP*
 
@@ -114,7 +116,7 @@ leads, denúncia de sorteio.
 | Página pública do sorteio com link direto | Painel interno: Suporte e auditoria | Papel de Vendedor e leads |
 | Compra sem login: reserva atômica, limite de reservas, link por e-mail | Seletor de várias empresas por usuário | Denúncia de sorteio |
 | Pagamento por **PIX manual** | **Vitrine pública**, simples e visível | |
-| Resultado declarado e prêmio principal | Pagamento por **split no Mercado Pago**, com webhook (última fatia) | |
+| Resultado declarado e prêmio principal | Pagamento por **split no gateway escolhido**, com webhook (última fatia) | |
 | Suspender conta (Admin mínimo) e e-mails em fila | Promoções por quantidade (pacotes de cotas) | |
 
 **Conformidade:** aceite de termos no cadastro e os avisos de LGPD entram

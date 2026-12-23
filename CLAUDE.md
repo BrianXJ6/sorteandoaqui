@@ -85,7 +85,8 @@ pré-visualização do organizador) e a compra sem login (reserva pela página, 
 token com PIX e QR, "Já paguei", e-mails em fila e recuperação dos links) e o acompanhamento do organizador (tela de vendas com link e QR, baixa do pagamento,
 "não encontrei", liberação de reservas, lembretes de 24h e 72h e contador no painel) e o resultado declarado
 pelo organizador (registro do número sorteado, encerramento, e-mail ao ganhador e o resultado na página pública e
-na de cada compra). **Ainda não existe** a taxa de ativação (por isso os sorteios pagos ficam em
+na de cada compra) e o Admin mínimo (status da conta, suspensão que vale para o organizador e para o público, tela do Admin e
+auditoria). **Ainda não existe** a taxa de ativação (por isso os sorteios pagos ficam em
 rascunho), a cota premiada, o ranking de compradores nem o restante dos pagamentos. As telas novas são
 provisórias (cruas, sem estilo) até existir o design.
 
