@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\Users\InternalRole;
 use App\Models\Company;
 use App\Models\Raffle;
 use App\Models\User;
@@ -100,5 +101,20 @@ class RafflePolicy
     public function registerResult(User $user, Raffle $raffle): bool
     {
         return $raffle->company->hasMember($user);
+    }
+
+    /**
+     * Determine whether the user can correct the fields that a published raffle locks, such as its price and quantity of
+     * numbers. Only the people who work in the support of the platform can, the Support and the Admin: the organizer
+     * cannot, because the lock exists to stop the organizer from changing them after paying the activation fee.
+     *
+     * @param \App\Models\User $user
+     * @param \App\Models\Raffle $raffle
+     *
+     * @return bool
+     */
+    public function correct(User $user, Raffle $raffle): bool
+    {
+        return $user->hasAnyRole([InternalRole::Admin->value, InternalRole::Support->value]);
     }
 }
