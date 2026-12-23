@@ -793,6 +793,19 @@ leads.
   existem (colaboradores são pós-MVP), então o seletor só aparece para vínculos criados direto no banco. Falta decidir como uma pessoa (uma
   agência, por exemplo) passa a ter mais de uma empresa.
 
+**Detalhes fechados na implementação da vitrine pública (2026-12-23):**
+- **A página.** `/sorteios`, aberta a qualquer pessoa, com os sorteios que estão **no ar**, do publicado mais recentemente para o mais antigo,
+  12 por página. Cada cartão mostra o prêmio, o organizador, o valor por número, a modalidade, quanto já foi vendido, quantos números estão
+  livres, a data prevista e o link do sorteio. **Nada sobre compradores nem sobre como pagar o organizador**, e um teste fixa os campos exatos do
+  cartão para ninguém acrescentar um por descuido.
+- **O que aparece.** Só o sorteio **no ar**, **listado** e de uma conta **que pode operar**. Rascunho, encerrado, "não listado" e sorteio de conta
+  suspensa ou bloqueada ficam de fora, e voltam sozinhos quando a condição deixa de valer.
+- **Não listado.** É uma escolha do organizador na etapa de regras (padrão: listado), que **pode ser mudada a qualquer momento**, inclusive
+  depois de publicar, porque não está entre os campos travados. O sorteio não listado continua abrindo pelo link.
+- **Em aberto.** Não há busca, filtro nem categorias, e o sorteio encerrado não aparece (mostrar resultados passados reforçaria a confiança).
+  A página inicial do kit ainda não leva à vitrine, porque ela espera o design, e o que ajuda o SEO (mapa do site, dados estruturados, endereço
+  canônico das páginas) não foi feito.
+
 ## 8. Descoberta de rifas, confiança e reembolso individual (fechado)
 
 **Descoberta pública:** as duas abordagens convivem, não são excludentes

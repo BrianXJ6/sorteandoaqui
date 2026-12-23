@@ -88,7 +88,8 @@ fatia vira commits pequenos, com testes e Pint verdes:
       travados com motivo e a trilha de auditoria por sorteio. A tela de auditoria geral e o painel do Vendedor ficam para depois.
 - [x] Seletor de várias empresas. O login abre a última empresa usada que pode operar, e um seletor simples mostra as empresas da pessoa,
       com a suspensa desabilitada e o motivo. Falta um jeito de a pessoa ter mais de uma empresa (ver as regras).
-- [ ] Vitrine pública
+- [x] Vitrine pública. A página `/sorteios`, simples e aberta, só com o que está no ar e listado, e a escolha de "não listado" do organizador.
+      Busca, filtros e o que ajuda o SEO ficam para depois.
 - [ ] Split no gateway escolhido (última fatia)
 
 **Pós-MVP:** colaboradores, assinatura e créditos, domínio próprio, segundo gateway, Vendedor e
