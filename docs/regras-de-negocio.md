@@ -620,6 +620,27 @@ máximo 10 números fixos, só tem o sorteio principal, e o bloco de prêmios ex
 aparece na criação. Não há trava só para a Avançada, porque o tier é classificado
 automaticamente pelo faturamento e não é um plano que se compra.
 
+**Detalhes fechados na implementação da cota premiada e do ranking (2026-12-28), todos provisórios:**
+- **Limites:** até 20 cotas premiadas e 3 colocações no ranking por sorteio, e o nome de cada prêmio com até 120 caracteres. Cada
+  cota premiada é um número que existe no sorteio, do primeiro ao último, e não se repete. O organizador digita o número como o
+  comprador o vê (`07`), e linhas em branco do formulário são ignoradas.
+- **Trava e mudança de números.** Os prêmios extras são editados só no rascunho e travam na publicação. Se o organizador muda os
+  números do rascunho, o que deixa de fazer sentido some: tudo, e a revelação volta ao padrão, se o sorteio virou Grátis, e só as
+  cotas premiadas que ficaram além do último número nos outros casos.
+- **Revelação imediata:** uma cota premiada aparece na página pública quando o número é **vendido e pago** (reservado ou em
+  validação não revela nada) e mostra o ganhador pelo nome abreviado. **Revelação no encerramento:** nada aparece até o
+  encerramento, e então aparecem todas. A página diz quantas ainda estão escondidas, e a cota que ninguém comprou aparece como
+  "não foi vendido". As colocações do ranking são sempre listadas, e os ganhadores só depois do encerramento e se a conta puder operar.
+- **Apuração no encerramento,** na mesma transação do resultado e depois de soltar as reservas não pagas, gravada no prêmio para o
+  resultado nunca mudar. A **cota premiada** é de quem tem o número numa compra **paga**. O **ranking** conta números pagos por
+  pessoa, somando as compras do mesmo e-mail (sem diferenciar maiúsculas), e o **empate vai para quem pagou primeiro**. Cada
+  colocação vai para uma pessoa diferente, a colocação sem ninguém fica sem ganhador, e a mesma pessoa pode ganhar cota premiada e
+  colocação. O ranking conta **quantidade de números**, não dinheiro. O sorteio cancelado não apura nada.
+- **Avisos.** Cada ganhador recebe **um e-mail só**, com todos os prêmios extras dele, além do e-mail de quem ganhou o principal. A
+  página da compra mostra os prêmios extras da compra que ganhou: a da cota premiada é a compra do número, e a do ranking é a
+  compra **mais antiga e paga** da pessoa. O organizador vê todos os ganhadores por inteiro (nome, e-mail e telefone) na tela de
+  vendas. A entrega dos prêmios extras, como a do principal, é do organizador.
+
 **Revelação da cota premiada é configurável pelo organizador** — ele
 escolhe entre revelar **imediatamente** (assim que o número é vendido) ou
 só **no encerramento**, junto do resultado principal. Padrão (decidido em

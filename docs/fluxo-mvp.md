@@ -83,7 +83,9 @@ fatia vira commits pequenos, com testes e Pint verdes:
 
 *Depois do núcleo, ainda no MVP*
 
-- [ ] Cota premiada e ranking de compradores
+- [x] Cota premiada e ranking de compradores. Com a tela de prêmios extras no rascunho (só Básica e Avançada), a revelação
+      imediata ou no encerramento, a apuração no encerramento, os avisos por e-mail e a exibição na página pública, na da compra e na
+      tela de vendas. As regras provisórias estão em `regras-de-negocio.md`.
 - [ ] Pacotes de cotas e promoções
 - [x] Cancelamento do sorteio no PIX manual: as vendas param, as reservas são soltas, os compradores são avisados e o organizador
       tem a lista de quem pagou para devolver.
