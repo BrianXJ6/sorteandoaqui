@@ -2,7 +2,6 @@
 
 namespace App\Actions\Raffles;
 
-use App\Enums\Payments\ActivationChargeStatus;
 use App\Enums\Raffles\RaffleStatus;
 use App\Enums\Raffles\RaffleTier;
 use App\Exceptions\Raffles\ActivationFeeRequired;
@@ -69,7 +68,7 @@ class PublishRaffleAction
             }
 
             if ($raffle->tier !== RaffleTier::Free) {
-                if (! $this->activationFeeIsPaid($raffle)) {
+                if (! $raffle->activationFeeIsPaid()) {
                     throw new ActivationFeeRequired();
                 }
 
@@ -96,22 +95,6 @@ class PublishRaffleAction
      *
      * @return int
      */
-    /**
-     * Determine whether a charge of the activation fee was paid for an amount that covers the fee of the raffle as it
-     * is now. A payment that was made for less, because the numbers or the price changed afterwards, does not count.
-     *
-     * @param \App\Models\Raffle $raffle
-     *
-     * @return bool
-     */
-    private function activationFeeIsPaid(Raffle $raffle): bool
-    {
-        return $raffle->activationCharges()
-            ->where('status', ActivationChargeStatus::Paid)
-            ->where('amount_cents', '>=', (int) $raffle->activationFeeCents())
-            ->exists();
-    }
-
     private function freeRafflesPublishedThisMonth(Company $company): int
     {
         return $company->raffles()

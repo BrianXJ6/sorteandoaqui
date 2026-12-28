@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Concerns\ReloadsLocked;
+use App\Enums\Payments\ActivationChargeStatus;
 use App\Enums\Raffles\RaffleModality;
 use App\Enums\Raffles\RaffleStatus;
 use App\Enums\Raffles\RaffleTier;
@@ -228,6 +229,21 @@ class Raffle extends Model implements AuditableContract
         }
 
         return $this->total_numbers * $this->number_price_cents;
+    }
+
+    /**
+     * Determine whether a charge of the activation fee was paid for an amount that covers the fee of the raffle as it is now.
+     * A payment that was made for less, because the numbers or the price changed afterwards, does not count, and neither does
+     * a charge that is pending, expired or cancelled.
+     *
+     * @return bool
+     */
+    public function activationFeeIsPaid(): bool
+    {
+        return $this->activationCharges()
+            ->where('status', ActivationChargeStatus::Paid)
+            ->where('amount_cents', '>=', (int) $this->activationFeeCents())
+            ->exists();
     }
 
     /**

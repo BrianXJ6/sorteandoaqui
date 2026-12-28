@@ -9,6 +9,7 @@ use App\Http\Controllers\Companies\DefaultReceivingAccountController;
 use App\Http\Controllers\Companies\EntryController;
 use App\Http\Controllers\Companies\ReceivingAccountController;
 use App\Http\Controllers\Payments\MercadoPagoWebhookController;
+use App\Http\Controllers\Raffles\ActivationController;
 use App\Http\Controllers\Raffles\CancelRaffleController;
 use App\Http\Controllers\Raffles\ConfirmPaymentController;
 use App\Http\Controllers\Raffles\PublicRaffleController;
@@ -82,6 +83,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 Route::get('{raffle}/previa', RafflePreviewController::class)->name('preview');
                 Route::patch('{raffle}/recebimento', [RaffleReceivingAccountController::class, 'update'])->name('receiving-account.update');
                 Route::post('{raffle}/publicar', PublishRaffleController::class)->name('publish');
+                Route::get('{raffle}/ativacao', [ActivationController::class, 'show'])->name('activation.show');
+                Route::post('{raffle}/ativacao', [ActivationController::class, 'store'])->name('activation.store');
+                Route::post('{raffle}/ativacao/verificar', [ActivationController::class, 'verify'])->middleware('throttle:12,1')->name('activation.verify');
                 Route::get('{raffle}/vendas', [RaffleSalesController::class, 'index'])->name('sales');
                 Route::post('{raffle}/vendas/{purchase}/pago', ConfirmPaymentController::class)->name('sales.confirm');
                 Route::post('{raffle}/vendas/{purchase}/nao-encontrei', RejectPaymentController::class)->name('sales.reject');

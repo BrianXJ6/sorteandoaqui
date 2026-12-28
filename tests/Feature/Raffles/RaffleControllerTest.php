@@ -4,6 +4,7 @@ namespace Tests\Feature\Raffles;
 
 use App\Enums\Raffles\RaffleModality;
 use App\Enums\Raffles\RaffleTier;
+use App\Models\ActivationCharge;
 use App\Models\Company;
 use App\Models\CompanyMember;
 use App\Models\Raffle;
@@ -179,5 +180,38 @@ class RaffleControllerTest extends TestCase
         $this->actingAs($member->user)
             ->get(route('company.raffles.show', [$member->company, $raffle]))
             ->assertInertia(fn (Assert $page) => $page->where('raffle.is_cancelled', true)->where('raffle.is_draft', false));
+    }
+
+    public function testShowsTheActivationFeeOfAPaidDraftAndThatItWasNotPaidYet(): void
+    {
+        $member = CompanyMember::factory()->create();
+        $raffle = Raffle::factory()->for($member->company)->create(['tier' => RaffleTier::Basic, 'total_numbers' => 200, 'number_price_cents' => 200]);
+
+        $this->actingAs($member->user)
+            ->get(route('company.raffles.show', [$member->company, $raffle]))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('raffle.activation_fee', '100,00')
+                ->where('raffle.activation_fee_is_paid', false));
+    }
+
+    public function testSaysThatTheActivationFeeWasPaid(): void
+    {
+        $member = CompanyMember::factory()->create();
+        $raffle = Raffle::factory()->for($member->company)->create(['tier' => RaffleTier::Basic, 'total_numbers' => 200, 'number_price_cents' => 200]);
+        ActivationCharge::factory()->paid()->for($raffle)->create(['amount_cents' => 10_000]);
+
+        $this->actingAs($member->user)
+            ->get(route('company.raffles.show', [$member->company, $raffle]))
+            ->assertInertia(fn (Assert $page) => $page->where('raffle.activation_fee_is_paid', true));
+    }
+
+    public function testAFreeRaffleHasNoActivationFee(): void
+    {
+        $member = CompanyMember::factory()->create();
+        $raffle = Raffle::factory()->for($member->company)->create();
+
+        $this->actingAs($member->user)
+            ->get(route('company.raffles.show', [$member->company, $raffle]))
+            ->assertInertia(fn (Assert $page) => $page->where('raffle.activation_fee', null));
     }
 }

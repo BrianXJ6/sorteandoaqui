@@ -1,5 +1,6 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import ReceivingAccountController from '@/actions/App/Http/Controllers/Companies/ReceivingAccountController';
+import ActivationController from '@/actions/App/Http/Controllers/Raffles/ActivationController';
 import PublishRaffleController from '@/actions/App/Http/Controllers/Raffles/PublishRaffleController';
 import RaffleDetailsController from '@/actions/App/Http/Controllers/Raffles/RaffleDetailsController';
 import RaffleNumbersController from '@/actions/App/Http/Controllers/Raffles/RaffleNumbersController';
@@ -21,6 +22,8 @@ type Props = {
         number_price: string | null;
         modality_label: string | null;
         tier_label: string | null;
+        activation_fee: string | null;
+        activation_fee_is_paid: boolean;
         potential_revenue: string | null;
         reservation_expiry_hours: number;
         max_simultaneous_reservations: number;
@@ -209,24 +212,37 @@ export default function ShowRaffle({
                 </p>
             )}
 
-            {raffle.is_draft && (
-                <Form {...PublishRaffleController.form(target)}>
-                    {({ errors, processing }) => (
-                        <>
-                            <button type="submit" disabled={processing}>
-                                Publicar sorteio
-                            </button>
-                            {errors.raffle && <p>{errors.raffle}</p>}
-                            {errors.total_numbers && (
-                                <p>{errors.total_numbers}</p>
-                            )}
-                            {errors.receiving_account_id && (
-                                <p>{errors.receiving_account_id}</p>
-                            )}
-                        </>
-                    )}
-                </Form>
-            )}
+            {raffle.is_draft &&
+                raffle.activation_fee &&
+                !raffle.activation_fee_is_paid && (
+                    <p>
+                        Este sorteio precisa da taxa de ativação de R${' '}
+                        {raffle.activation_fee}.{' '}
+                        <Link href={ActivationController.show(target)}>
+                            Pagar a taxa e publicar
+                        </Link>
+                    </p>
+                )}
+
+            {raffle.is_draft &&
+                (!raffle.activation_fee || raffle.activation_fee_is_paid) && (
+                    <Form {...PublishRaffleController.form(target)}>
+                        {({ errors, processing }) => (
+                            <>
+                                <button type="submit" disabled={processing}>
+                                    Publicar sorteio
+                                </button>
+                                {errors.raffle && <p>{errors.raffle}</p>}
+                                {errors.total_numbers && (
+                                    <p>{errors.total_numbers}</p>
+                                )}
+                                {errors.receiving_account_id && (
+                                    <p>{errors.receiving_account_id}</p>
+                                )}
+                            </>
+                        )}
+                    </Form>
+                )}
         </>
     );
 }

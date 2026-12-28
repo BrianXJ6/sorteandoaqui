@@ -42,6 +42,8 @@ class RaffleController extends Controller
                 'expected_draw_date' => $raffle->expected_draw_date?->toDateString(),
                 'receiving_account_id' => $account?->id,
                 'can_preview' => $raffle->tier !== null,
+                'activation_fee' => $raffle->activationFeeCents() ? Raffle::formatReais($raffle->activationFeeCents()) : null,
+                'activation_fee_is_paid' => $raffle->activationFeeIsPaid(),
                 'public_url' => $raffle->isDraft() ? null : route('raffles.public', $raffle->slug),
             ],
             'accounts' => $company->receivingAccounts()
