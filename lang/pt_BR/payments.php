@@ -8,6 +8,9 @@ return [
         'email' => 'E-mail',
         'random' => 'Chave aleatória',
     ],
+    'activation' => [
+        'description' => 'Taxa de ativação de sorteio',
+    ],
     'gateway' => [
         'unavailable' => 'Não foi possível falar com o serviço de pagamento agora. Tente de novo em instantes.',
     ],
