@@ -231,6 +231,16 @@ class Raffle extends Model implements AuditableContract
     }
 
     /**
+     * Get the charges of the activation fee that were asked from the gateway for this raffle.
+     *
+     * @return HasMany<ActivationCharge, $this>
+     */
+    public function activationCharges(): HasMany
+    {
+        return $this->hasMany(ActivationCharge::class);
+    }
+
+    /**
      * Get the activation fee of the raffle in cents: zero for the Free tier, the fee of its band of potential
      * revenue otherwise, or null while the tier is not known.
      *
