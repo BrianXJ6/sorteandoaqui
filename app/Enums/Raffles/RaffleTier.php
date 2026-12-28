@@ -34,6 +34,22 @@ enum RaffleTier: string
     public const BASIC_MAX_REVENUE_CENTS = 1_000_000;
 
     /**
+     * The activation fee of each band of potential revenue, in cents: the upper limit of the band, in cents of
+     * potential revenue, and the fee. Anything above the last limit pays the last fee.
+     *
+     * @var array<int, array{0: int, 1: int}>
+     */
+    public const ACTIVATION_FEE_BANDS = [
+        [500_000, 10_000],
+        [1_000_000, 25_000],
+        [5_000_000, 50_000],
+        [7_000_000, 75_000],
+        [10_000_000, 99_700],
+    ];
+
+    public const ACTIVATION_FEE_ABOVE_LAST_BAND_CENTS = 149_700;
+
+    /**
      * Get the name of the tier shown to people.
      *
      * @return string
@@ -41,6 +57,26 @@ enum RaffleTier: string
     public function label(): string
     {
         return __('raffles.tiers.'.$this->value);
+    }
+
+    /**
+     * Get the activation fee, in cents, of a raffle with the given potential revenue, by the single table of bands.
+     * A revenue exactly on the limit of a band pays the fee of that band. The Free tier does not call it, because
+     * it pays no fee; a cheap raffle with more than 10 numbers is a Basic one and pays the first band.
+     *
+     * @param int $revenueCents
+     *
+     * @return int
+     */
+    public static function activationFeeCents(int $revenueCents): int
+    {
+        foreach (self::ACTIVATION_FEE_BANDS as [$limitCents, $feeCents]) {
+            if ($revenueCents <= $limitCents) {
+                return $feeCents;
+            }
+        }
+
+        return self::ACTIVATION_FEE_ABOVE_LAST_BAND_CENTS;
     }
 
     /**

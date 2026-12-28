@@ -302,4 +302,25 @@ class RaffleTest extends TestCase
     {
         $this->assertNull(Raffle::factory()->create()->fresh()->timeCapAt());
     }
+
+    public function testTheFreeTierPaysNoActivationFee(): void
+    {
+        $raffle = Raffle::factory()->make(['tier' => RaffleTier::Free, 'total_numbers' => 10, 'number_price_cents' => 10_000]);
+
+        $this->assertSame(0, $raffle->activationFeeCents());
+    }
+
+    public function testAPaidTierPaysTheFeeOfItsBand(): void
+    {
+        $basic = Raffle::factory()->make(['tier' => RaffleTier::Basic, 'total_numbers' => 200, 'number_price_cents' => 200]);
+        $advanced = Raffle::factory()->make(['tier' => RaffleTier::Advanced, 'total_numbers' => 700, 'number_price_cents' => 10_000]);
+
+        $this->assertSame(10_000, $basic->activationFeeCents());
+        $this->assertSame(75_000, $advanced->activationFeeCents());
+    }
+
+    public function testThereIsNoFeeWhileTheTierIsNotKnown(): void
+    {
+        $this->assertNull(Raffle::factory()->make(['tier' => null, 'total_numbers' => null, 'number_price_cents' => null])->activationFeeCents());
+    }
 }

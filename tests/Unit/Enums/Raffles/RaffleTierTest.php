@@ -34,4 +34,32 @@ class RaffleTierTest extends TestCase
     ): void {
         $this->assertSame($expected, RaffleTier::classify($totalNumbers, $numberPriceCents));
     }
+
+    /**
+     * @return array<string, array{int, int}>
+     */
+    public static function fees(): array
+    {
+        return [
+            'the smallest paid raffle' => [1, 10_000],
+            'a cheap raffle with more than 10 numbers' => [40_000, 10_000],
+            'exactly on the first limit, R$ 5.000' => [500_000, 10_000],
+            'one cent above the first limit' => [500_001, 25_000],
+            'exactly on the second limit, R$ 10.000' => [1_000_000, 25_000],
+            'one cent above the second limit' => [1_000_001, 50_000],
+            'exactly on the third limit, R$ 50.000' => [5_000_000, 50_000],
+            'one cent above the third limit' => [5_000_001, 75_000],
+            'exactly on the fourth limit, R$ 70.000' => [7_000_000, 75_000],
+            'one cent above the fourth limit' => [7_000_001, 99_700],
+            'exactly on the fifth limit, R$ 100.000' => [10_000_000, 99_700],
+            'one cent above the last limit' => [10_000_001, 149_700],
+            'a huge raffle' => [900_000_000, 149_700],
+        ];
+    }
+
+    #[DataProvider('fees')]
+    public function testChargesTheFeeOfTheBandOfThePotentialRevenue(int $revenueCents, int $expectedFeeCents): void
+    {
+        $this->assertSame($expectedFeeCents, RaffleTier::activationFeeCents($revenueCents));
+    }
 }

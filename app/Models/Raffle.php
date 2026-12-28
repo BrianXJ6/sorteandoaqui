@@ -231,6 +231,23 @@ class Raffle extends Model implements AuditableContract
     }
 
     /**
+     * Get the activation fee of the raffle in cents: zero for the Free tier, the fee of its band of potential
+     * revenue otherwise, or null while the tier is not known.
+     *
+     * @return int|null
+     */
+    public function activationFeeCents(): ?int
+    {
+        $revenueCents = $this->potentialRevenueCents();
+
+        if ($this->tier === null || $revenueCents === null) {
+            return null;
+        }
+
+        return $this->tier === RaffleTier::Free ? 0 : RaffleTier::activationFeeCents($revenueCents);
+    }
+
+    /**
      * Write an amount in cents the way people read money in Brazil, with a comma for the cents and dots
      * between the thousands, such as 1.234,56. It has no currency sign, so the screen decides where it goes.
      *
