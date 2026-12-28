@@ -2,11 +2,16 @@
 
 namespace App\Http\Resources\Raffles;
 
+use App\Enums\Raffles\BonusReveal;
 use App\Enums\Raffles\RaffleModality;
+use App\Enums\Raffles\RafflePrizeKind;
 use App\Enums\Tickets\PurchaseStatus;
 use App\Models\Raffle;
+use App\Models\RafflePrize;
+use App\Models\Ticket;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Collection;
 
 /**
  * What a buyer sees of a raffle that is on sale or closed, or that is unavailable while its account is suspended or blocked. It is the only place that decides it, so the public page
@@ -50,6 +55,7 @@ class RaffleStorefrontResource extends JsonResource
             ],
             'expected_draw_date' => $raffle->expected_draw_date?->toDateString(),
             'result' => $operates && $raffle->isClosed() ? RaffleResultResource::make($raffle)->resolve($request) : null,
+            'extra_prizes' => $this->extraPrizes($raffle, $operates),
         ];
     }
 
@@ -93,5 +99,69 @@ class RaffleStorefrontResource extends JsonResource
             ],
             array_filter(Raffle::DEFAULT_QUOTA_SHORTCUTS, fn (int $quantity): bool => $quantity <= $raffle->total_numbers),
         ));
+    }
+
+    /**
+     * Describe the extra prizes, or null when the raffle has none. The bonus numbers follow the choice of the organizer: with the
+     * immediate reveal a number shows up as soon as it is sold and paid, with the reveal at the close nothing shows up until the raffle
+     * closes, and all of them show up then, the ones nobody bought without a winner. The places of the ranking are always listed, and
+     * the winners only when the raffle is closed and the account can operate. A winner is the short name, never anything else.
+     *
+     * @param \App\Models\Raffle $raffle
+     * @param bool $operates
+     *
+     * @return array<string, mixed>|null
+     */
+    private function extraPrizes(Raffle $raffle, bool $operates): ?array
+    {
+        $prizes = $raffle->extraPrizes()->with('winnerPurchase')->orderBy('id')->get();
+
+        if ($prizes->isEmpty()) {
+            return null;
+        }
+
+        $closed = $operates && $raffle->isClosed();
+        $bonus = $prizes->where('kind', RafflePrizeKind::BonusNumber)->sortBy('number')->values();
+        $holders = $closed || $raffle->bonus_reveal !== BonusReveal::Immediate
+            ? collect()
+            : $this->paidHolders($raffle, $bonus->pluck('number')->all());
+
+        $revealed = $bonus
+            ->filter(fn (RafflePrize $prize): bool => $closed || $holders->has($prize->number))
+            ->map(fn (RafflePrize $prize): array => [
+                'number' => $raffle->formatNumber((int) $prize->number),
+                'name' => $prize->name,
+                'winner' => $closed ? $prize->winnerPurchase?->publicBuyerName() : $holders->get($prize->number)?->publicBuyerName(),
+            ])
+            ->values();
+
+        return [
+            'bonus_reveal' => $raffle->bonus_reveal->value,
+            'bonus' => $revealed->all(),
+            'bonus_hidden' => $bonus->count() - $revealed->count(),
+            'ranking' => $prizes->where('kind', RafflePrizeKind::BuyerRanking)->sortBy('position')->map(fn (RafflePrize $prize): array => [
+                'position' => $prize->position,
+                'name' => $prize->name,
+                'winner' => $closed ? $prize->winnerPurchase?->publicBuyerName() : null,
+            ])->values()->all(),
+        ];
+    }
+
+    /**
+     * Get the purchase that holds each of the given numbers in a paid purchase, by number.
+     *
+     * @param \App\Models\Raffle $raffle
+     * @param array<int, int|null> $numbers
+     *
+     * @return \Illuminate\Support\Collection<int, \App\Models\Purchase>
+     */
+    private function paidHolders(Raffle $raffle, array $numbers): Collection
+    {
+        return $raffle->tickets()
+            ->whereIn('number', $numbers)
+            ->whereHas('purchase', fn ($query) => $query->where('status', PurchaseStatus::Paid))
+            ->with('purchase')
+            ->get()
+            ->mapWithKeys(fn (Ticket $ticket): array => [$ticket->number => $ticket->purchase]);
     }
 }

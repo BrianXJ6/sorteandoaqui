@@ -34,6 +34,16 @@ type Props = {
             drawn_on: string | null;
             draw_note: string | null;
         } | null;
+        extra_prizes: {
+            bonus_reveal: string;
+            bonus: { number: string; name: string; winner: string | null }[];
+            bonus_hidden: number;
+            ranking: {
+                position: number;
+                name: string;
+                winner: string | null;
+            }[];
+        } | null;
     };
     preview: boolean;
 };
@@ -253,7 +263,62 @@ export default function PublicRaffle({ raffle, preview }: Props) {
             )}
 
             <h2>Prêmios</h2>
-            <p>{raffle.prize_name}</p>
+            <p>Sorteio principal: {raffle.prize_name}</p>
+
+            {raffle.extra_prizes && (
+                <>
+                    {(raffle.extra_prizes.bonus.length > 0 ||
+                        raffle.extra_prizes.bonus_hidden > 0) && (
+                        <>
+                            <h3>Cotas premiadas</h3>
+                            <p>
+                                Quem comprar uma cota premiada ganha o prêmio,
+                                além de concorrer ao sorteio principal.
+                            </p>
+                            <ul>
+                                {raffle.extra_prizes.bonus.map((bonus) => (
+                                    <li key={bonus.number}>
+                                        Número {bonus.number}: {bonus.name} ·{' '}
+                                        {bonus.winner
+                                            ? `ganhou ${bonus.winner}`
+                                            : raffle.status === 'closed'
+                                              ? 'não foi vendido'
+                                              : 'já foi vendido'}
+                                    </li>
+                                ))}
+                            </ul>
+                            {raffle.extra_prizes.bonus_hidden > 0 && (
+                                <p>
+                                    {raffle.extra_prizes.bonus_hidden} cota(s)
+                                    premiada(s) ainda escondida(s)
+                                    {raffle.extra_prizes.bonus_reveal ===
+                                    'at_close'
+                                        ? ', reveladas só no encerramento.'
+                                        : ', reveladas quando forem vendidas.'}
+                                </p>
+                            )}
+                        </>
+                    )}
+                    {raffle.extra_prizes.ranking.length > 0 && (
+                        <>
+                            <h3>Ranking de compradores</h3>
+                            <p>
+                                Quem comprar mais números pagos ganha. O ranking
+                                é apurado no encerramento.
+                            </p>
+                            <ol>
+                                {raffle.extra_prizes.ranking.map((place) => (
+                                    <li key={place.position}>
+                                        {place.position}º lugar: {place.name}
+                                        {place.winner &&
+                                            ` · ganhou ${place.winner}`}
+                                    </li>
+                                ))}
+                            </ol>
+                        </>
+                    )}
+                </>
+            )}
 
             <h2>Sobre</h2>
             {raffle.description && <p>{raffle.description}</p>}

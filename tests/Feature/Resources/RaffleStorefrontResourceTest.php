@@ -2,11 +2,13 @@
 
 namespace Tests\Feature\Resources;
 
+use App\Enums\Raffles\BonusReveal;
 use App\Enums\Raffles\RaffleModality;
 use App\Http\Resources\Raffles\RaffleStorefrontResource;
 use App\Models\Company;
 use App\Models\Purchase;
 use App\Models\Raffle;
+use App\Models\RafflePrize;
 use App\Models\Ticket;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -117,6 +119,93 @@ class RaffleStorefrontResourceTest extends TestCase
     public function testFormatsThePriceWithDotsAndComma(): void
     {
         $this->assertSame('1.234,56', $this->storefront($this->raffle(RaffleModality::FixedNumbers, price: 123_456))['number_price']);
+    }
+
+    public function testARaffleWithoutExtraPrizesHasNoBlockOfThem(): void
+    {
+        $this->assertNull($this->storefront($this->raffle(RaffleModality::FixedNumbers))['extra_prizes']);
+    }
+
+    public function testWithTheImmediateRevealABonusNumberShowsUpOnceItIsPaidAndNotBefore(): void
+    {
+        $raffle = $this->raffle(RaffleModality::FixedNumbers, total: 100);
+        RafflePrize::factory()->for($raffle)->bonus(7)->create(['name' => 'Vale-compras']);
+        RafflePrize::factory()->for($raffle)->bonus(21)->create(['name' => 'Fone']);
+        RafflePrize::factory()->for($raffle)->bonus(33)->create(['name' => 'Garrafa']);
+        RafflePrize::factory()->for($raffle)->bonus(40)->create(['name' => 'Caneca']);
+        $this->hold($raffle, Purchase::factory()->paid()->for($raffle)->create(['buyer_name' => 'Maria da Quaresmeira Zyrkowski']), 7);
+        $this->hold($raffle, Purchase::factory()->for($raffle)->create(), 21);
+        $this->hold($raffle, Purchase::factory()->underReview()->for($raffle)->create(), 33);
+
+        $prizes = $this->storefront($raffle)['extra_prizes'];
+
+        $this->assertSame('immediate', $prizes['bonus_reveal']);
+        $this->assertSame([['number' => '07', 'name' => 'Vale-compras', 'winner' => 'Maria Z.']], $prizes['bonus']);
+        $this->assertSame(3, $prizes['bonus_hidden']);
+        $this->assertStringNotContainsString('Fone', json_encode($prizes));
+        $this->assertStringNotContainsString('Zyrkowski', json_encode($prizes));
+    }
+
+    public function testWithTheRevealAtTheCloseNothingShowsUpWhileTheRaffleIsOnSale(): void
+    {
+        $raffle = $this->raffle(RaffleModality::FixedNumbers, total: 100, extra: ['bonus_reveal' => BonusReveal::AtClose]);
+        RafflePrize::factory()->for($raffle)->bonus(7)->create();
+        RafflePrize::factory()->for($raffle)->bonus(8)->create();
+        $this->hold($raffle, Purchase::factory()->paid()->for($raffle)->create(), 7);
+
+        $prizes = $this->storefront($raffle)['extra_prizes'];
+
+        $this->assertSame([], $prizes['bonus']);
+        $this->assertSame(2, $prizes['bonus_hidden']);
+    }
+
+    public function testWhenTheRaffleClosesEveryBonusNumberShowsUpAndTheUnsoldOnesHaveNoWinner(): void
+    {
+        foreach ([BonusReveal::Immediate, BonusReveal::AtClose] as $reveal) {
+            $raffle = Raffle::factory()->closed(3)->create(['modality' => RaffleModality::FixedNumbers, 'total_numbers' => 100, 'bonus_reveal' => $reveal]);
+            $sold = RafflePrize::factory()->for($raffle)->bonus(7)->create(['name' => 'Vale-compras', 'winner_purchase_id' => Purchase::factory()->paid()->for($raffle)->create(['buyer_name' => 'Ana Souza'])->id]);
+            RafflePrize::factory()->for($raffle)->bonus(8)->create(['name' => 'Fone']);
+
+            $prizes = $this->storefront($raffle->fresh())['extra_prizes'];
+
+            $this->assertSame([
+                ['number' => '07', 'name' => 'Vale-compras', 'winner' => 'Ana S.'],
+                ['number' => '08', 'name' => 'Fone', 'winner' => null],
+            ], $prizes['bonus'], $reveal->value);
+            $this->assertSame(0, $prizes['bonus_hidden']);
+            $this->assertNotNull($sold->id);
+        }
+    }
+
+    public function testTheRankingListsItsPrizesAlwaysAndItsWinnersOnlyAtTheClose(): void
+    {
+        $open = $this->raffle(RaffleModality::RandomQuotas, total: 200);
+        RafflePrize::factory()->for($open)->ranking(1)->create(['name' => 'Churrasqueira']);
+        RafflePrize::factory()->for($open)->ranking(2)->create(['name' => 'Cafeteira']);
+
+        $this->assertSame([
+            ['position' => 1, 'name' => 'Churrasqueira', 'winner' => null],
+            ['position' => 2, 'name' => 'Cafeteira', 'winner' => null],
+        ], $this->storefront($open)['extra_prizes']['ranking']);
+
+        $closed = Raffle::factory()->closed(3)->create(['modality' => RaffleModality::FixedNumbers, 'total_numbers' => 100]);
+        RafflePrize::factory()->for($closed)->ranking(2)->create(['name' => 'Cafeteira']);
+        RafflePrize::factory()->for($closed)->ranking(1)->create(['name' => 'Churrasqueira', 'winner_purchase_id' => Purchase::factory()->paid()->for($closed)->create(['buyer_name' => 'Bia Tavares'])->id]);
+
+        $this->assertSame([
+            ['position' => 1, 'name' => 'Churrasqueira', 'winner' => 'Bia T.'],
+            ['position' => 2, 'name' => 'Cafeteira', 'winner' => null],
+        ], $this->storefront($closed->fresh())['extra_prizes']['ranking']);
+    }
+
+    public function testTheWinnersOfTheExtraPrizesAreNeverShownWhileTheAccountCannotOperate(): void
+    {
+        $raffle = Raffle::factory()->closed(3)->for(Company::factory()->suspended())->create(['modality' => RaffleModality::FixedNumbers, 'total_numbers' => 100]);
+        RafflePrize::factory()->for($raffle)->ranking(1)->create(['winner_purchase_id' => Purchase::factory()->paid()->for($raffle)->create(['buyer_name' => 'Bia Tavares'])->id]);
+
+        $json = json_encode($this->storefront($raffle->fresh())['extra_prizes']);
+
+        $this->assertStringNotContainsString('Bia', $json);
     }
 
     /**
