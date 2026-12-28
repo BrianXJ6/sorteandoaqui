@@ -1,5 +1,6 @@
 <?php
 
+use App\Jobs\Payments\ReconcileActivationCharges;
 use App\Jobs\Raffles\EnforceRaffleTimeCap;
 use App\Jobs\Tickets\ReleaseExpiredReservations;
 use App\Jobs\Tickets\SendPaymentReviewReminders;
@@ -14,3 +15,4 @@ Artisan::command('inspire', function () {
 Schedule::job(new ReleaseExpiredReservations())->everyMinute();
 Schedule::job(new SendPaymentReviewReminders())->hourly();
 Schedule::job(new EnforceRaffleTimeCap())->dailyAt('03:00');
+Schedule::job(new ReconcileActivationCharges())->everyMinute();

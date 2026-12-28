@@ -8,6 +8,7 @@ use App\Http\Controllers\Companies\DashboardController;
 use App\Http\Controllers\Companies\DefaultReceivingAccountController;
 use App\Http\Controllers\Companies\EntryController;
 use App\Http\Controllers\Companies\ReceivingAccountController;
+use App\Http\Controllers\Payments\MercadoPagoWebhookController;
 use App\Http\Controllers\Raffles\CancelRaffleController;
 use App\Http\Controllers\Raffles\ConfirmPaymentController;
 use App\Http\Controllers\Raffles\PublicRaffleController;
@@ -117,5 +118,9 @@ Route::middleware(['auth', 'verified', EnsureUserHasInternalRole::class.':'.Inte
         Route::get('sorteios/{raffle}/corrigir', [RaffleCorrectionController::class, 'edit'])->name('raffles.correction.edit');
         Route::patch('sorteios/{raffle}/corrigir', [RaffleCorrectionController::class, 'update'])->name('raffles.correction.update');
     });
+
+Route::post('webhooks/mercado-pago', MercadoPagoWebhookController::class)
+    ->middleware('throttle:120,1')
+    ->name('webhooks.mercado-pago');
 
 require __DIR__.'/settings.php';
