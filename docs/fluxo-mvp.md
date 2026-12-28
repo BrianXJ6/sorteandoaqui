@@ -86,7 +86,8 @@ fatia vira commits pequenos, com testes e Pint verdes:
 - [x] Cota premiada e ranking de compradores. Com a tela de prêmios extras no rascunho (só Básica e Avançada), a revelação
       imediata ou no encerramento, a apuração no encerramento, os avisos por e-mail e a exibição na página pública, na da compra e na
       tela de vendas. As regras provisórias estão em `regras-de-negocio.md`.
-- [ ] Pacotes de cotas e promoções
+- [x] Pacotes de cotas e promoções. Com a tela de pacotes no rascunho (só cotas aleatórias), o preço da compra calculado no servidor e os
+      botões com promoção na página pública. As regras provisórias estão em `regras-de-negocio.md`.
 - [x] Cancelamento do sorteio no PIX manual: as vendas param, as reservas são soltas, os compradores são avisados e o organizador
       tem a lista de quem pagou para devolver.
 - [x] Teto de seis meses: aviso 30 dias antes e cancelamento automático (job diário), usando o cancelamento do organizador.

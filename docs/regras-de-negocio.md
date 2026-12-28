@@ -138,8 +138,22 @@ opcionalmente, um **valor total**. Sem valor total, vale quantidade vezes preço
 atalho); com um valor menor, é uma promoção (por exemplo, 50 cotas por R$ 12,00 em vez de
 R$ 12,50). Valem só para cotas aleatórias e, por serem regra de preço, travam na publicação.
 Sem pacotes cadastrados, a página mostra +10, +50 e +100 pelo preço cheio (pacotes maiores
-que o total do sorteio não aparecem). Entram no MVP, depois do núcleo. Em aberto para a etapa: se o faturamento potencial (tier e
-taxa) conta o preço cheio ou o com desconto.
+que o total do sorteio não aparecem). Entram no MVP, depois do núcleo. O faturamento potencial (tier e taxa) conta o **preço cheio**, decidido
+na implementação.
+
+**Detalhes fechados na implementação dos pacotes de cotas (2026-12-28), todos provisórios:**
+- **Limites.** Até 8 pacotes por sorteio, cada um com **de 2 cotas até o total** do sorteio, e uma quantidade não se repete. O
+  valor total do pacote pode ser **menor ou igual** ao preço cheio, **nunca maior**.
+- **Quando o preço do pacote vale.** Só quando a compra tem **exatamente** a quantidade do pacote (50 cotas custam o pacote de 50,
+  49 e 51 custam o preço cheio). Pacotes **não se combinam** (100 cotas não são dois pacotes de 50). O valor é calculado **no servidor**,
+  na reserva, e fica guardado na compra, então a tela nunca decide quanto o comprador paga.
+- **A página** lista os pacotes como botões, com "promoção, de R$ X" quando o valor é menor que o cheio, e sem pacotes mostra
+  +10, +50 e +100 pelo preço cheio, sem os que passam do total.
+- **O limite de reservas** do comprador nunca pode ficar menor que o maior pacote: o cadastro do pacote recusa e pede para aumentar
+  o limite antes, e o passo das regras recusa baixá-lo abaixo do maior pacote.
+- **Trava e mudança de números.** Os pacotes travam na publicação, por serem regra de preço. Se o organizador muda os números do
+  rascunho, todos saem se o sorteio deixa de ser de cotas aleatórias, saem os maiores que o sorteio, e a promoção que passou a custar
+  mais que o preço cheio vira um atalho comum.
 
 ## 3. Monetização (parcialmente fechado)
 
