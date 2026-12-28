@@ -6,6 +6,8 @@ ela importa e em que pé está, para ninguém esquecer de voltar a ela.
 
 ## Em aberto
 
+> **Atualização de 2026-12-28:** o split e a comissão foram abandonados e o gateway passou a ser o Mercado Pago (ver a seção 5 de `regras-de-negocio.md`). Os itens abaixo sobre PagBank e Asaas deixam de ser urgentes e ficam como histórico.
+
 ### 1. Como os concorrentes cobram
 
 - **Pergunta:** quanto cobram plataformas como RifaUp, 123Rifas, Plataforma Rifa e Sortify

@@ -440,7 +440,38 @@ crédito**, porque o chargeback já prejudicou muito um negócio anterior do don
 é aceitável. A decisão vale tanto para o split quanto para a taxa de ativação, que deve usar o mesmo
 gateway, para haver uma integração só.
 
-**2. Split (recomendado, habilitado automaticamente a quem conectar
+**Decisão de 2026-12-28 (substitui as de split e de comissão):** o dono decidiu **abandonar o split e a
+comissão sobre as vendas**. O motivo é de posicionamento: depois da pesquisa jurídica (seção 6) e da
+discussão de custódia, a plataforma não quer participar do resultado financeiro dos sorteios, e uma
+porcentagem sobre as vendas é o jeito mais direto de criar esse vínculo. O que muda:
+- **Sem comissão e sem split.** Some o `marketplace_fee` de 5%. Quem conecta a conta do gateway (OAuth)
+  recebe o dinheiro direto na conta dele, e a plataforma só cria a cobrança em nome dele, sem cobrar nada
+  por venda. Nunca há custódia nem repasse.
+- **Gateway: o Mercado Pago**, por ser o mais usado e básico (cobrança PIX, webhook, estorno e OAuth já
+  estão documentados na pesquisa de 2026-12-22). Sem split, o que travou o Mercado Pago deixa de existir.
+  PagBank e Asaas saem da lista, e a pergunta enviada ao PagBank perde a urgência. A taxa de ativação usa o
+  mesmo gateway, pela conta da própria plataforma.
+- **Mensalidade pela automação (nova, a detalhar).** A plataforma cobra uma assinatura pelo que ela
+  economiza de tempo e esforço ao organizador: confirmação automática do pagamento e estorno automático
+  pelo gateway. Quem não paga continua usando o sistema no **modo manual** (PIX próprio, "marcar como
+  pago", "não encontrei", liberar reservas, cancelar), nunca perde o sorteio e **nenhum comprador é
+  prejudicado**: as reservas e as compras pagas continuam valendo, e só muda quem executa a baixa e o
+  estorno (o organizador, à mão). Em aberto: o valor, como cobrar (PIX mensal, já que cartão está fora), se
+  a assinatura vale por sorteio ou por conta, a regra de fidelidade enquanto há sorteio no ar, um sorteio
+  ativo por vez, o que acontece com cobranças automáticas pendentes quando vence, e o seu encaixe com o
+  Grátis.
+- **Taxa de ativação: igual**, com as mesmas faixas e regras. O critério da faixa é o faturamento
+  potencial. O dono justifica a cobrança proporcional pelo esforço (volume, servidor, chamadas ao
+  gateway), e a pergunta "faixa por faturamento ou por quantidade de números" fica para o advogado.
+- **A faixa Avançada** deixa de ser obrigatória por causa do split: acima de R$ 10.000 ela é só uma
+  faixa de taxa maior.
+- **Marcar como estornado** não existe (o cancelamento mantém as compras pagas e não registra quem foi
+  reembolsado). Continua como o item "reembolso individual" do roteiro.
+- **Contexto.** A plataforma não será comercializada: é um projeto de portfólio conduzido como se fosse
+  real. Os pontos jurídicos e contábeis (custódia, enquadramento, Lei 5.768) continuam sem parecer
+  profissional, e os documentos de hoje não os resolvem.
+
+**2. Split (SUBSTITUÍDO em 2026-12-28; mantido como histórico) (recomendado, habilitado automaticamente a quem conectar
 gateway)** — **cada organizador precisa de sua própria conta no gateway**
 (Mercado Pago, candidato principal — confiança do público BR, já é
 referência no mercado de rifas), **conectada via OAuth** à aplicação da

@@ -43,8 +43,10 @@ potencial = valor por número × quantidade):**
 - **Avançada** (acima de R$ 10.000, sem teto): mesma mecânica, faixas de taxa maiores.
 - A taxa de ativação é sempre avulsa, por rifa. Assinatura com créditos de ativação é uma
   ideia ainda em aberto.
-- **Recebimento:** PIX manual (esforço zero da plataforma) ou split via conta própria do
-  organizador no gateway (Mercado Pago, OAuth). A plataforma **nunca** custodia o dinheiro.
+- **Recebimento:** PIX manual (esforço zero da plataforma) ou a conta própria do organizador no
+  Mercado Pago (OAuth), com confirmação e estorno automáticos pagos por uma **mensalidade pela
+  automação** (decidido em 2026-12-28; **sem split e sem comissão** sobre as vendas). A plataforma
+  **nunca** custodia o dinheiro.
 
 Os detalhes completos e o porquê de cada decisão estão em `docs/regras-de-negocio.md`.
 

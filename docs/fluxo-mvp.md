@@ -73,8 +73,8 @@ fatia vira commits pequenos, com testes e Pint verdes:
       **Asaas**. Falta a confirmação por escrito de cada um, principalmente quanto a sorteios, pessoa
       física e tarifa (item 4 de "Em aberto" em `docs/pesquisas.md`). O gateway da taxa de ativação e do
       split sai daí.
-- [ ] Taxa de ativação (PIX pelo gateway escolhido na pesquisa anterior, ativação automática por webhook),
-      que libera os sorteios pagos
+- [ ] Taxa de ativação (PIX pelo **Mercado Pago**, gateway decidido em 2026-12-28, ativação automática por webhook),
+      que libera os sorteios pagos. Começa em modo de teste.
 - [x] Admin mínimo (suspender conta). Com o status da conta (ativa, suspensa, bloqueada) e o motivo, a tela do Admin, o papel
       Admin e a trilha de auditoria. A suspensão vale para o organizador e para o público (as regras provisórias estão em
       `regras-de-negocio.md`).
@@ -93,7 +93,9 @@ fatia vira commits pequenos, com testes e Pint verdes:
       com a suspensa desabilitada e o motivo. Falta um jeito de a pessoa ter mais de uma empresa (ver as regras).
 - [x] Vitrine pública. A página `/sorteios`, simples e aberta, só com o que está no ar e listado, e a escolha de "não listado" do organizador.
       Busca, filtros e o que ajuda o SEO ficam para depois.
-- [ ] Split no gateway escolhido (última fatia)
+- [ ] ~~Split no gateway~~ **Abandonado em 2026-12-28** (sem comissão e sem split). No lugar:
+- [ ] Conexão da conta do Mercado Pago do organizador (OAuth), cobrança PIX em nome dele e confirmação por webhook
+- [ ] Mensalidade pela automação (confirmação e estorno automáticos); sem pagar, o modo manual continua (detalhes em aberto nas regras)
 
 **Pós-MVP:** colaboradores, assinatura e créditos, domínio próprio, segundo gateway, Vendedor e
 leads, denúncia de sorteio.
