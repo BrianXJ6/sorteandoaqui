@@ -6,6 +6,7 @@ import RaffleDetailsController from '@/actions/App/Http/Controllers/Raffles/Raff
 import RaffleNumbersController from '@/actions/App/Http/Controllers/Raffles/RaffleNumbersController';
 import RafflePreviewController from '@/actions/App/Http/Controllers/Raffles/RafflePreviewController';
 import RaffleReceivingAccountController from '@/actions/App/Http/Controllers/Raffles/RaffleReceivingAccountController';
+import RafflePrizesController from '@/actions/App/Http/Controllers/Raffles/RafflePrizesController';
 import RaffleRulesController from '@/actions/App/Http/Controllers/Raffles/RaffleRulesController';
 import RaffleSalesController from '@/actions/App/Http/Controllers/Raffles/RaffleSalesController';
 
@@ -22,6 +23,7 @@ type Props = {
         number_price: string | null;
         modality_label: string | null;
         tier_label: string | null;
+        can_have_extra_prizes: boolean;
         activation_fee: string | null;
         activation_fee_is_paid: boolean;
         potential_revenue: string | null;
@@ -116,6 +118,14 @@ export default function ShowRaffle({
                         Editar
                     </Link>
                 </li>
+                {raffle.can_have_extra_prizes && (
+                    <li>
+                        Prêmios extras (cota premiada e ranking):{' '}
+                        <Link href={RafflePrizesController.edit(target)}>
+                            {raffle.is_draft ? 'Editar' : 'Ver'}
+                        </Link>
+                    </li>
+                )}
             </ul>
 
             <h2>Recebendo em</h2>

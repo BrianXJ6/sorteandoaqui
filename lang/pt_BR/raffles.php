@@ -73,6 +73,13 @@ return [
     'minimum_profile_incomplete' => 'Cadastre uma conta de recebimento antes de publicar um sorteio.',
     'activation_fee_required' => 'Este sorteio precisa da taxa de ativação para ser publicado. '
         .'Só o sorteio grátis, de até R$ 1.000 e até 10 números, é publicado direto.',
+    'bonus_reveal' => [
+        'immediate' => 'Revelar cada cota premiada assim que ela for vendida',
+        'at_close' => 'Revelar todas só no encerramento, junto do resultado',
+    ],
+    'extra_prizes_not_allowed' => 'Cota premiada e ranking de compradores só existem nos sorteios Básica e Avançada.',
+    'duplicate_bonus_number' => 'Cada número só pode ser cota premiada uma vez.',
+    'too_many_extra_prizes' => 'Há prêmios demais: no máximo 20 cotas premiadas e 3 colocações no ranking.',
     'activation_fee_not_required' => 'Este sorteio é grátis e não tem taxa de ativação. Basta publicá-lo.',
     'free_raffle_already_active' => 'Você já tem um sorteio grátis no ar. Só é possível ter um por vez.',
     'free_raffle_monthly_limit_reached' => 'Você já publicou :limit sorteios grátis neste mês. O limite zera no dia 1.',

@@ -194,6 +194,10 @@ return [
     |
     */
     'attributes' => [
+        'bonus_reveal' => 'revelação das cotas premiadas',
+        'bonus.*.name' => 'nome do prêmio da cota premiada',
+        'bonus.*.number' => 'número da cota premiada',
+        'ranking.*' => 'prêmio do ranking',
         'buyer_email' => 'e-mail',
         'buyer_name' => 'nome',
         'buyer_phone' => 'telefone',

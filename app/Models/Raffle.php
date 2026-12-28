@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Concerns\ReloadsLocked;
 use App\Enums\Payments\ActivationChargeStatus;
+use App\Enums\Raffles\BonusReveal;
 use App\Enums\Raffles\RaffleModality;
 use App\Enums\Raffles\RaffleStatus;
 use App\Enums\Raffles\RaffleTier;
@@ -42,6 +43,7 @@ use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
  * @property Carbon|null $drawn_at
  * @property Carbon|null $cancelled_at
  * @property Carbon|null $time_cap_warned_at
+ * @property BonusReveal $bonus_reveal
  * @property string|null $draw_note
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -202,6 +204,7 @@ class Raffle extends Model implements AuditableContract
             'drawn_at' => 'datetime',
             'cancelled_at' => 'datetime',
             'time_cap_warned_at' => 'datetime',
+            'bonus_reveal' => BonusReveal::class,
             'is_listed' => 'boolean',
         ];
     }
@@ -244,6 +247,16 @@ class Raffle extends Model implements AuditableContract
             ->where('status', ActivationChargeStatus::Paid)
             ->where('amount_cents', '>=', (int) $this->activationFeeCents())
             ->exists();
+    }
+
+    /**
+     * Get the extra prizes of the raffle, the bonus numbers and the places of the ranking of buyers.
+     *
+     * @return HasMany<RafflePrize, $this>
+     */
+    public function extraPrizes(): HasMany
+    {
+        return $this->hasMany(RafflePrize::class);
     }
 
     /**

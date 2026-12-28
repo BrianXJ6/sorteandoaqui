@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\Raffles\BonusReveal;
 use App\Enums\Raffles\RaffleModality;
 use App\Enums\Raffles\RaffleStatus;
 use App\Enums\Raffles\RaffleTier;
@@ -33,6 +34,7 @@ class RaffleFactory extends Factory
             'description' => fake()->sentence(),
             'status' => RaffleStatus::Draft,
             'is_listed' => true,
+            'bonus_reveal' => BonusReveal::Immediate,
             'modality' => RaffleModality::FixedNumbers,
             'total_numbers' => 10,
             'number_price_cents' => 500,

@@ -4,11 +4,13 @@ namespace Tests\Feature\Actions\Raffles;
 
 use App\Actions\Raffles\UpdateRaffleNumbersAction;
 use App\DTOs\Raffles\RaffleNumbersDto;
+use App\Enums\Raffles\BonusReveal;
 use App\Enums\Raffles\RaffleModality;
 use App\Enums\Raffles\RaffleTier;
 use App\Exceptions\Raffles\ModalityNotAllowed;
 use App\Exceptions\Raffles\RaffleFieldsLocked;
 use App\Models\Raffle;
+use App\Models\RafflePrize;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -88,6 +90,44 @@ class UpdateRaffleNumbersActionTest extends TestCase
 
         $this->assertSame(10, $raffle->fresh()->total_numbers);
         $this->assertSame(RaffleModality::FixedNumbers, $raffle->fresh()->modality);
+    }
+
+    public function testBecomingFreeRemovesTheExtraPrizesAndTheirReveal(): void
+    {
+        $raffle = Raffle::factory()->create(['tier' => RaffleTier::Basic, 'total_numbers' => 200, 'number_price_cents' => 200, 'bonus_reveal' => BonusReveal::AtClose]);
+        RafflePrize::factory()->for($raffle)->bonus(7)->create();
+        RafflePrize::factory()->for($raffle)->ranking(1)->create();
+
+        $this->action($raffle, new RaffleNumbersDto(10, 500, RaffleModality::FixedNumbers));
+
+        $this->assertSame(RaffleTier::Free, $raffle->fresh()->tier);
+        $this->assertSame(0, $raffle->extraPrizes()->count());
+        $this->assertSame(BonusReveal::Immediate, $raffle->fresh()->bonus_reveal);
+    }
+
+    public function testShrinkingTheRaffleRemovesOnlyTheBonusNumbersThatNoLongerExist(): void
+    {
+        $raffle = Raffle::factory()->create(['tier' => RaffleTier::Basic, 'total_numbers' => 200, 'number_price_cents' => 200, 'bonus_reveal' => BonusReveal::AtClose]);
+        RafflePrize::factory()->for($raffle)->bonus(40)->create();
+        RafflePrize::factory()->for($raffle)->bonus(50)->create();
+        RafflePrize::factory()->for($raffle)->bonus(51)->create();
+        RafflePrize::factory()->for($raffle)->ranking(1)->create();
+
+        $this->action($raffle, new RaffleNumbersDto(51, 200, RaffleModality::FixedNumbers));
+
+        $this->assertSame([40, 50], $raffle->extraPrizes()->whereNotNull('number')->orderBy('number')->pluck('number')->all());
+        $this->assertSame(1, $raffle->extraPrizes()->whereNotNull('position')->count());
+        $this->assertSame(BonusReveal::AtClose, $raffle->fresh()->bonus_reveal);
+    }
+
+    public function testGrowingTheRaffleKeepsEveryExtraPrize(): void
+    {
+        $raffle = Raffle::factory()->create(['tier' => RaffleTier::Basic, 'total_numbers' => 200, 'number_price_cents' => 200]);
+        RafflePrize::factory()->for($raffle)->bonus(150)->create();
+
+        $this->action($raffle, new RaffleNumbersDto(300, 200, RaffleModality::RandomQuotas));
+
+        $this->assertSame([150], $raffle->extraPrizes()->pluck('number')->all());
     }
 
     public function testLowersTheReservationLimitWhenTheQuantityDropsBelowIt(): void

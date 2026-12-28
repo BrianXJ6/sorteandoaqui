@@ -3,7 +3,9 @@
 namespace App\Actions\Raffles;
 
 use App\DTOs\Raffles\RaffleNumbersDto;
+use App\Enums\Raffles\BonusReveal;
 use App\Enums\Raffles\RaffleModality;
+use App\Enums\Raffles\RafflePrizeKind;
 use App\Enums\Raffles\RaffleTier;
 use App\Exceptions\Raffles\ModalityNotAllowed;
 use App\Exceptions\Raffles\RaffleFieldsLocked;
@@ -50,7 +52,33 @@ class UpdateRaffleNumbersAction
             ]);
             $raffle->forceFill(['tier' => $tier])->save();
 
+            $this->dropPrizesThatNoLongerFit($raffle);
+
             return $raffle;
         });
+    }
+
+    /**
+     * Take away the extra prizes that stopped making sense after the numbers changed: all of them when the raffle became Free,
+     * which has none, and the bonus numbers that are past the last number of the raffle. The organizer sees what is left on
+     * the screen of the prizes.
+     *
+     * @param \App\Models\Raffle $raffle
+     *
+     * @return void
+     */
+    private function dropPrizesThatNoLongerFit(Raffle $raffle): void
+    {
+        if ($raffle->tier === RaffleTier::Free) {
+            $raffle->extraPrizes()->delete();
+            $raffle->forceFill(['bonus_reveal' => BonusReveal::Immediate])->save();
+
+            return;
+        }
+
+        $raffle->extraPrizes()
+            ->where('kind', RafflePrizeKind::BonusNumber)
+            ->where('number', '>', (int) $raffle->lastNumber())
+            ->delete();
     }
 }

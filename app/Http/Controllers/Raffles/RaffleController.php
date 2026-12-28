@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Raffles;
 
 use App\Enums\Payments\PixKeyType;
+use App\Enums\Raffles\RaffleTier;
 use App\Http\Controllers\Controller;
 use App\Models\Company;
 use App\Models\Raffle;
@@ -42,6 +43,7 @@ class RaffleController extends Controller
                 'expected_draw_date' => $raffle->expected_draw_date?->toDateString(),
                 'receiving_account_id' => $account?->id,
                 'can_preview' => $raffle->tier !== null,
+                'can_have_extra_prizes' => $raffle->tier !== null && $raffle->tier !== RaffleTier::Free,
                 'activation_fee' => $raffle->activationFeeCents() ? Raffle::formatReais($raffle->activationFeeCents()) : null,
                 'activation_fee_is_paid' => $raffle->activationFeeIsPaid(),
                 'public_url' => $raffle->isDraft() ? null : route('raffles.public', $raffle->slug),
