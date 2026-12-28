@@ -7,6 +7,7 @@ use App\Enums\Raffles\RaffleModality;
 use App\Enums\Raffles\RafflePrizeKind;
 use App\Enums\Tickets\PurchaseStatus;
 use App\Models\Raffle;
+use App\Models\RafflePackage;
 use App\Models\RafflePrize;
 use App\Models\Ticket;
 use Illuminate\Http\Request;
@@ -84,21 +85,34 @@ class RaffleStorefrontResource extends JsonResource
     }
 
     /**
-     * List the quantities of quotas offered as shortcuts, each one with what it costs at the full price.
+     * Get the buttons of quantity of a raffle of quotas. They are the packages of the organizer, with the promotional ones saying how much
+     * the quantity would cost without the promotion, or the usual +10, +50 and +100 at the full price when there is none, leaving out
+     * the ones that are bigger than the raffle.
      *
      * @param \App\Models\Raffle $raffle
      *
-     * @return array<int, array{quantity: int, amount: string}>
+     * @return array<int, array{quantity: int, amount: string, full_amount: string|null, is_promotion: bool}>
      */
     private function shortcuts(Raffle $raffle): array
     {
-        return array_values(array_map(
-            fn (int $quantity): array => [
-                'quantity' => $quantity,
-                'amount' => Raffle::formatReais($quantity * $raffle->number_price_cents),
-            ],
-            array_filter(Raffle::DEFAULT_QUOTA_SHORTCUTS, fn (int $quantity): bool => $quantity <= $raffle->total_numbers),
-        ));
+        $packages = $raffle->packages()->orderBy('quantity')->get();
+
+        if ($packages->isEmpty()) {
+            $packages = collect(Raffle::DEFAULT_QUOTA_SHORTCUTS)
+                ->filter(fn (int $quantity): bool => $quantity <= $raffle->total_numbers)
+                ->map(fn (int $quantity): RafflePackage => (new RafflePackage())->forceFill(['quantity' => $quantity, 'total_cents' => null]));
+        }
+
+        return $packages->map(function (RafflePackage $package) use ($raffle): array {
+            $promotion = $package->isPromotion($raffle);
+
+            return [
+                'quantity' => $package->quantity,
+                'amount' => Raffle::formatReais($package->priceCents($raffle)),
+                'full_amount' => $promotion ? Raffle::formatReais($package->quantity * (int) $raffle->number_price_cents) : null,
+                'is_promotion' => $promotion,
+            ];
+        })->values()->all();
     }
 
     /**

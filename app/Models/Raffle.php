@@ -250,6 +250,31 @@ class Raffle extends Model implements AuditableContract
     }
 
     /**
+     * Get the packages of quotas of the raffle, which are shortcuts and promotions of the raffles of random quotas.
+     *
+     * @return HasMany<RafflePackage, $this>
+     */
+    public function packages(): HasMany
+    {
+        return $this->hasMany(RafflePackage::class);
+    }
+
+    /**
+     * Get what a purchase of the given quantity of quotas costs, in cents. A quantity that is exactly a package costs what the package
+     * costs, a promotion or not, and any other quantity costs the quantity times the price. Packages are not combined.
+     *
+     * @param int $quantity
+     *
+     * @return int
+     */
+    public function priceFor(int $quantity): int
+    {
+        $package = $this->packages()->where('quantity', $quantity)->first();
+
+        return $package?->priceCents($this) ?? $quantity * (int) $this->number_price_cents;
+    }
+
+    /**
      * Get the extra prizes of the raffle, the bonus numbers and the places of the ranking of buyers.
      *
      * @return HasMany<RafflePrize, $this>

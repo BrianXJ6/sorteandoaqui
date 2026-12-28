@@ -22,7 +22,14 @@ type Props = {
             percent_sold: number;
         };
         numbers: { number: number; label: string; state: NumberState }[] | null;
-        shortcuts: { quantity: number; amount: string }[] | null;
+        shortcuts:
+            | {
+                  quantity: number;
+                  amount: string;
+                  full_amount: string | null;
+                  is_promotion: boolean;
+              }[]
+            | null;
         rules: {
             reservation_expiry_hours: number;
             max_simultaneous_reservations: number;
@@ -137,6 +144,8 @@ export default function PublicRaffle({ raffle, preview }: Props) {
                     {raffle.shortcuts.map((shortcut) => (
                         <li key={shortcut.quantity}>
                             +{shortcut.quantity} cotas: R$ {shortcut.amount}
+                            {shortcut.is_promotion &&
+                                ` (promoção, de R$ ${shortcut.full_amount})`}
                         </li>
                     ))}
                 </ul>
@@ -184,6 +193,8 @@ export default function PublicRaffle({ raffle, preview }: Props) {
                                             >
                                                 +{shortcut.quantity} cotas: R${' '}
                                                 {shortcut.amount}
+                                                {shortcut.is_promotion &&
+                                                    ` (promoção, de R$ ${shortcut.full_amount})`}
                                             </button>
                                         ))}
                                     </p>

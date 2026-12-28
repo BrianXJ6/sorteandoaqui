@@ -260,7 +260,7 @@ class ReserveNumbersAction
             'buyer_email' => $this->normalizedEmail($dto),
             'buyer_phone' => $this->normalizedPhone($dto),
             'quantity' => $quantity,
-            'amount_cents' => $quantity * $raffle->number_price_cents,
+            'amount_cents' => $raffle->modality === RaffleModality::RandomQuotas ? $raffle->priceFor($quantity) : $quantity * $raffle->number_price_cents,
             'expires_at' => Carbon::now()->addHours($raffle->reservation_expiry_hours),
         ])->forceFill([
             'token' => Str::random(40),

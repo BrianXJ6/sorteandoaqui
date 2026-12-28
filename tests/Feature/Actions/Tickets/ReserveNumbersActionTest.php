@@ -14,6 +14,7 @@ use App\Exceptions\Tickets\ReservationTypeMismatch;
 use App\Models\Company;
 use App\Models\Purchase;
 use App\Models\Raffle;
+use App\Models\RafflePackage;
 use App\Models\Ticket;
 use App\Notifications\Tickets\PurchaseReserved;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -242,6 +243,34 @@ class ReserveNumbersActionTest extends TestCase
         $this->assertSame(800, $purchase->amount_cents);
         $this->assertSame('2027-01-15 14:00:00', $purchase->expires_at->toDateTimeString());
         $this->assertSame(0, $purchase->tickets()->count());
+    }
+
+    public function testAQuantityThatIsAPackageCostsWhatThePackageCosts(): void
+    {
+        $raffle = $this->quotaRaffle(['total_numbers' => 200, 'number_price_cents' => 25, 'max_simultaneous_reservations' => 200]);
+        RafflePackage::factory()->for($raffle)->of(50, 1_200)->create();
+        RafflePackage::factory()->for($raffle)->of(100)->create();
+
+        $this->assertSame(1_200, $this->reserveQuotas($raffle, 50)->amount_cents);
+        $this->assertSame(2_500, $this->reserveQuotas($raffle, 100)->amount_cents);
+    }
+
+    public function testAnyOtherQuantityCostsTheFullPriceAndPackagesAreNotCombined(): void
+    {
+        $raffle = $this->quotaRaffle(['total_numbers' => 200, 'number_price_cents' => 25, 'max_simultaneous_reservations' => 200]);
+        RafflePackage::factory()->for($raffle)->of(50, 1_200)->create();
+
+        $this->assertSame(49 * 25, $this->reserveQuotas($raffle, 49)->amount_cents);
+        $this->assertSame(51 * 25, $this->reserveQuotas($raffle, 51)->amount_cents);
+        $this->assertSame(100 * 25, $this->reserveQuotas($raffle, 100)->amount_cents);
+    }
+
+    public function testThePackagesOfAnotherRaffleDoNotApply(): void
+    {
+        $raffle = $this->quotaRaffle(['total_numbers' => 200, 'number_price_cents' => 25, 'max_simultaneous_reservations' => 200]);
+        RafflePackage::factory()->of(50, 100)->create();
+
+        $this->assertSame(1_250, $this->reserveQuotas($raffle, 50)->amount_cents);
     }
 
     public function testCountsTheAssignedNumbersAndTheUnpaidQuantitiesAsTaken(): void

@@ -8,6 +8,7 @@ use App\Http\Resources\Raffles\RaffleStorefrontResource;
 use App\Models\Company;
 use App\Models\Purchase;
 use App\Models\Raffle;
+use App\Models\RafflePackage;
 use App\Models\RafflePrize;
 use App\Models\Ticket;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -55,10 +56,32 @@ class RaffleStorefrontResourceTest extends TestCase
         $this->assertNull($data['numbers']);
         $this->assertSame('random_quotas', $data['modality']);
         $this->assertSame([
-            ['quantity' => 10, 'amount' => '25,00'],
-            ['quantity' => 50, 'amount' => '125,00'],
-            ['quantity' => 100, 'amount' => '250,00'],
+            ['quantity' => 10, 'amount' => '25,00', 'full_amount' => null, 'is_promotion' => false],
+            ['quantity' => 50, 'amount' => '125,00', 'full_amount' => null, 'is_promotion' => false],
+            ['quantity' => 100, 'amount' => '250,00', 'full_amount' => null, 'is_promotion' => false],
         ], $data['shortcuts']);
+    }
+
+    public function testTheButtonsAreThePackagesOfTheOrganizerWithTheirPromotions(): void
+    {
+        $raffle = $this->raffle(RaffleModality::RandomQuotas, total: 200, price: 25);
+        RafflePackage::factory()->for($raffle)->of(100, 2_000)->create();
+        RafflePackage::factory()->for($raffle)->of(50, 1_200)->create();
+        RafflePackage::factory()->for($raffle)->of(20)->create();
+
+        $this->assertSame([
+            ['quantity' => 20, 'amount' => '5,00', 'full_amount' => null, 'is_promotion' => false],
+            ['quantity' => 50, 'amount' => '12,00', 'full_amount' => '12,50', 'is_promotion' => true],
+            ['quantity' => 100, 'amount' => '20,00', 'full_amount' => '25,00', 'is_promotion' => true],
+        ], $this->storefront($raffle)['shortcuts']);
+    }
+
+    public function testAPackageThatCostsTheSameAsTheQuantityTimesThePriceIsNotAPromotion(): void
+    {
+        $raffle = $this->raffle(RaffleModality::RandomQuotas, total: 200, price: 25);
+        RafflePackage::factory()->for($raffle)->of(50, 1_250)->create();
+
+        $this->assertSame([['quantity' => 50, 'amount' => '12,50', 'full_amount' => null, 'is_promotion' => false]], $this->storefront($raffle)['shortcuts']);
     }
 
     public function testDoesNotOfferShortcutsBiggerThanTheRaffle(): void
