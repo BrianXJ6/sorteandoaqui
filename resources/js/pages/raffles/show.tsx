@@ -6,6 +6,7 @@ import RaffleDetailsController from '@/actions/App/Http/Controllers/Raffles/Raff
 import RaffleNumbersController from '@/actions/App/Http/Controllers/Raffles/RaffleNumbersController';
 import RafflePreviewController from '@/actions/App/Http/Controllers/Raffles/RafflePreviewController';
 import RaffleReceivingAccountController from '@/actions/App/Http/Controllers/Raffles/RaffleReceivingAccountController';
+import RafflePackagesController from '@/actions/App/Http/Controllers/Raffles/RafflePackagesController';
 import RafflePrizesController from '@/actions/App/Http/Controllers/Raffles/RafflePrizesController';
 import RaffleRulesController from '@/actions/App/Http/Controllers/Raffles/RaffleRulesController';
 import RaffleSalesController from '@/actions/App/Http/Controllers/Raffles/RaffleSalesController';
@@ -23,6 +24,7 @@ type Props = {
         number_price: string | null;
         modality_label: string | null;
         tier_label: string | null;
+        has_packages: boolean;
         can_have_extra_prizes: boolean;
         activation_fee: string | null;
         activation_fee_is_paid: boolean;
@@ -118,6 +120,14 @@ export default function ShowRaffle({
                         Editar
                     </Link>
                 </li>
+                {raffle.has_packages && (
+                    <li>
+                        Pacotes de cotas e promoções:{' '}
+                        <Link href={RafflePackagesController.edit(target)}>
+                            {raffle.is_draft ? 'Editar' : 'Ver'}
+                        </Link>
+                    </li>
+                )}
                 {raffle.can_have_extra_prizes && (
                     <li>
                         Prêmios extras (cota premiada e ranking):{' '}

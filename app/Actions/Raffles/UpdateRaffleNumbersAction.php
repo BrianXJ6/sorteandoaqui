@@ -10,6 +10,7 @@ use App\Enums\Raffles\RaffleTier;
 use App\Exceptions\Raffles\ModalityNotAllowed;
 use App\Exceptions\Raffles\RaffleFieldsLocked;
 use App\Models\Raffle;
+use App\Models\RafflePackage;
 use Illuminate\Support\Facades\DB;
 
 class UpdateRaffleNumbersAction
@@ -53,6 +54,7 @@ class UpdateRaffleNumbersAction
             $raffle->forceFill(['tier' => $tier])->save();
 
             $this->dropPrizesThatNoLongerFit($raffle);
+            $this->adjustPackages($raffle);
 
             return $raffle;
         });
@@ -80,5 +82,28 @@ class UpdateRaffleNumbersAction
             ->where('kind', RafflePrizeKind::BonusNumber)
             ->where('number', '>', (int) $raffle->lastNumber())
             ->delete();
+    }
+
+    /**
+     * Fit the packages to the new numbers: all of them go away when the raffle is not of random quotas any more, the ones bigger than the
+     * raffle go away, and a promotion that now costs more than the full price becomes a plain shortcut.
+     *
+     * @param \App\Models\Raffle $raffle
+     *
+     * @return void
+     */
+    private function adjustPackages(Raffle $raffle): void
+    {
+        if ($raffle->modality !== RaffleModality::RandomQuotas) {
+            $raffle->packages()->delete();
+
+            return;
+        }
+
+        $raffle->packages()->where('quantity', '>', (int) $raffle->total_numbers)->delete();
+
+        $raffle->packages()->get()
+            ->filter(fn (RafflePackage $package): bool => $package->total_cents !== null && $package->total_cents > $package->quantity * (int) $raffle->number_price_cents)
+            ->each(fn (RafflePackage $package) => $package->forceFill(['total_cents' => null])->save());
     }
 }

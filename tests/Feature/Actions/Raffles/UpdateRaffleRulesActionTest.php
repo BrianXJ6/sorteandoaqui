@@ -6,7 +6,9 @@ use App\Actions\Raffles\UpdateRaffleRulesAction;
 use App\DTOs\Raffles\RaffleRulesDto;
 use App\Exceptions\Raffles\RaffleNumbersNotSet;
 use App\Exceptions\Raffles\ReservationLimitAboveTotal;
+use App\Exceptions\Raffles\ReservationLimitBelowPackage;
 use App\Models\Raffle;
+use App\Models\RafflePackage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
@@ -43,6 +45,44 @@ class UpdateRaffleRulesActionTest extends TestCase
         $this->action($raffle, new RaffleRulesDto(1, 10));
 
         $this->assertSame(10, $raffle->fresh()->max_simultaneous_reservations);
+    }
+
+    public function testRejectsALimitSmallerThanTheBiggestPackage(): void
+    {
+        $raffle = Raffle::factory()->create(['total_numbers' => 200, 'max_simultaneous_reservations' => 100]);
+        RafflePackage::factory()->for($raffle)->of(100)->create();
+        RafflePackage::factory()->for($raffle)->of(50)->create();
+
+        try {
+            $this->action($raffle, new RaffleRulesDto(2, 99));
+
+            $this->fail('A limit smaller than the biggest package was accepted.');
+        } catch (ReservationLimitBelowPackage $exception) {
+            $this->assertSame('max_simultaneous_reservations', $exception->field());
+            $this->assertStringContainsString('100', $exception->getMessage());
+        }
+
+        $this->assertSame(100, $raffle->fresh()->max_simultaneous_reservations);
+    }
+
+    public function testAcceptsALimitEqualToTheBiggestPackage(): void
+    {
+        $raffle = Raffle::factory()->create(['total_numbers' => 200, 'max_simultaneous_reservations' => 150]);
+        RafflePackage::factory()->for($raffle)->of(100)->create();
+
+        $this->action($raffle, new RaffleRulesDto(2, 100));
+
+        $this->assertSame(100, $raffle->fresh()->max_simultaneous_reservations);
+    }
+
+    public function testAnotherRafflesPackagesDoNotLimitThisOne(): void
+    {
+        $raffle = Raffle::factory()->create(['total_numbers' => 200]);
+        RafflePackage::factory()->of(100)->create();
+
+        $this->action($raffle, new RaffleRulesDto(2, 5));
+
+        $this->assertSame(5, $raffle->fresh()->max_simultaneous_reservations);
     }
 
     public function testRejectsALimitAboveTheQuantityOfNumbers(): void

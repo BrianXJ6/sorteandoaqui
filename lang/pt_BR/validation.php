@@ -195,6 +195,8 @@ return [
     */
     'attributes' => [
         'bonus_reveal' => 'revelação das cotas premiadas',
+        'packages.*.quantity' => 'quantidade do pacote',
+        'packages.*.total' => 'valor do pacote',
         'bonus.*.name' => 'nome do prêmio da cota premiada',
         'bonus.*.number' => 'número da cota premiada',
         'ranking.*' => 'prêmio do ranking',

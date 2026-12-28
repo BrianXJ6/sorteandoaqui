@@ -42,6 +42,8 @@ class SuspendedCompanyTest extends TestCase
             'company.raffles.details.update' => 'PATCH',
             'company.raffles.numbers.edit' => 'GET',
             'company.raffles.numbers.update' => 'PATCH',
+            'company.raffles.packages.edit' => 'GET',
+            'company.raffles.packages.update' => 'PATCH',
             'company.raffles.prizes.edit' => 'GET',
             'company.raffles.prizes.update' => 'PATCH',
             'company.raffles.rules.edit' => 'GET',

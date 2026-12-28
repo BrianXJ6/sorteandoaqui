@@ -17,6 +17,7 @@ use App\Http\Controllers\Raffles\PublishRaffleController;
 use App\Http\Controllers\Raffles\RaffleController;
 use App\Http\Controllers\Raffles\RaffleDetailsController;
 use App\Http\Controllers\Raffles\RaffleNumbersController;
+use App\Http\Controllers\Raffles\RafflePackagesController;
 use App\Http\Controllers\Raffles\RafflePreviewController;
 use App\Http\Controllers\Raffles\RafflePrizesController;
 use App\Http\Controllers\Raffles\RaffleReceivingAccountController;
@@ -80,6 +81,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 Route::patch('{raffle}/numeros', [RaffleNumbersController::class, 'update'])->name('numbers.update');
                 Route::get('{raffle}/premios', [RafflePrizesController::class, 'edit'])->name('prizes.edit');
                 Route::patch('{raffle}/premios', [RafflePrizesController::class, 'update'])->name('prizes.update');
+                Route::get('{raffle}/pacotes', [RafflePackagesController::class, 'edit'])->name('packages.edit');
+                Route::patch('{raffle}/pacotes', [RafflePackagesController::class, 'update'])->name('packages.update');
                 Route::get('{raffle}/regras', [RaffleRulesController::class, 'edit'])->name('rules.edit');
                 Route::patch('{raffle}/regras', [RaffleRulesController::class, 'update'])->name('rules.update');
                 Route::get('{raffle}', [RaffleController::class, 'show'])->name('show');

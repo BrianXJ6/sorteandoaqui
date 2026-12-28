@@ -5,6 +5,7 @@ namespace App\Actions\Raffles;
 use App\DTOs\Raffles\RaffleRulesDto;
 use App\Exceptions\Raffles\RaffleNumbersNotSet;
 use App\Exceptions\Raffles\ReservationLimitAboveTotal;
+use App\Exceptions\Raffles\ReservationLimitBelowPackage;
 use App\Models\Raffle;
 use Illuminate\Support\Facades\DB;
 
@@ -36,6 +37,12 @@ class UpdateRaffleRulesAction
 
             if ($dto->maxSimultaneousReservations > $raffle->total_numbers) {
                 throw new ReservationLimitAboveTotal();
+            }
+
+            $biggestPackage = (int) $raffle->packages()->max('quantity');
+
+            if ($dto->maxSimultaneousReservations < $biggestPackage) {
+                throw new ReservationLimitBelowPackage(['quantity' => $biggestPackage]);
             }
 
             $raffle->update([

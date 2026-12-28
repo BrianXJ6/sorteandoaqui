@@ -10,6 +10,7 @@ use App\Enums\Raffles\RaffleTier;
 use App\Exceptions\Raffles\ModalityNotAllowed;
 use App\Exceptions\Raffles\RaffleFieldsLocked;
 use App\Models\Raffle;
+use App\Models\RafflePackage;
 use App\Models\RafflePrize;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -128,6 +129,40 @@ class UpdateRaffleNumbersActionTest extends TestCase
         $this->action($raffle, new RaffleNumbersDto(300, 200, RaffleModality::RandomQuotas));
 
         $this->assertSame([150], $raffle->extraPrizes()->pluck('number')->all());
+    }
+
+    public function testSwitchingToFixedNumbersRemovesThePackages(): void
+    {
+        $raffle = Raffle::factory()->create(['tier' => RaffleTier::Basic, 'modality' => RaffleModality::RandomQuotas, 'total_numbers' => 200, 'number_price_cents' => 25]);
+        RafflePackage::factory()->for($raffle)->of(50)->create();
+
+        $this->action($raffle, new RaffleNumbersDto(50, 25, RaffleModality::FixedNumbers));
+
+        $this->assertSame(0, $raffle->packages()->count());
+    }
+
+    public function testShrinkingTheRaffleRemovesOnlyThePackagesBiggerThanIt(): void
+    {
+        $raffle = Raffle::factory()->create(['tier' => RaffleTier::Basic, 'modality' => RaffleModality::RandomQuotas, 'total_numbers' => 200, 'number_price_cents' => 25, 'max_simultaneous_reservations' => 200]);
+        RafflePackage::factory()->for($raffle)->of(50)->create();
+        RafflePackage::factory()->for($raffle)->of(120)->create();
+        RafflePackage::factory()->for($raffle)->of(121)->create();
+
+        $this->action($raffle, new RaffleNumbersDto(120, 25, RaffleModality::RandomQuotas));
+
+        $this->assertSame([50, 120], $raffle->packages()->orderBy('quantity')->pluck('quantity')->all());
+    }
+
+    public function testAPromotionThatBecameMoreExpensiveThanTheFullPriceBecomesAShortcut(): void
+    {
+        $raffle = Raffle::factory()->create(['tier' => RaffleTier::Basic, 'modality' => RaffleModality::RandomQuotas, 'total_numbers' => 200, 'number_price_cents' => 25]);
+        $kept = RafflePackage::factory()->for($raffle)->of(50, 1_000)->create();
+        $dropped = RafflePackage::factory()->for($raffle)->of(100, 2_400)->create();
+
+        $this->action($raffle, new RaffleNumbersDto(200, 20, RaffleModality::RandomQuotas));
+
+        $this->assertSame(1_000, $kept->fresh()->total_cents);
+        $this->assertNull($dropped->fresh()->total_cents);
     }
 
     public function testLowersTheReservationLimitWhenTheQuantityDropsBelowIt(): void
