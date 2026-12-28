@@ -12,6 +12,7 @@ use App\Models\Ticket;
 use App\Models\User;
 use App\Notifications\Tickets\PaymentConfirmed;
 use App\Notifications\Tickets\PaymentNotFound;
+use App\Notifications\Tickets\PurchaseRefunded;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -30,6 +31,7 @@ class SalesActionsControllerTest extends TestCase
             'confirm the payment' => ['confirm'],
             'say that it was not found' => ['reject'],
             'release the reservation' => ['release'],
+            'record the refund' => ['refund'],
         ];
     }
 
@@ -151,6 +153,54 @@ class SalesActionsControllerTest extends TestCase
         $this->post($this->url($endpoint, $company, $raffle, $purchase))->assertRedirect(route('login'));
 
         $this->assertSame(PurchaseStatus::UnderReview, $purchase->fresh()->status);
+    }
+
+    public function testRecordsTheRefundOfAPaidPurchase(): void
+    {
+        Notification::fake();
+        [$user, $company, $raffle] = $this->setUpRaffle();
+        $purchase = Purchase::factory()->paid()->for($raffle)->create();
+        Ticket::factory()->for($purchase)->create(['number' => 3]);
+
+        $this->actingAs($user)
+            ->from('/vendas')
+            ->post(route('company.raffles.sales.refund', [$company, $raffle, $purchase]))
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/vendas');
+
+        $this->assertSame(PurchaseStatus::Refunded, $purchase->fresh()->status);
+        $this->assertSame(0, $raffle->tickets()->count());
+        Notification::assertSentOnDemandTimes(PurchaseRefunded::class, 1);
+    }
+
+    public function testExplainsThatAPurchaseThatIsNotPaidCannotBeRefunded(): void
+    {
+        Notification::fake();
+        [$user, $company, $raffle] = $this->setUpRaffle();
+        $purchase = Purchase::factory()->underReview()->for($raffle)->create();
+
+        $this->actingAs($user)
+            ->post(route('company.raffles.sales.refund', [$company, $raffle, $purchase]))
+            ->assertSessionHasErrors('purchase');
+
+        $this->assertSame(PurchaseStatus::UnderReview, $purchase->fresh()->status);
+        Notification::assertNothingSent();
+    }
+
+    public function testTheOtherActionsRefuseAPurchaseThatWasRefunded(): void
+    {
+        Notification::fake();
+        [$user, $company, $raffle] = $this->setUpRaffle();
+        $purchase = Purchase::factory()->refunded()->for($raffle)->create();
+
+        foreach (['confirm', 'reject', 'release'] as $endpoint) {
+            $this->actingAs($user)
+                ->post($this->url($endpoint, $company, $raffle, $purchase))
+                ->assertSessionHasErrors(['purchase' => 'O estorno desta compra já foi registrado.']);
+        }
+
+        $this->assertSame(PurchaseStatus::Refunded, $purchase->fresh()->status);
+        Notification::assertNothingSent();
     }
 
     #[DataProvider('endpoints')]

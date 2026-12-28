@@ -4,6 +4,7 @@ namespace App\Actions\Tickets;
 
 use App\Enums\Tickets\PurchaseStatus;
 use App\Exceptions\Tickets\PurchaseAlreadyPaid;
+use App\Exceptions\Tickets\PurchaseWasRefunded;
 use App\Exceptions\Tickets\ReservationExpired;
 use App\Exceptions\Tickets\ReservationReleased;
 use App\Models\Purchase;
@@ -38,6 +39,7 @@ class ReportPaymentAction
                 PurchaseStatus::Paid => throw new PurchaseAlreadyPaid(),
                 PurchaseStatus::Expired => throw new ReservationExpired(),
                 PurchaseStatus::Released => throw new ReservationReleased(),
+                PurchaseStatus::Refunded => throw new PurchaseWasRefunded(),
                 PurchaseStatus::Reserved => $this->markUnderReview($purchase),
             };
         });

@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Tickets;
 
+use App\Enums\Raffles\RaffleStatus;
 use App\Enums\Tickets\PurchaseStatus;
 use App\Models\Purchase;
 use App\Models\Raffle;
@@ -48,6 +49,7 @@ class OrganizerPurchaseResource extends JsonResource
             'can_confirm' => in_array($status, PurchaseStatus::unpaid(), true),
             'can_reject' => $status === PurchaseStatus::UnderReview,
             'can_release' => $status === PurchaseStatus::Reserved,
+            'can_refund' => $status === PurchaseStatus::Paid && in_array($purchase->raffle->status, [RaffleStatus::Active, RaffleStatus::Cancelled], true),
         ];
     }
 }

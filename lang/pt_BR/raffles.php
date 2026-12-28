@@ -35,6 +35,7 @@ return [
         ],
     ],
     'sales' => [
+        'refund_recorded' => 'Estorno registrado. Avisamos o comprador por e-mail.',
         'bonus_label' => 'Número :number',
         'ranking_label' => ':positionº lugar',
         'payment_confirmed' => 'Pagamento confirmado. Avisamos o comprador por e-mail.',

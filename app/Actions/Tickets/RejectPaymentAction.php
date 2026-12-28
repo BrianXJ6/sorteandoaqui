@@ -5,6 +5,7 @@ namespace App\Actions\Tickets;
 use App\Enums\Tickets\PurchaseStatus;
 use App\Exceptions\Tickets\PaymentNotReported;
 use App\Exceptions\Tickets\PurchaseAlreadyPaid;
+use App\Exceptions\Tickets\PurchaseWasRefunded;
 use App\Models\Purchase;
 use App\Models\Raffle;
 use App\Notifications\Tickets\PaymentNotFound;
@@ -36,6 +37,7 @@ class RejectPaymentAction
             return match ($purchase->status) {
                 PurchaseStatus::Released, PurchaseStatus::Expired => $purchase,
                 PurchaseStatus::Paid => throw new PurchaseAlreadyPaid(),
+                PurchaseStatus::Refunded => throw new PurchaseWasRefunded(),
                 PurchaseStatus::Reserved => throw new PaymentNotReported(),
                 PurchaseStatus::UnderReview => $this->reject($purchase),
             };

@@ -4,6 +4,7 @@ namespace App\Actions\Tickets;
 
 use App\Enums\Tickets\PurchaseStatus;
 use App\Exceptions\Tickets\PurchaseCannotBeReleased;
+use App\Exceptions\Tickets\PurchaseWasRefunded;
 use App\Models\Purchase;
 use App\Models\Raffle;
 use Illuminate\Support\Facades\DB;
@@ -33,6 +34,7 @@ class ReleaseReservationAction
             return match ($purchase->status) {
                 PurchaseStatus::Released, PurchaseStatus::Expired => $purchase,
                 PurchaseStatus::UnderReview, PurchaseStatus::Paid => throw new PurchaseCannotBeReleased(),
+                PurchaseStatus::Refunded => throw new PurchaseWasRefunded(),
                 PurchaseStatus::Reserved => $this->release($purchase),
             };
         });

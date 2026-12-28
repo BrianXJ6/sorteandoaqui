@@ -3,6 +3,7 @@
 namespace Tests\Feature\Raffles;
 
 use App\Enums\Raffles\RaffleModality;
+use App\Enums\Raffles\RaffleStatus;
 use App\Models\Company;
 use App\Models\CompanyMember;
 use App\Models\Purchase;
@@ -67,6 +68,43 @@ class RaffleSalesControllerTest extends TestCase
                 ->where('purchases.2.can_confirm', true)
                 ->where('purchases.2.can_reject', false)
                 ->where('purchases.2.can_release', true));
+    }
+
+    public function testOffersTheRefundOnlyForAPaidPurchaseOfARaffleOnSaleOrCancelled(): void
+    {
+        [$user, $company, $raffle] = $this->setUpRaffle();
+        $paid = Purchase::factory()->paid()->for($raffle)->create();
+        $refunded = Purchase::factory()->refunded()->for($raffle)->create();
+        $review = Purchase::factory()->underReview()->for($raffle)->create();
+
+        $this->actingAs($user)
+            ->get(route('company.raffles.sales', [$company, $raffle]))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('purchases.0.id', $review->id)->where('purchases.0.can_refund', false)
+                ->where('purchases.1.id', $refunded->id)->where('purchases.1.can_refund', false)->where('purchases.1.status_label', 'Estornada')
+                ->where('purchases.2.id', $paid->id)->where('purchases.2.can_refund', true));
+
+        $raffle->forceFill(['status' => RaffleStatus::Cancelled, 'cancelled_at' => now()])->save();
+        $this->actingAs($user)
+            ->get(route('company.raffles.sales', [$company, $raffle]))
+            ->assertInertia(fn (Assert $page) => $page->where('purchases.2.can_refund', true));
+
+        $closed = Raffle::factory()->closed(3)->for($company)->create(['modality' => RaffleModality::FixedNumbers, 'total_numbers' => 10]);
+        $loser = Purchase::factory()->paid()->for($closed)->create();
+        $this->actingAs($user)
+            ->get(route('company.raffles.sales', [$company, $closed]))
+            ->assertInertia(fn (Assert $page) => $page->where('purchases.0.id', $loser->id)->where('purchases.0.can_refund', false));
+    }
+
+    public function testRefundedPurchasesDoNotCountAsCollectedNorAsSold(): void
+    {
+        [$user, $company, $raffle] = $this->setUpRaffle();
+        Purchase::factory()->paid()->for($raffle)->create(['quantity' => 1, 'amount_cents' => 500]);
+        Purchase::factory()->refunded()->for($raffle)->create(['quantity' => 4, 'amount_cents' => 2_000]);
+
+        $this->actingAs($user)
+            ->get(route('company.raffles.sales', [$company, $raffle]))
+            ->assertInertia(fn (Assert $page) => $page->where('progress.collected', '5,00')->where('progress.sold', 1));
     }
 
     public function testNeverShowsTheSecretTokenOfAPurchase(): void

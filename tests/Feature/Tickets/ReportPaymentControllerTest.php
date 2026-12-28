@@ -45,6 +45,16 @@ class ReportPaymentControllerTest extends TestCase
         $this->assertSame(PurchaseStatus::Expired, $purchase->fresh()->status);
     }
 
+    public function testExplainsThatARefundedPurchaseCannotBeReported(): void
+    {
+        $purchase = Purchase::factory()->refunded()->create();
+
+        $this->post(route('purchases.report-payment', $purchase->token))
+            ->assertSessionHasErrors(['purchase' => 'O estorno desta compra já foi registrado.']);
+
+        $this->assertSame(PurchaseStatus::Refunded, $purchase->fresh()->status);
+    }
+
     public function testExplainsThatAPaidPurchaseCannotBeReported(): void
     {
         $purchase = Purchase::factory()->paid()->create();

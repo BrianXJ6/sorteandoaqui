@@ -11,7 +11,7 @@ recebe os números sem precisar de cadastro, e o pagamento cai direto na conta d
 > números (atômica, com limite e expiração) estão prontas no domínio, e já existe a página pública do
 > sorteio, por onde o comprador reserva sem criar conta, paga por PIX com QR code e acompanha a compra por um
 > link. O organizador já acompanha as vendas, confere os pagamentos, é lembrado dos que esperam e registra o
-> resultado do sorteio, que encerra o sorteio e avisa o ganhador, e a administração pode suspender uma conta e o suporte corrigir um sorteio com auditoria, quem tem mais de uma empresa escolhe entre elas, há uma vitrine pública dos sorteios no ar, o organizador pode cancelar um sorteio, e o que passa de seis meses no ar é cancelado sozinho;
+> resultado do sorteio, que encerra o sorteio e avisa o ganhador, e a administração pode suspender uma conta e o suporte corrigir um sorteio com auditoria, quem tem mais de uma empresa escolhe entre elas, há uma vitrine pública dos sorteios no ar, o organizador pode cancelar um sorteio, marcar uma compra como estornada, e o que passa de seis meses no ar é cancelado sozinho;
 > a taxa de ativação (PIX pelo Mercado Pago, validada contra um gateway simulado e ainda sem teste com credenciais reais) já existe;
 > a cota premiada, o ranking de compradores e os pacotes de cotas com promoção também; a mensalidade pela automação e o restante dos pagamentos ainda não. As telas novas são provisórias,
 > sem estilo, até existir o design.

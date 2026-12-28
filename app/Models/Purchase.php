@@ -26,6 +26,7 @@ use Illuminate\Support\Str;
  * @property Carbon|null $expires_at
  * @property Carbon|null $reported_at
  * @property Carbon|null $last_reminder_at
+ * @property Carbon|null $refunded_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -48,6 +49,7 @@ class Purchase extends Model
             'expires_at' => 'datetime',
             'reported_at' => 'datetime',
             'last_reminder_at' => 'datetime',
+            'refunded_at' => 'datetime',
         ];
     }
 

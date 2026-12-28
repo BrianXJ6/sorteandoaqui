@@ -906,7 +906,7 @@ leads.
 - **Como as telas mostram.** O link do sorteio continua abrindo e diz "cancelado", sem formulário, a página da compra explica e manda falar com o
   organizador, a vitrine tira o sorteio, e a tela de vendas mostra o aviso com a data e o filtro **Pagas**, que é a lista de quem devolver, com os
   contatos. O sorteio Grátis cancelado libera a vaga de "um no ar por vez", e o limite de três por mês continua contando os publicados.
-- **Em aberto.** (1) Não existe ainda como o organizador **marcar quem já foi reembolsado**: as compras continuam "pagas". (2) O **cancelamento
+- **Em aberto.** (1) ~~Não existe ainda como o organizador marcar quem já foi reembolsado~~: passou a existir em 2026-12-28 (ver o reembolso individual na seção 8). (2) O **cancelamento
   automático** depois do teto de seis meses e o aviso antes dele não existem. (3) O **estorno via gateway** e o **reembolso individual** dependem do
   gateway. (4) Um e-mail por compra pode ser muito para quem fez várias, e ficaria melhor um por pessoa.
 
@@ -953,6 +953,18 @@ compra específica"), à critério exclusivo dele, pra casos esporádicos
 Mesma mecânica de estorno já definida: via API do gateway se for split,
 manual entre organizador e comprador se for PIX manual — não é regra
 nova, só mais um gatilho pra mecânica que já existe.
+
+**Detalhes fechados na implementação do reembolso individual manual (2026-12-28), todos provisórios:**
+- **O que é.** Uma ação do organizador na tela de vendas, "Marcar como estornada", que **só registra** que ele devolveu o dinheiro
+  de uma compra paga: a plataforma não move dinheiro no PIX manual. A compra passa a **Estornada**, com a data, o comprador recebe um
+  e-mail dizendo que o organizador registrou o estorno e que, se o dinheiro não chegou, deve falar com ele, e a tela pede uma
+  confirmação lembrando de fazer a devolução por PIX antes. Registrar duas vezes não muda nada e não avisa de novo.
+- **Quando vale.** Só para compra **paga**, com o sorteio **no ar** (a exceção do organizador) ou **cancelado** (para saber quem já
+  recebeu de volta). **Nunca depois do resultado**, porque os prêmios já foram decididos, nem em rascunho. No sorteio no ar, os
+  números **voltam a ser vendidos**; no cancelado, ficam na compra como registro.
+- **O que muda nas contas.** A compra estornada **não conta** como vendida nem no valor arrecadado, e as outras ações da tela
+  (confirmar, "não encontrei", liberar) e o "Já paguei" do comprador a recusam, dizendo que o estorno já foi registrado.
+- **Fica de fora:** o estorno **automático** pelo gateway, que depende da conexão da conta do organizador com o Mercado Pago.
 
 ## Itens jurídicos e de conformidade (fora do planejamento atual)
 

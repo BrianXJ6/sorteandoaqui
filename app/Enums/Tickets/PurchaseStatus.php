@@ -9,6 +9,7 @@ enum PurchaseStatus: string
     case Paid = 'paid';
     case Expired = 'expired';
     case Released = 'released';
+    case Refunded = 'refunded';
 
     /**
      * Get the name of the status shown to the buyer.

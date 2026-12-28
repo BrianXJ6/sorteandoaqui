@@ -79,7 +79,7 @@ class RaffleStorefrontResource extends JsonResource
                 PurchaseStatus::Reserved => 'reserved',
                 PurchaseStatus::UnderReview => 'under_review',
                 PurchaseStatus::Paid => 'sold',
-                PurchaseStatus::Expired, PurchaseStatus::Released => 'free',
+                PurchaseStatus::Expired, PurchaseStatus::Released, PurchaseStatus::Refunded => 'free',
             },
         ], range(Raffle::FIRST_NUMBER, $raffle->lastNumber()));
     }

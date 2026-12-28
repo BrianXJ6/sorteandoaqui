@@ -60,6 +60,7 @@ class SuspendedCompanyTest extends TestCase
             'company.raffles.sales.confirm' => 'POST',
             'company.raffles.sales.reject' => 'POST',
             'company.raffles.sales.release' => 'POST',
+            'company.raffles.sales.refund' => 'POST',
         ];
 
         return array_map(fn (string $name, string $method): array => [$name, $method], array_keys($routes), $routes);

@@ -5,6 +5,7 @@ namespace App\Actions\Tickets;
 use App\Enums\Raffles\RaffleModality;
 use App\Enums\Tickets\PurchaseStatus;
 use App\Exceptions\Tickets\NotEnoughQuotas;
+use App\Exceptions\Tickets\PurchaseWasRefunded;
 use App\Exceptions\Tickets\ReservationExpired;
 use App\Exceptions\Tickets\ReservationReleased;
 use App\Models\Purchase;
@@ -55,6 +56,10 @@ class MarkPurchaseAsPaidAction
 
             if ($purchase->status === PurchaseStatus::Released) {
                 throw new ReservationReleased();
+            }
+
+            if ($purchase->status === PurchaseStatus::Refunded) {
+                throw new PurchaseWasRefunded();
             }
 
             if ($raffle->modality === RaffleModality::RandomQuotas) {

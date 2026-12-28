@@ -3,6 +3,7 @@ import { useState } from 'react';
 import ConfirmPaymentController from '@/actions/App/Http/Controllers/Raffles/ConfirmPaymentController';
 import CancelRaffleController from '@/actions/App/Http/Controllers/Raffles/CancelRaffleController';
 import RaffleSalesController from '@/actions/App/Http/Controllers/Raffles/RaffleSalesController';
+import RefundPurchaseController from '@/actions/App/Http/Controllers/Raffles/RefundPurchaseController';
 import RegisterRaffleResultController from '@/actions/App/Http/Controllers/Raffles/RegisterRaffleResultController';
 import RejectPaymentController from '@/actions/App/Http/Controllers/Raffles/RejectPaymentController';
 import ReleaseReservationController from '@/actions/App/Http/Controllers/Raffles/ReleaseReservationController';
@@ -22,6 +23,7 @@ type Purchase = {
     can_confirm: boolean;
     can_reject: boolean;
     can_release: boolean;
+    can_refund: boolean;
 };
 
 type Props = {
@@ -349,6 +351,27 @@ export default function RaffleSales({
                                         })}
                                     >
                                         <button type="submit">Liberar</button>
+                                    </Form>
+                                )}
+                                {purchase.can_refund && (
+                                    <Form
+                                        {...RefundPurchaseController.form({
+                                            ...target,
+                                            purchase: purchase.id,
+                                        })}
+                                        onSubmit={(event) => {
+                                            if (
+                                                !window.confirm(
+                                                    `Registrar que você devolveu R$ ${purchase.amount} para ${purchase.buyer_name}? A plataforma não move o dinheiro: faça a devolução por PIX antes.`,
+                                                )
+                                            ) {
+                                                event.preventDefault();
+                                            }
+                                        }}
+                                    >
+                                        <button type="submit">
+                                            Marcar como estornada
+                                        </button>
                                     </Form>
                                 )}
                             </td>

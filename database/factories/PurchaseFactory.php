@@ -31,6 +31,7 @@ class PurchaseFactory extends Factory
             'quantity' => 1,
             'amount_cents' => 500,
             'expires_at' => Carbon::now()->addHour(),
+            'refunded_at' => null,
         ];
     }
 
@@ -54,6 +55,18 @@ class PurchaseFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'status' => PurchaseStatus::Paid,
             'expires_at' => null,
+        ]);
+    }
+
+    /**
+     * Indicate that the organizer recorded that the money of the purchase was given back.
+     */
+    public function refunded(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => PurchaseStatus::Refunded,
+            'expires_at' => null,
+            'refunded_at' => Carbon::now(),
         ]);
     }
 
