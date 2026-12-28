@@ -9,8 +9,10 @@ use App\Models\Company;
 use App\Models\CompanyMember;
 use App\Models\Purchase;
 use App\Models\Raffle;
+use App\Models\RafflePrize;
 use App\Models\Ticket;
 use App\Models\User;
+use App\Notifications\Raffles\ExtraPrizesWon;
 use App\Notifications\Raffles\RaffleWon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
@@ -53,6 +55,41 @@ class RegisterRaffleResultControllerTest extends TestCase
         $this->assertSame($winner->id, $fresh->winner_purchase_id);
         $this->assertSame('Loteria Federal', $fresh->draw_note);
         Notification::assertSentOnDemandTimes(RaffleWon::class, 1);
+    }
+
+    public function testClosingTheRaffleAlsoAwardsAndAnnouncesTheExtraPrizes(): void
+    {
+        Notification::fake();
+        [$user, $company, $raffle] = $this->setUpRaffle();
+        $bonus = RafflePrize::factory()->for($raffle)->bonus(6)->create(['name' => 'Vale-compras']);
+        $ranking = RafflePrize::factory()->for($raffle)->ranking(1)->create(['name' => 'Churrasqueira']);
+        $this->paidNumber($raffle, 4);
+        $holder = $this->paidNumber($raffle, 6);
+        $unpaid = Purchase::factory()->for($raffle)->create(['quantity' => 5]);
+        foreach ([0, 1, 2, 3, 5] as $number) {
+            Ticket::factory()->for($unpaid)->create(['number' => $number]);
+        }
+
+        $this->actingAs($user)->post(route('company.raffles.result', [$company, $raffle]), ['winning_number' => '4'])->assertSessionHasNoErrors();
+
+        $this->assertSame($holder->id, $bonus->fresh()->winner_purchase_id);
+        $this->assertNotNull($ranking->fresh()->winner_purchase_id);
+        $this->assertNotSame($unpaid->id, $ranking->fresh()->winner_purchase_id);
+        Notification::assertSentOnDemandTimes(RaffleWon::class, 1);
+        Notification::assertSentOnDemandTimes(ExtraPrizesWon::class, 2);
+    }
+
+    public function testARefusedResultAwardsNothing(): void
+    {
+        Notification::fake();
+        [$user, $company, $raffle] = $this->setUpRaffle();
+        $bonus = RafflePrize::factory()->for($raffle)->bonus(6)->create();
+        $this->paidNumber($raffle, 6);
+
+        $this->actingAs($user)->post(route('company.raffles.result', [$company, $raffle]), ['winning_number' => '9'])->assertSessionHasErrors('winning_number');
+
+        $this->assertNull($bonus->fresh()->winner_purchase_id);
+        Notification::assertNothingSent();
     }
 
     public function testTheNoteIsOptional(): void

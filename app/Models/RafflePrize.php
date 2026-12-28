@@ -16,6 +16,7 @@ use Illuminate\Support\Carbon;
  * @property string $name
  * @property int|null $number
  * @property int|null $position
+ * @property int|null $winner_purchase_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -49,6 +50,16 @@ class RafflePrize extends Model
         return [
             'kind' => RafflePrizeKind::class,
         ];
+    }
+
+    /**
+     * Get the purchase that won the prize, once the raffle closed, or none when nobody won it.
+     *
+     * @return BelongsTo<Purchase, $this>
+     */
+    public function winnerPurchase(): BelongsTo
+    {
+        return $this->belongsTo(Purchase::class, 'winner_purchase_id');
     }
 
     /**

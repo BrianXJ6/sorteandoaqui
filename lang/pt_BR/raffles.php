@@ -19,6 +19,13 @@ return [
             'refund' => 'Se você já pagou, fale com :organizer para combinar a devolução do valor: o pagamento foi feito direto a quem organizou o sorteio, então é com essa pessoa que o dinheiro volta.',
             'action' => 'Ver minha compra',
         ],
+        'extra_prizes' => [
+            'subject' => '{1} Você ganhou um prêmio extra no sorteio :prize!|[2,*] Você ganhou prêmios extras no sorteio :prize!',
+            'greeting' => 'Parabéns, :name!',
+            'intro' => '{1} O sorteio :prize foi encerrado e você ganhou este prêmio extra:|[2,*] O sorteio :prize foi encerrado e você ganhou estes prêmios extras:',
+            'organizer' => 'Fale com o organizador, :organizer, para combinar a entrega.',
+            'action' => 'Ver minha compra',
+        ],
         'won' => [
             'subject' => 'Você ganhou o sorteio :prize!',
             'greeting' => 'Parabéns, :name!',

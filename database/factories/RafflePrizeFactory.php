@@ -25,6 +25,7 @@ class RafflePrizeFactory extends Factory
             'name' => fake()->words(2, true),
             'number' => fake()->unique()->numberBetween(0, 9),
             'position' => null,
+            'winner_purchase_id' => null,
         ];
     }
 

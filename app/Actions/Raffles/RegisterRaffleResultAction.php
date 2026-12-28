@@ -24,11 +24,14 @@ class RegisterRaffleResultAction
      * Create the action.
      *
      * @param \App\Actions\Tickets\ReleaseUnpaidReservationsAction $releaseUnpaidReservations
+     * @param \App\Actions\Raffles\AwardExtraPrizesAction $awardExtraPrizes
      *
      * @return void
      */
-    public function __construct(private readonly ReleaseUnpaidReservationsAction $releaseUnpaidReservations)
-    {
+    public function __construct(
+        private readonly ReleaseUnpaidReservationsAction $releaseUnpaidReservations,
+        private readonly AwardExtraPrizesAction $awardExtraPrizes,
+    ) {
     }
 
     /**
@@ -74,6 +77,8 @@ class RegisterRaffleResultAction
                 'drawn_at' => Carbon::now(),
                 'draw_note' => $dto->drawNote === null || trim($dto->drawNote) === '' ? null : trim($dto->drawNote),
             ])->save();
+
+            $this->awardExtraPrizes->handle($raffle);
 
             Notification::route('mail', [$ticket->purchase->buyer_email => $ticket->purchase->buyer_name])
                 ->notify(new RaffleWon($ticket->purchase));
