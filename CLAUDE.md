@@ -90,8 +90,7 @@ pelo organizador (registro do número sorteado, encerramento, e-mail ao ganhador
 na de cada compra) e o Admin mínimo (status da conta, suspensão que vale para o organizador e para o público, tela do Admin e
 auditoria) e o painel do Suporte (lista de sorteios sem dados financeiros e a correção auditada dos campos travados) e o seletor de
 várias empresas (o login abre a última usada que pode operar) a vitrine pública (`/sorteios`) e o cancelamento
-do sorteio (PIX manual: as vendas param e os compradores são avisados), inclusive o automático no teto de seis meses. **Ainda não existe** a taxa de ativação (por isso os sorteios pagos ficam em
-rascunho), a cota premiada, o ranking de compradores nem o restante dos pagamentos. As telas novas são
+do sorteio (PIX manual: as vendas param e os compradores são avisados), inclusive o automático no teto de seis meses. **A taxa de ativação** já existe (PIX pelo Mercado Pago, confirmada por webhook assinado e por uma conciliação a cada minuto, validada contra um gateway simulado, ainda sem teste com credenciais reais), e **ainda não existem** a mensalidade pela automação, a cota premiada, o ranking de compradores nem o restante dos pagamentos. As telas novas são
 provisórias (cruas, sem estilo) até existir o design.
 
 As fases de **regras de negócio** e de **arquitetura e convenções** estão concluídas (ver

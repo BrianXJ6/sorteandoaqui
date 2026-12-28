@@ -73,8 +73,10 @@ fatia vira commits pequenos, com testes e Pint verdes:
       **Asaas**. Falta a confirmação por escrito de cada um, principalmente quanto a sorteios, pessoa
       física e tarifa (item 4 de "Em aberto" em `docs/pesquisas.md`). O gateway da taxa de ativação e do
       split sai daí.
-- [ ] Taxa de ativação (PIX pelo **Mercado Pago**, gateway decidido em 2026-12-28, ativação automática por webhook),
-      que libera os sorteios pagos. Começa em modo de teste.
+- [x] Taxa de ativação (PIX pelo **Mercado Pago**, gateway decidido em 2026-12-28, ativação automática por webhook),
+      que libera os sorteios pagos. Feita com o cliente do Mercado Pago, a cobrança, a confirmação por webhook assinado com
+      conciliação a cada minuto e a tela de pagamento. Validada de ponta a ponta contra um Mercado Pago simulado; **falta o
+      teste com credenciais de teste reais** (ver as regras provisórias em `regras-de-negocio.md`).
 - [x] Admin mínimo (suspender conta). Com o status da conta (ativa, suspensa, bloqueada) e o motivo, a tela do Admin, o papel
       Admin e a trilha de auditoria. A suspensão vale para o organizador e para o público (as regras provisórias estão em
       `regras-de-negocio.md`).

@@ -186,7 +186,7 @@ R$ 10.000 cada, consumindo a mesma lógica da tabela de faixas). Créditos
 nunca seriam sacáveis como dinheiro, só uso interno na plataforma. Detalhar
 quando entrarmos no tópico de planos de assinatura.
 
-**Comissão do split (decidido, 2026-11-17): 5%** sobre as vendas feitas por split
+**Comissão do split (decidido, 2026-11-17, SUBSTITUÍDA em 2026-12-28, ver a seção 5): 5%** sobre as vendas feitas por split
 (o `marketplace_fee`), no mesmo valor para todos os tiers. É um valor baixo de
 propósito, para captar os primeiros usuários; quando o uso e a facilidade da
 plataforma forem o motivo de eles ficarem, a comissão é reajustada. Fica como
@@ -204,6 +204,28 @@ manual, o ponto frágil do BRRIFAS. É uma venda direta da plataforma, que não
 passa pelo split, e por isso traz uma integração básica com o Mercado Pago
 (cobrança PIX e webhook) para antes da etapa do split. No tier Grátis não há
 cobrança: a publicação ativa direto.
+
+**Detalhes fechados na implementação da taxa de ativação (2026-12-28), todos provisórios até haver um teste real:**
+- **A tabela** está na classe `RaffleTier` (faixas de R$ 5.000, 10.000, 50.000, 70.000 e 100.000, e acima disso). Um faturamento
+  exatamente no limite paga a faixa de baixo. O sorteio de até 10 números e até R$ 1.000 não paga.
+- **A cobrança.** O organizador abre a tela da taxa a partir da revisão do sorteio, e o sistema pede ao Mercado Pago um PIX da conta
+  da plataforma, com o valor da faixa **no momento**, guardado na cobrança. O PIX vale **24 horas**. Pedir de novo enquanto o PIX é
+  válido e do mesmo valor devolve o mesmo PIX, e dois cliques ao mesmo tempo nunca criam dois. Se o valor mudou (os números ou o preço
+  mudaram de faixa), o PIX antigo é cancelado e um novo é pedido; um PIX vencido é encerrado.
+- **O que vai ao gateway:** só o valor, uma descrição genérica ("Taxa de ativação de sorteio"), a referência e o e-mail de quem
+  clicou, que o Mercado Pago exige. Os logs não levam dado pessoal.
+- **A confirmação.** O webhook só avisa: ele precisa de assinatura válida (sem segredo configurado nada é aceito), responde na hora e
+  enfileira uma checagem que **pergunta ao Mercado Pago**; só vale se a referência e o valor forem os da cobrança. É idempotente, e
+  duas checagens ao mesmo tempo pagam e publicam uma vez só. Como o Mercado Pago não manda notificação para credenciais de teste e
+  uma real pode se perder, uma **conciliação a cada minuto** confere de novo as cobranças que ainda podem ser pagas, e a tela tem o
+  botão "Já paguei, conferir agora".
+- **Pagou, mas não publicou.** Se a taxa foi paga e o sorteio não pôde ser publicado (os números subiram para uma faixa maior ou a
+  empresa ficou sem conta de recebimento), o pagamento fica guardado e o organizador publica depois, **sem pagar de novo**. Um
+  pagamento só vale se cobrir a taxa do sorteio **como ele está agora**; pago a menos, é preciso pagar a faixa nova inteira (sem
+  crédito do que foi pago), e isso é decisão provisória. Um pagamento que chega depois de a cobrança ser cancelada ainda vale.
+- **Publicado por pagamento** não conta nos limites do Grátis. A taxa **não é devolvida** se o sorteio for cancelado (provisório).
+- **Falta verificar com o Mercado Pago real:** se o PIX exige o CPF do pagador, o formato aceito para a data de validade, e a
+  assinatura do webhook, que só foi lida no código do SDK oficial.
 
 ## 4. Reserva e compra de números (fechado)
 

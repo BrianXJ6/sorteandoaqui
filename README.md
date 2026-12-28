@@ -12,7 +12,8 @@ recebe os números sem precisar de cadastro, e o pagamento cai direto na conta d
 > sorteio, por onde o comprador reserva sem criar conta, paga por PIX com QR code e acompanha a compra por um
 > link. O organizador já acompanha as vendas, confere os pagamentos, é lembrado dos que esperam e registra o
 > resultado do sorteio, que encerra o sorteio e avisa o ganhador, e a administração pode suspender uma conta e o suporte corrigir um sorteio com auditoria, quem tem mais de uma empresa escolhe entre elas, há uma vitrine pública dos sorteios no ar, o organizador pode cancelar um sorteio, e o que passa de seis meses no ar é cancelado sozinho;
-> a taxa de ativação, a cota premiada e o restante dos pagamentos ainda não. As telas novas são provisórias,
+> a taxa de ativação (PIX pelo Mercado Pago, validada contra um gateway simulado e ainda sem teste com credenciais reais) já existe;
+> a mensalidade pela automação, a cota premiada e o restante dos pagamentos ainda não. As telas novas são provisórias,
 > sem estilo, até existir o design.
 
 ## Stack
@@ -41,6 +42,11 @@ Para dar um papel interno a um usuário já cadastrado (`admin`, que abre `/admi
 docker compose exec sorteandoaqui php artisan user:grant-role seu@email.com          # admin
 docker compose exec sorteandoaqui php artisan user:grant-role seu@email.com support
 ```
+
+Para pagar a taxa de ativação em desenvolvimento, crie uma aplicação no painel de desenvolvedores do Mercado Pago, use as
+credenciais de **teste** e preencha no `.env` (que não é versionado) `MERCADOPAGO_ACCESS_TOKEN` e `MERCADOPAGO_WEBHOOK_SECRET`.
+Sem um endereço público para o Mercado Pago chamar (`MERCADOPAGO_NOTIFICATION_URL`), a confirmação vem do botão "Já paguei,
+conferir agora" da tela e da conferência que roda a cada minuto.
 
 A aplicação fica em <http://localhost:8000>. No primeiro boot o container cria o `.env` a partir do
 `.env.example` e instala as dependências do Composer. Os detalhes do ambiente e as pegadinhas
