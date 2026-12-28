@@ -18,6 +18,17 @@ use Illuminate\Support\Facades\DB;
 class PublishRaffleAction
 {
     /**
+     * Create the action.
+     *
+     * @param \App\Actions\Raffles\ActivateRaffleAction $activateRaffle
+     *
+     * @return void
+     */
+    public function __construct(private readonly ActivateRaffleAction $activateRaffle)
+    {
+    }
+
+    /**
      * Publish a Free raffle, which locks its price, quantity, modality and prize. It needs the numbers
      * to be set and the company to have the minimum profile, and the money goes to the default receiving
      * account when the draft has none. A raffle that needs the activation fee cannot be published yet.
@@ -67,14 +78,7 @@ class PublishRaffleAction
                 throw new FreeRaffleAlreadyActive();
             }
 
-            $raffle->forceFill([
-                'status' => RaffleStatus::Active,
-                'published_at' => Carbon::now(),
-                'receiving_account_id' => $raffle->receiving_account_id
-                    ?? $company->receivingAccounts()->where('is_default', true)->value('id'),
-            ])->save();
-
-            return $raffle;
+            return $this->activateRaffle->handle($raffle);
         });
     }
 
