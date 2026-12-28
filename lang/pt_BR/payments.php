@@ -8,6 +8,9 @@ return [
         'email' => 'E-mail',
         'random' => 'Chave aleatória',
     ],
+    'gateway' => [
+        'unavailable' => 'Não foi possível falar com o serviço de pagamento agora. Tente de novo em instantes.',
+    ],
     'receiving_accounts' => [
         'created' => 'Conta de recebimento cadastrada.',
         'default_changed' => 'Conta padrão atualizada.',
