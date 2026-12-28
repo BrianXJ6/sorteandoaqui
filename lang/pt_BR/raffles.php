@@ -71,7 +71,7 @@ return [
     'raffle_already_published' => 'Este sorteio já foi publicado.',
     'raffle_incomplete' => 'Informe a quantidade de números e o valor do sorteio antes de publicar.',
     'minimum_profile_incomplete' => 'Cadastre uma conta de recebimento antes de publicar um sorteio.',
-    'activation_fee_required' => 'Este sorteio precisa da taxa de ativação para ser publicado, e ela ainda não está disponível. '
+    'activation_fee_required' => 'Este sorteio precisa da taxa de ativação para ser publicado. '
         .'Só o sorteio grátis, de até R$ 1.000 e até 10 números, é publicado direto.',
     'activation_fee_not_required' => 'Este sorteio é grátis e não tem taxa de ativação. Basta publicá-lo.',
     'free_raffle_already_active' => 'Você já tem um sorteio grátis no ar. Só é possível ter um por vez.',

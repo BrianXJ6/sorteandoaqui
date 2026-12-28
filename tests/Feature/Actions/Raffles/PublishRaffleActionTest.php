@@ -12,6 +12,7 @@ use App\Exceptions\Raffles\FreeRaffleMonthlyLimitReached;
 use App\Exceptions\Raffles\MinimumProfileIncomplete;
 use App\Exceptions\Raffles\RaffleAlreadyPublished;
 use App\Exceptions\Raffles\RaffleIncomplete;
+use App\Models\ActivationCharge;
 use App\Models\Company;
 use App\Models\Raffle;
 use App\Models\ReceivingAccount;
@@ -123,6 +124,62 @@ class PublishRaffleActionTest extends TestCase
         $this->publish($raffle);
     }
 
+    public function testPublishesAPaidRaffleOnceACoveringChargeWasPaid(): void
+    {
+        $this->travelTo(Carbon::parse('2027-01-15 12:00:00'));
+        $raffle = $this->paidDraft();
+        ActivationCharge::factory()->paid()->for($raffle)->create(['amount_cents' => 10_000]);
+
+        $this->publish($raffle);
+
+        $this->assertSame(RaffleStatus::Active, $raffle->fresh()->status);
+        $this->assertSame('2027-01-15 12:00:00', $raffle->fresh()->published_at->toDateTimeString());
+    }
+
+    public function testAPaidRaffleDoesNotCountAgainstTheLimitsOfTheFreeTier(): void
+    {
+        $this->travelTo(Carbon::parse('2027-01-15 12:00:00'));
+        $raffle = $this->paidDraft();
+        ActivationCharge::factory()->paid()->for($raffle)->create(['amount_cents' => 10_000]);
+        $this->publishedFreeRaffles($raffle->company, 3, '2027-01-10 12:00:00');
+
+        $this->publish($raffle);
+
+        $this->assertSame(RaffleStatus::Active, $raffle->fresh()->status);
+    }
+
+    public function testACoveringPaymentIsNeededNotJustAnyCharge(): void
+    {
+        $raffle = $this->paidDraft();
+        $raffle->forceFill(['total_numbers' => 5_000])->save();
+        $other = $this->paidDraft();
+
+        ActivationCharge::factory()->for($raffle)->create(['amount_cents' => 25_000]);
+        ActivationCharge::factory()->cancelled()->for($raffle)->create(['amount_cents' => 25_000]);
+        ActivationCharge::factory()->expired()->for($raffle)->create(['amount_cents' => 25_000]);
+        ActivationCharge::factory()->paid()->for($raffle)->create(['amount_cents' => 10_000]);
+        ActivationCharge::factory()->paid()->for($other)->create(['amount_cents' => 25_000]);
+
+        $this->expectException(ActivationFeeRequired::class);
+
+        $this->publish($raffle);
+    }
+
+    public function testAPaymentOfExactlyTheFeeCoversItAndOneCentLessDoesNot(): void
+    {
+        $covered = $this->paidDraft();
+        ActivationCharge::factory()->paid()->for($covered)->create(['amount_cents' => 10_000]);
+        $short = $this->paidDraft();
+        ActivationCharge::factory()->paid()->for($short)->create(['amount_cents' => 9_999]);
+
+        $this->publish($covered);
+        $this->assertSame(RaffleStatus::Active, $covered->fresh()->status);
+
+        $this->expectException(ActivationFeeRequired::class);
+
+        $this->publish($short);
+    }
+
     public function testRejectsTheFourthFreeRaffleOfTheMonth(): void
     {
         $this->travelTo(Carbon::parse('2027-01-15 12:00:00'));
@@ -224,6 +281,18 @@ class PublishRaffleActionTest extends TestCase
     private function draftWithAnAccount(): Raffle
     {
         return Raffle::factory()->for($this->companyWithAnAccount())->create();
+    }
+
+    /**
+     * Create a draft of the Basic tier with a receiving account, R$ 400 of potential revenue, so the fee is R$ 100.
+     */
+    private function paidDraft(): Raffle
+    {
+        return Raffle::factory()->for($this->companyWithAnAccount())->create([
+            'tier' => RaffleTier::Basic,
+            'total_numbers' => 200,
+            'number_price_cents' => 200,
+        ]);
     }
 
     /**

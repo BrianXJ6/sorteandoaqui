@@ -2,6 +2,7 @@
 
 namespace App\Actions\Raffles;
 
+use App\Enums\Payments\ActivationChargeStatus;
 use App\Enums\Raffles\RaffleStatus;
 use App\Enums\Raffles\RaffleTier;
 use App\Exceptions\Raffles\ActivationFeeRequired;
@@ -29,9 +30,10 @@ class PublishRaffleAction
     }
 
     /**
-     * Publish a Free raffle, which locks its price, quantity, modality and prize. It needs the numbers
+     * Publish a raffle, which locks its price, quantity, modality and prize. It needs the numbers
      * to be set and the company to have the minimum profile, and the money goes to the default receiving
-     * account when the draft has none. A raffle that needs the activation fee cannot be published yet.
+     * account when the draft has none. A raffle that needs the activation fee is published only after a charge
+     * that covers the fee was paid, and then it skips the limits of the Free tier, which are only about Free raffles.
      * A company can publish three Free raffles per calendar month and have one of them published at a
      * time. The monthly limit is checked first because closing the raffle that is published would not
      * help once it is reached. The company row is locked so two drafts cannot be published together
@@ -67,7 +69,11 @@ class PublishRaffleAction
             }
 
             if ($raffle->tier !== RaffleTier::Free) {
-                throw new ActivationFeeRequired();
+                if (! $this->activationFeeIsPaid($raffle)) {
+                    throw new ActivationFeeRequired();
+                }
+
+                return $this->activateRaffle->handle($raffle);
             }
 
             if ($this->freeRafflesPublishedThisMonth($company) >= RaffleTier::FREE_MAX_PER_MONTH) {
@@ -90,6 +96,22 @@ class PublishRaffleAction
      *
      * @return int
      */
+    /**
+     * Determine whether a charge of the activation fee was paid for an amount that covers the fee of the raffle as it
+     * is now. A payment that was made for less, because the numbers or the price changed afterwards, does not count.
+     *
+     * @param \App\Models\Raffle $raffle
+     *
+     * @return bool
+     */
+    private function activationFeeIsPaid(Raffle $raffle): bool
+    {
+        return $raffle->activationCharges()
+            ->where('status', ActivationChargeStatus::Paid)
+            ->where('amount_cents', '>=', (int) $raffle->activationFeeCents())
+            ->exists();
+    }
+
     private function freeRafflesPublishedThisMonth(Company $company): int
     {
         return $company->raffles()
