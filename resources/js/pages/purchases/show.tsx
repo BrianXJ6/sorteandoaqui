@@ -22,6 +22,7 @@ type Props = {
                 drawn_on: string | null;
                 draw_note: string | null;
                 won: boolean;
+                extra_prizes_won: string[];
             } | null;
         };
         numbers: string[];
@@ -120,6 +121,27 @@ export default function ShowPurchase({ purchase, payment }: Props) {
                             Como foi sorteado:{' '}
                             {purchase.raffle.result.draw_note}
                         </p>
+                    )}
+                    {purchase.raffle.result.extra_prizes_won.length > 0 && (
+                        <>
+                            <p>
+                                <strong>
+                                    Você também ganhou prêmios extras:
+                                </strong>
+                            </p>
+                            <ul>
+                                {purchase.raffle.result.extra_prizes_won.map(
+                                    (name) => (
+                                        <li key={name}>{name}</li>
+                                    ),
+                                )}
+                            </ul>
+                            <p>
+                                Fale com o organizador,{' '}
+                                {purchase.raffle.organizer}, para combinar a
+                                entrega.
+                            </p>
+                        </>
                     )}
                 </>
             )}

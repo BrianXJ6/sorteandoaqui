@@ -35,6 +35,8 @@ return [
         ],
     ],
     'sales' => [
+        'bonus_label' => 'Número :number',
+        'ranking_label' => ':positionº lugar',
         'payment_confirmed' => 'Pagamento confirmado. Avisamos o comprador por e-mail.',
         'cancelled' => 'Sorteio cancelado. Avisamos os compradores por e-mail.',
         'result_registered' => 'Resultado registrado e sorteio encerrado. Avisamos o ganhador por e-mail.',

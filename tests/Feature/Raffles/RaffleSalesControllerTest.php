@@ -7,6 +7,7 @@ use App\Models\Company;
 use App\Models\CompanyMember;
 use App\Models\Purchase;
 use App\Models\Raffle;
+use App\Models\RafflePrize;
 use App\Models\Ticket;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -237,6 +238,36 @@ class RaffleSalesControllerTest extends TestCase
                 ->where('raffle.is_on_sale', false)
                 ->where('raffle.public_url', route('raffles.public', $raffle->slug))
                 ->where('raffle.qr_svg', null));
+    }
+
+    public function testGivesTheOrganizerWhoWonEachExtraPrizeInFullAndWhichOnesNobodyWon(): void
+    {
+        $member = CompanyMember::factory()->create();
+        $raffle = Raffle::factory()->closed(3)->for($member->company)->create(['modality' => RaffleModality::FixedNumbers, 'total_numbers' => 100]);
+        $ana = Purchase::factory()->paid()->for($raffle)->create(['buyer_name' => 'Ana Souza', 'buyer_email' => 'ana@example.com', 'buyer_phone' => '81911112222']);
+        RafflePrize::factory()->for($raffle)->bonus(7)->create(['name' => 'Vale-compras', 'winner_purchase_id' => $ana->id]);
+        RafflePrize::factory()->for($raffle)->bonus(8)->create(['name' => 'Fone']);
+        RafflePrize::factory()->for($raffle)->ranking(1)->create(['name' => 'Churrasqueira', 'winner_purchase_id' => $ana->id]);
+        RafflePrize::factory()->for($raffle)->ranking(2)->create(['name' => 'Cafeteira']);
+
+        $this->actingAs($member->user)
+            ->get(route('company.raffles.sales', [$member->company, $raffle]))
+            ->assertInertia(fn (Assert $page) => $page->where('result.extra_prizes', [
+                ['label' => 'Número 07', 'name' => 'Vale-compras', 'winner' => ['name' => 'Ana Souza', 'email' => 'ana@example.com', 'phone' => '81911112222']],
+                ['label' => 'Número 08', 'name' => 'Fone', 'winner' => null],
+                ['label' => '1º lugar', 'name' => 'Churrasqueira', 'winner' => ['name' => 'Ana Souza', 'email' => 'ana@example.com', 'phone' => '81911112222']],
+                ['label' => '2º lugar', 'name' => 'Cafeteira', 'winner' => null],
+            ]));
+    }
+
+    public function testAClosedRaffleWithoutExtraPrizesGivesAnEmptyList(): void
+    {
+        $member = CompanyMember::factory()->create();
+        $raffle = Raffle::factory()->closed(3)->for($member->company)->create(['modality' => RaffleModality::FixedNumbers, 'total_numbers' => 10]);
+
+        $this->actingAs($member->user)
+            ->get(route('company.raffles.sales', [$member->company, $raffle]))
+            ->assertInertia(fn (Assert $page) => $page->where('result.extra_prizes', []));
     }
 
     public function testHasNoResultWhileTheRaffleIsOnSale(): void

@@ -41,6 +41,15 @@ type Props = {
         winner: { name: string; email: string; phone: string | null };
         drawn_on: string | null;
         draw_note: string | null;
+        extra_prizes: {
+            label: string;
+            name: string;
+            winner: {
+                name: string;
+                email: string;
+                phone: string | null;
+            } | null;
+        }[];
     } | null;
     progress: {
         total: number;
@@ -122,6 +131,21 @@ export default function RaffleSales({
                     )}
                     {result.draw_note && (
                         <p>Como foi sorteado: {result.draw_note}</p>
+                    )}
+                    {result.extra_prizes.length > 0 && (
+                        <>
+                            <h3>Prêmios extras</h3>
+                            <ul>
+                                {result.extra_prizes.map((prize) => (
+                                    <li key={prize.label}>
+                                        {prize.label} · {prize.name}:{' '}
+                                        {prize.winner
+                                            ? `${prize.winner.name} · ${prize.winner.email}${prize.winner.phone ? ` · ${prize.winner.phone}` : ''}`
+                                            : 'sem ganhador'}
+                                    </li>
+                                ))}
+                            </ul>
+                        </>
                     )}
                 </>
             ) : raffle.is_on_sale ? (

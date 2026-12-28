@@ -82,6 +82,16 @@ class Purchase extends Model
     }
 
     /**
+     * Get the extra prizes that this purchase won when the raffle closed.
+     *
+     * @return HasMany<RafflePrize, $this>
+     */
+    public function wonExtraPrizes(): HasMany
+    {
+        return $this->hasMany(RafflePrize::class, 'winner_purchase_id');
+    }
+
+    /**
      * Get the raffle that the purchase is for.
      *
      * @return BelongsTo<Raffle, $this>

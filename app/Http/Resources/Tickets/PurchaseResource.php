@@ -47,6 +47,7 @@ class PurchaseResource extends JsonResource
                 'result' => $raffle->isClosed() ? [
                     ...RaffleResultResource::make($raffle)->resolve($request),
                     'won' => $raffle->winner_purchase_id === $purchase->id,
+                    'extra_prizes_won' => $purchase->wonExtraPrizes()->orderBy('id')->pluck('name')->all(),
                 ] : null,
             ],
             'numbers' => $purchase->tickets()

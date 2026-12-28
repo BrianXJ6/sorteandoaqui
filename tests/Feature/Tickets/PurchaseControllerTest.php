@@ -6,6 +6,7 @@ use App\Enums\Raffles\RaffleModality;
 use App\Models\Company;
 use App\Models\Purchase;
 use App\Models\Raffle;
+use App\Models\RafflePrize;
 use App\Models\ReceivingAccount;
 use App\Models\Ticket;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -207,6 +208,32 @@ class PurchaseControllerTest extends TestCase
                 ->where('purchase.raffle.result.winner', 'Joana Z.')
                 ->where('purchase.raffle.result.won', true)
                 ->where('purchase.raffle.result.draw_note', 'Loteria Federal'));
+    }
+
+    public function testTellsTheBuyerWhichExtraPrizesTheirPurchaseWon(): void
+    {
+        $raffle = Raffle::factory()->closed(7)->create(['total_numbers' => 100]);
+        $winner = Purchase::factory()->paid()->for($raffle)->create();
+        $other = Purchase::factory()->paid()->for($raffle)->create();
+        RafflePrize::factory()->for($raffle)->ranking(1)->create(['name' => 'Churrasqueira', 'winner_purchase_id' => $winner->id]);
+        RafflePrize::factory()->for($raffle)->bonus(5)->create(['name' => 'Vale-compras', 'winner_purchase_id' => $winner->id]);
+        RafflePrize::factory()->for($raffle)->bonus(6)->create(['name' => 'Fone', 'winner_purchase_id' => $other->id]);
+        RafflePrize::factory()->for($raffle)->bonus(8)->create(['name' => 'Garrafa']);
+
+        $this->get(route('purchases.show', $winner->token))
+            ->assertInertia(fn (Assert $page) => $page->where('purchase.raffle.result.extra_prizes_won', ['Churrasqueira', 'Vale-compras']));
+        $this->get(route('purchases.show', $other->token))
+            ->assertInertia(fn (Assert $page) => $page->where('purchase.raffle.result.extra_prizes_won', ['Fone']));
+    }
+
+    public function testASaleThatIsStillOpenHasNoResultAndSoNoExtraPrizesWon(): void
+    {
+        $raffle = Raffle::factory()->active()->create();
+        $purchase = Purchase::factory()->paid()->for($raffle)->create();
+        RafflePrize::factory()->for($raffle)->bonus(5)->create(['winner_purchase_id' => $purchase->id]);
+
+        $this->get(route('purchases.show', $purchase->token))
+            ->assertInertia(fn (Assert $page) => $page->where('purchase.raffle.result', null));
     }
 
     public function testShowsTheResultToTheOthersWithoutExposingTheWinner(): void

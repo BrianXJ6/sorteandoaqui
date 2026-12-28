@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Raffles;
 
+use App\Enums\Raffles\RafflePrizeKind;
 use App\Enums\Raffles\RaffleStatus;
 use App\Enums\Tickets\PurchaseStatus;
 use App\Http\Controllers\Controller;
@@ -9,6 +10,7 @@ use App\Http\Resources\Raffles\RaffleResultResource;
 use App\Http\Resources\Tickets\OrganizerPurchaseResource;
 use App\Models\Company;
 use App\Models\Raffle;
+use App\Models\RafflePrize;
 use App\Services\Qr\QrCodeSvgGenerator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -98,6 +100,19 @@ class RaffleSalesController extends Controller
                 'email' => $winner->buyer_email,
                 'phone' => $winner->buyer_phone,
             ],
+            'extra_prizes' => $raffle->extraPrizes()->with('winnerPurchase')->orderBy('id')->get()
+                ->map(fn (RafflePrize $prize): array => [
+                    'label' => $prize->kind === RafflePrizeKind::BonusNumber
+                        ? __('raffles.sales.bonus_label', ['number' => $raffle->formatNumber((int) $prize->number)])
+                        : __('raffles.sales.ranking_label', ['position' => $prize->position]),
+                    'name' => $prize->name,
+                    'winner' => $prize->winnerPurchase === null ? null : [
+                        'name' => $prize->winnerPurchase->buyer_name,
+                        'email' => $prize->winnerPurchase->buyer_email,
+                        'phone' => $prize->winnerPurchase->buyer_phone,
+                    ],
+                ])
+                ->all(),
         ];
     }
 }
