@@ -897,7 +897,9 @@ leads.
 pelo **link** que o organizador compartilha, e a plataforma tem a landing page e a página do sorteio, nada além disso. A página `/sorteios`, o
 cartão, a opção "não listado" (a coluna `is_listed` foi apagada) e os testes saíram do código. O motivo é a mesma cautela da seção 6, de a
 plataforma não aparecer como quem anuncia sorteios. Isso **substitui** a "descoberta pública" da seção 8 e o texto abaixo, mantido só como
-histórico. Não foi decidido ainda se as páginas dos sorteios devem pedir aos buscadores que não as indexem.
+histórico. **Indexação (decidido em 2026-12-29):** as páginas dos sorteios **não** pedem aos buscadores que fiquem de fora. Aparecer numa busca é o
+funcionamento natural da web e não é divulgação feita pela plataforma. O que a plataforma **não faz** é investir em divulgação: anúncios, vitrine,
+destaque, e-mail ou rede social promovendo sorteios. Se algum dia isso mudar, é decisão nova, e vale levar ao advogado.
 
 **Detalhes que valiam para a vitrine pública (2026-12-23, HISTÓRICO, revogado):**
 - **A página.** `/sorteios`, aberta a qualquer pessoa, com os sorteios que estão **no ar**, do publicado mais recentemente para o mais antigo,
