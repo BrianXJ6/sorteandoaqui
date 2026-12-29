@@ -166,9 +166,15 @@ particularidades conhecidas) estão em `docker/develop/README.md` e
   basta reiniciar.
 - O bucket do MinIO (`sorteandoaqui-local`) e sua policy de leitura pública **não** são
   criados por nenhum script — foram configurados manualmente via `mc` dentro do container
-  `minio` (`mc alias set local http://localhost:9000 <key> <secret>`, `mc mb`,
-  `mc anonymous set download`). Se o volume `minio-vol` for apagado algum dia, repita esse
-  passo.
+  `minio` (`mc alias set local http://localhost:9000 <key> <secret>`, `mc mb`, e a policy).
+  Se o volume `minio-vol` for apagado algum dia, repita esse passo. **A policy deve liberar só
+  `s3:GetObject` nas fotos (`raffles/*`), nunca o atalho `mc anonymous set download`**: ele inclui
+  `s3:ListBucket`, e qualquer pessoa conseguiria listar todas as fotos do bucket, inclusive as de
+  sorteios ainda em rascunho. Em um arquivo JSON, com `Effect: Allow`, `Principal: {"AWS": ["*"]}`,
+  `Action: ["s3:GetObject"]` e `Resource: ["arn:aws:s3:::sorteandoaqui-local/raffles/*"]`, aplique
+  com `mc anonymous set-json <arquivo> local/sorteandoaqui-local`. Não reuse esse bucket (público)
+  para backups. As fotos guardam os metadados EXIF originais (inclusive GPS): ainda não são
+  removidos no envio.
 - **Mudar o `APP_NAME` no `.env` muda o prefixo das chaves do Redis e do Horizon** (`laravel_horizon:` vira `sorteandoaqui_horizon:`, e o
   das filas e do cache também). O Horizon que já está rodando continua com o prefixo antigo e **não enxerga as filas novas**: e-mails e
   jobs ficam parados, e `horizon:status` diz "inativo" porque olha o prefixo novo. Depois de trocar o nome, **reinicie o container**

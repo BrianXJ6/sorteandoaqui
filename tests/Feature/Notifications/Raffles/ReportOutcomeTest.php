@@ -37,6 +37,13 @@ class ReportOutcomeTest extends TestCase
         $this->assertNull($mail->actionUrl);
     }
 
+    public function testSaysThatSomeoneElseMayHaveUsedTheAddressSinceItIsNotConfirmed(): void
+    {
+        $mail = (new ReportOutcome(Raffle::factory()->create(), ReportStatus::Dismissed))->toMail(new \stdClass());
+
+        $this->assertContains('Se não foi você quem fez esta denúncia, pode ignorar este e-mail: alguém pode ter usado o seu endereço.', $mail->introLines);
+    }
+
     public function testGoesByMailInTheQueueAfterTheCommit(): void
     {
         $notification = new ReportOutcome(Raffle::factory()->active()->create(), ReportStatus::Dismissed);

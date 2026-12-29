@@ -367,6 +367,14 @@ de `reserved`:
   expiração ainda não a tenha liberado, porque o comprador pode ter pago nesse intervalo.
 - **Expiração.** Uma tarefa agendada a cada minuto libera só as reservas vencidas. `Em validação` e
   `paga` nunca expiram.
+- **Em aberto, achado na revisão de segurança (2026-12-29), para você decidir:** "Já paguei" tira o prazo da compra, e a reserva é anônima. Quem
+  quiser pode, com e-mails inventados (o limite é por e-mail ou telefone, e há só 10 pedidos por minuto por IP), reservar e clicar "Já paguei" até
+  prender todos os números de um sorteio de 100 números em cerca de 10 pedidos, até o organizador recusar uma por uma; e usar o e-mail ou o telefone de
+  outra pessoa gasta o limite dela naquele sorteio. Saídas possíveis, cada uma com custo: (a) um captcha (Turnstile ou similar) na reserva, que é um
+  serviço externo novo; (b) um prazo máximo para a compra "em validação" (por exemplo, voltar a liberar depois de N dias sem o organizador agir), que muda
+  a regra de que só o organizador decide; (c) um limite de reservas por sorteio e por minuto, que também barra compradores de verdade num lançamento
+  grande. Fora isso, a mensagem do limite diz quantos números aquele e-mail ou telefone tem, o que ajuda quem comprou e também revela a quem digita o
+  e-mail de outra pessoa; tirar a contagem custa clareza para o comprador.
 - **Em aberto:** quando o pagamento chega **depois** de a reserva ser liberada, o sistema recusa a baixa,
   porque os números podem já ser de outra pessoa. Por ora esse caso se resolve fora do sistema
   (devolver o valor ou o comprador reservar de novo). Vale decidir um tratamento melhor com o uso real.
@@ -1052,7 +1060,8 @@ nova, só mais um gatilho pra mecânica que já existe.
   compradores. No máximo **um aviso por dia por sorteio**, e a empresa suspensa ou bloqueada não recebe. Isso pode alertar um organizador de
   má-fé, e a escolha foi priorizar a chance de o organizador responder aos compradores.
 - **Avisar o denunciante (2026-12-29).** Quem deixou e-mail recebe, depois da análise, o desfecho **em termos gerais**: arquivada ("não
-  encontramos motivo para agir") ou encaminhada à administração. **A nota do Suporte nunca vai**, nem o que será feito com a conta.
+  encontramos motivo para agir") ou encaminhada à administração. **A nota do Suporte nunca vai**, nem o que será feito com a conta. Como o e-mail do denunciante **não é confirmado**,
+  alguém pode ter usado o endereço de outra pessoa, então a mensagem diz que, se não foi ela, basta ignorar.
 - **Juntar denúncias parecidas (2026-12-29).** A fila mostra quantas denúncias abertas o mesmo sorteio tem, e quem analisa pode marcar
   **"aplicar a todas as denúncias abertas deste sorteio"**: a mesma decisão e a mesma nota fecham todas de uma vez, sem mexer nas já
   analisadas nem nas de outros sorteios, e cada e-mail de denunciante é avisado **uma vez só**.
@@ -1072,7 +1081,10 @@ nova, só mais um gatilho pra mecânica que já existe.
 - **Onde aparecem.** Na página pública (todas, com a primeira como capa). Enviar e remover ficam no passo 1 do sorteio. (A vitrine, que mostrava a capa, foi removida.)
 - **Ordem e capa (2026-12-29).** O organizador **sobe e desce** cada foto e pode **tornar uma foto a capa**, com o sorteio em rascunho ou no ar;
   depois de encerrado ou cancelado, não. A foto nova entra por último, e a primeira da ordem é sempre a capa.
-- **Fica de fora:** recortar, apagar os arquivos quando o sorteio inteiro é apagado e a foto do organizador.
+- **Fica de fora:** recortar, apagar os arquivos quando o sorteio inteiro é apagado (hoje nenhum sorteio é apagado) e a foto do organizador.
+- **Em aberto, achado na revisão de segurança (2026-12-29):** as fotos são guardadas como foram enviadas, **com os metadados EXIF, inclusive a
+  localização (GPS)**, e ficam públicas. Tirar isso reencodando exige ler a orientação da foto (senão as de celular ficam deitadas), e o contêiner só tem
+  `gd` (sem a extensão `exif`, e o `imagick` só existe na imagem de desenvolvimento): precisa decidir qual extensão entra na imagem de produção.
 
 ## Itens jurídicos e de conformidade (fora do planejamento atual)
 

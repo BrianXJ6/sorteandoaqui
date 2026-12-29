@@ -31,6 +31,7 @@ return [
         'dismissed' => 'Com o que temos, não encontramos motivo para agir sobre esse sorteio. Se você tiver novas informações, envie outra denúncia.',
         'escalated' => 'Encaminhamos o caso à administração da plataforma, que decide as providências.',
         'privacy' => 'Por privacidade, não detalhamos o que foi analisado nem o que será feito com a conta do organizador.',
+        'not_you' => 'Se não foi você quem fez esta denúncia, pode ignorar este e-mail: alguém pode ter usado o seu endereço.',
     ],
     'sent' => 'Denúncia enviada. O Suporte vai analisar. Obrigado por avisar.',
     'reviewed' => 'Denúncia analisada.',

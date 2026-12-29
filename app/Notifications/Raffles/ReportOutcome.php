@@ -53,6 +53,7 @@ class ReportOutcome extends Notification implements ShouldQueue
             ->greeting(__('reports.reporter_mail.greeting'))
             ->line(__('reports.reporter_mail.intro', ['prize' => $this->raffle->prize_name]))
             ->line(__('reports.reporter_mail.'.$this->outcome->value))
-            ->line(__('reports.reporter_mail.privacy'));
+            ->line(__('reports.reporter_mail.privacy'))
+            ->line(__('reports.reporter_mail.not_you'));
     }
 }
