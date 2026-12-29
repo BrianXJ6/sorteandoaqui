@@ -8,6 +8,7 @@ use App\Exceptions\Tickets\PurchaseCannotBeRefunded;
 use App\Models\Purchase;
 use App\Models\Raffle;
 use App\Notifications\Tickets\PurchaseRefunded;
+use App\Services\Audit\AuditTrail;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -47,6 +48,8 @@ class RefundPurchaseAction
             }
 
             $purchase->forceFill(['status' => PurchaseStatus::Refunded, 'refunded_at' => Carbon::now()])->save();
+
+            app(AuditTrail::class)->record($purchase, 'refund_recorded', ['status' => PurchaseStatus::Paid->value], ['status' => PurchaseStatus::Refunded->value, 'amount_cents' => $purchase->amount_cents]);
 
             Notification::route('mail', [$purchase->buyer_email => $purchase->buyer_name])
                 ->notify(new PurchaseRefunded($purchase));

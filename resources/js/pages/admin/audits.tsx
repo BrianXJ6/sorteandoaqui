@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Form, Head, Link } from '@inertiajs/react';
 import AuditController from '@/actions/App/Http/Controllers/Admin/AuditController';
 import CompanyController from '@/actions/App/Http/Controllers/Admin/CompanyController';
 
@@ -7,7 +7,7 @@ type Audit = {
     when: string | null;
     who: string | null;
     event: string;
-    kind: 'company' | 'raffle';
+    kind: 'company' | 'raffle' | 'purchase' | 'receiving_account';
     subject: { name: string; detail: string | null };
     before: Record<string, unknown> | null;
     after: Record<string, unknown>;
@@ -22,11 +22,17 @@ type Props = {
         previous_url: string | null;
         next_url: string | null;
     };
-    filter: { kind: 'company' | 'raffle' | null };
+    filter: {
+        kind: string | null;
+        q: string;
+        from: string | null;
+        to: string | null;
+    };
+    kinds: { value: string; label: string }[];
 };
 
 // Provisional screen: raw markup to prove the flow until the design exists.
-export default function Audits({ audits, pagination, filter }: Props) {
+export default function Audits({ audits, pagination, filter, kinds }: Props) {
     return (
         <>
             <Head title="Administração: auditoria" />
@@ -34,22 +40,56 @@ export default function Audits({ audits, pagination, filter }: Props) {
             <h1>Administração: auditoria</h1>
 
             <p>
-                <Link href={CompanyController.index()}>Contas</Link> ·{' '}
-                <Link href={AuditController.index()}>Tudo</Link> ·{' '}
-                <Link
-                    href={AuditController.index({ query: { kind: 'company' } })}
-                >
-                    Só contas
-                </Link>{' '}
-                ·{' '}
-                <Link
-                    href={AuditController.index({ query: { kind: 'raffle' } })}
-                >
-                    Só sorteios
-                </Link>
-                {filter.kind &&
-                    ` (filtro: ${filter.kind === 'company' ? 'contas' : 'sorteios'})`}
+                <Link href={CompanyController.index()}>Contas</Link>
             </p>
+
+            <Form {...AuditController.index.form()}>
+                {({ errors }) => (
+                    <>
+                        <p>
+                            <label htmlFor="kind">Assunto</label>{' '}
+                            <select
+                                id="kind"
+                                name="kind"
+                                defaultValue={filter.kind ?? ''}
+                            >
+                                <option value="">Tudo</option>
+                                {kinds.map((kind) => (
+                                    <option key={kind.value} value={kind.value}>
+                                        {kind.label}
+                                    </option>
+                                ))}
+                            </select>{' '}
+                            <label htmlFor="q">Quem fez (nome ou e-mail)</label>{' '}
+                            <input
+                                id="q"
+                                name="q"
+                                defaultValue={filter.q}
+                                maxLength={100}
+                            />
+                        </p>
+                        <p>
+                            <label htmlFor="from">De</label>{' '}
+                            <input
+                                id="from"
+                                name="from"
+                                type="date"
+                                defaultValue={filter.from ?? ''}
+                            />{' '}
+                            <label htmlFor="to">até</label>{' '}
+                            <input
+                                id="to"
+                                name="to"
+                                type="date"
+                                defaultValue={filter.to ?? ''}
+                            />{' '}
+                            <button type="submit">Filtrar</button>
+                            {errors.to && <span> {errors.to}</span>}
+                            {errors.from && <span> {errors.from}</span>}
+                        </p>
+                    </>
+                )}
+            </Form>
 
             {audits.length === 0 && <p>Nada registrado ainda.</p>}
 

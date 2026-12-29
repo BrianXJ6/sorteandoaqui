@@ -11,7 +11,9 @@ use App\Exceptions\Tickets\PurchaseCannotBeReleased;
 use App\Models\Purchase;
 use App\Models\Raffle;
 use App\Models\Ticket;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use OwenIt\Auditing\Models\Audit;
 use Tests\TestCase;
 
 class ReleaseReservationActionTest extends TestCase
@@ -30,6 +32,22 @@ class ReleaseReservationActionTest extends TestCase
         $this->assertSame(PurchaseStatus::Released, $fresh->status);
         $this->assertNull($fresh->expires_at);
         $this->assertSame(0, $raffle->tickets()->count());
+    }
+
+    public function testRecordsTheReleaseInTheAuditTrailButNotWhenNothingHappened(): void
+    {
+        config(['audit.console' => true]);
+        $raffle = $this->raffle();
+        $purchase = $this->reservation($raffle, [3]);
+        $organizer = User::factory()->create();
+        $this->actingAs($organizer);
+
+        $this->release($purchase);
+        $this->release($purchase->fresh());
+
+        $audit = Audit::query()->where('event', 'reservation_released')->sole();
+        $this->assertSame([$purchase->id, $organizer->id], [$audit->auditable_id, $audit->user_id]);
+        $this->assertSame(['status' => 'released'], $audit->new_values);
     }
 
     public function testLetsAnotherBuyerTakeTheNumbersThatWereReleased(): void

@@ -961,8 +961,21 @@ destaque, e-mail ou rede social promovendo sorteios. Se algum dia isso mudar, é
   feito, em quê (o sorteio aparece com o nome da empresa), o que havia antes, o que ficou e o motivo, quando existe.
 - **O que nunca mostra.** O endereço IP e o navegador de quem agiu, mesmo gravados na trilha. O item que foi apagado aparece como
   "(removido)", e a ação sem uma pessoa por trás aparece como "sistema".
-- **Fica de fora:** busca por pessoa ou por período, exportar, e auditar o que ainda não é auditado (por exemplo, quem mudou a conta de
-  recebimento ou confirmou um pagamento).
+- **Fica de fora:** exportar a trilha e auditar ações que não mexem em dinheiro nem em quem recebe.
+
+**Detalhes fechados na ampliação da auditoria (2026-12-29), todos provisórios:**
+- **Busca por pessoa e por período.** A tela filtra pelo assunto (contas, sorteios, compras ou contas de recebimento), por uma parte do
+  **nome ou do e-mail de quem agiu** e por um período de **dias** (de/até, os dois dias inclusos, no fuso de Recife). Um período invertido, uma data fora do
+  formato ou um assunto que não existe são recusados com a mensagem no campo, e os filtros acompanham a troca de página. As ações do sistema
+  (sem pessoa) só aparecem sem o filtro de pessoa.
+- **O que passa a ser auditado** (cada uma com quem fez, quando e os valores de antes e de depois): **confirmar o pagamento** de uma compra, marcar que o
+  **pagamento não foi encontrado**, **liberar uma reserva**, **registrar um estorno**, **cadastrar**, **remover** e **tornar padrão** uma conta de
+  recebimento e **trocar a conta de recebimento de um sorteio**. Isso responde, sem ninguém precisar lembrar, quem mexeu no dinheiro e em
+  quem recebe. A confirmação automática pelo Mercado Pago (que não tem uma pessoa) ficou **de fora**, porque o gateway já guarda o registro dele.
+- **Só o que muda.** Confirmar o que já estava confirmado, estornar de novo ou tornar padrão a conta que já era a padrão **não grava nada**, e uma ação
+  recusada (por exemplo, remover uma conta em uso) também não.
+- **A compra nunca é descrita pelo comprador.** A tela diz "Compra nº N", o prêmio e a empresa, e nunca o nome ou o e-mail de quem comprou. A chave PIX
+  aparece na trilha da conta de recebimento porque é justamente o que o Admin precisa conferir em caso de fraude.
 
 ## 8. Descoberta de rifas, confiança e reembolso individual (fechado)
 

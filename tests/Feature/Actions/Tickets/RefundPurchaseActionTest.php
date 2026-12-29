@@ -8,10 +8,12 @@ use App\Exceptions\Tickets\PurchaseCannotBeRefunded;
 use App\Models\Purchase;
 use App\Models\Raffle;
 use App\Models\Ticket;
+use App\Models\User;
 use App\Notifications\Tickets\PurchaseRefunded;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Notification;
+use OwenIt\Auditing\Models\Audit;
 use Tests\TestCase;
 
 class RefundPurchaseActionTest extends TestCase
@@ -35,6 +37,23 @@ class RefundPurchaseActionTest extends TestCase
         $this->assertSame(0, $raffle->availability()['sold']);
         $this->assertSame(10, $raffle->availability()['available']);
         Notification::assertSentOnDemandTimes(PurchaseRefunded::class, 1);
+    }
+
+    public function testRecordsTheRefundInTheAuditTrailOnlyTheFirstTime(): void
+    {
+        config(['audit.console' => true]);
+        Notification::fake();
+        $purchase = $this->paid(Raffle::factory()->active()->create(['total_numbers' => 10]), [3]);
+        $organizer = User::factory()->create();
+        $this->actingAs($organizer);
+
+        $this->refund($purchase);
+        $this->refund($purchase->fresh());
+
+        $audit = Audit::query()->where('event', 'refund_recorded')->sole();
+        $this->assertSame([$purchase->id, $organizer->id], [$audit->auditable_id, $audit->user_id]);
+        $this->assertSame(['status' => 'paid'], $audit->old_values);
+        $this->assertSame(['status' => 'refunded', 'amount_cents' => 500], $audit->new_values);
     }
 
     public function testTheNumbersCanBeBoughtAgainAfterTheRefund(): void

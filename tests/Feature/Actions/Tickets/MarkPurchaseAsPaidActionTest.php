@@ -11,9 +11,11 @@ use App\Exceptions\Tickets\ReservationReleased;
 use App\Models\Purchase;
 use App\Models\Raffle;
 use App\Models\Ticket;
+use App\Models\User;
 use App\Notifications\Tickets\PaymentConfirmed;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use OwenIt\Auditing\Models\Audit;
 use Tests\TestCase;
 
 class MarkPurchaseAsPaidActionTest extends TestCase
@@ -34,6 +36,33 @@ class MarkPurchaseAsPaidActionTest extends TestCase
         $this->assertSame(PurchaseStatus::Paid, $fresh->status);
         $this->assertNull($fresh->expires_at);
         $this->assertSame([3, 8], $fresh->tickets()->orderBy('number')->pluck('number')->all());
+    }
+
+    public function testRecordsWhoConfirmedThePaymentInTheAuditTrail(): void
+    {
+        config(['audit.console' => true]);
+        $raffle = Raffle::factory()->active()->create(['total_numbers' => 10]);
+        $purchase = Purchase::factory()->underReview()->for($raffle)->create(['amount_cents' => 1_500]);
+        $organizer = User::factory()->create();
+        $this->actingAs($organizer);
+
+        app(MarkPurchaseAsPaidAction::class)->handle($purchase);
+
+        $audit = Audit::query()->where('event', 'payment_confirmed')->sole();
+        $this->assertSame($purchase->id, $audit->auditable_id);
+        $this->assertSame($organizer->id, $audit->user_id);
+        $this->assertSame(['status' => 'under_review'], $audit->old_values);
+        $this->assertSame(['status' => 'paid', 'amount_cents' => 1_500], $audit->new_values);
+    }
+
+    public function testConfirmingAPurchaseThatIsAlreadyPaidRecordsNothingNew(): void
+    {
+        config(['audit.console' => true]);
+        $purchase = Purchase::factory()->paid()->create();
+
+        app(MarkPurchaseAsPaidAction::class)->handle($purchase);
+
+        $this->assertSame(0, Audit::query()->count());
     }
 
     public function testMarksAPurchaseUnderReviewAsPaid(): void

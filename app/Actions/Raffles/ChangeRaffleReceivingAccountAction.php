@@ -6,6 +6,7 @@ use App\Exceptions\Raffles\RaffleFieldsLocked;
 use App\Exceptions\Raffles\ReceivingAccountNotInCompany;
 use App\Models\Raffle;
 use App\Models\ReceivingAccount;
+use App\Services\Audit\AuditTrail;
 use Illuminate\Support\Facades\DB;
 
 class ChangeRaffleReceivingAccountAction
@@ -37,7 +38,11 @@ class ChangeRaffleReceivingAccountAction
                 throw new RaffleFieldsLocked('receiving_account_id');
             }
 
+            $before = ReceivingAccount::query()->find($raffle->receiving_account_id)?->only(['name', 'pix_key']);
+
             $raffle->update(['receiving_account_id' => $account->id]);
+
+            app(AuditTrail::class)->record($raffle, 'receiving_account_changed', $before ?? [], $account->only(['name', 'pix_key']));
 
             return $raffle;
         });

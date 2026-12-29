@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use OwenIt\Auditing\Auditable;
+use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
 /**
  * @property int $id
@@ -26,10 +28,20 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['type', 'name', 'pix_key_type', 'pix_key', 'holder_name', 'city', 'is_default'])]
-class ReceivingAccount extends Model
+class ReceivingAccount extends Model implements AuditableContract
 {
     /** @use HasFactory<ReceivingAccountFactory> */
     use HasFactory;
+
+    use Auditable;
+
+    /**
+     * The events that the model audits by itself: none. What is audited is recorded by the actions as events of their own, with the values that
+     * matter, so a change that nobody cares about never fills the trail.
+     *
+     * @var array<int, string>
+     */
+    protected $auditEvents = [];
 
     /**
      * Get the attributes that should be cast.

@@ -7,7 +7,9 @@ use App\Exceptions\Payments\ReceivingAccountInUse;
 use App\Models\Company;
 use App\Models\Raffle;
 use App\Models\ReceivingAccount;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use OwenIt\Auditing\Models\Audit;
 use Tests\TestCase;
 
 class DeleteReceivingAccountActionTest extends TestCase
@@ -21,6 +23,36 @@ class DeleteReceivingAccountActionTest extends TestCase
         app(DeleteReceivingAccountAction::class)->handle($account);
 
         $this->assertDatabaseMissing('receiving_accounts', ['id' => $account->id]);
+    }
+
+    public function testRecordsTheRemovalWithWhatTheAccountWasInTheAuditTrail(): void
+    {
+        config(['audit.console' => true]);
+        $account = ReceivingAccount::factory()->default()->create(['name' => 'Nubank', 'pix_key' => 'chave-da-conta']);
+        $organizer = User::factory()->create();
+        $this->actingAs($organizer);
+
+        app(DeleteReceivingAccountAction::class)->handle($account);
+
+        $audit = Audit::query()->where('event', 'receiving_account_deleted')->sole();
+        $this->assertSame([$account->id, $organizer->id], [$audit->auditable_id, $audit->user_id]);
+        $this->assertSame('Nubank', $audit->old_values['name']);
+        $this->assertSame('chave-da-conta', $audit->old_values['pix_key']);
+        $this->assertSame([], $audit->new_values);
+    }
+
+    public function testAccountThatCannotBeRemovedLeavesNoTrace(): void
+    {
+        config(['audit.console' => true]);
+        $account = ReceivingAccount::factory()->default()->create();
+        Raffle::factory()->active()->create(['company_id' => $account->company_id, 'receiving_account_id' => $account->id]);
+
+        try {
+            app(DeleteReceivingAccountAction::class)->handle($account);
+            $this->fail('An account in use was removed.');
+        } catch (ReceivingAccountInUse) {
+            $this->assertSame(0, Audit::query()->count());
+        }
     }
 
     public function testPromotesTheOldestRemainingAccountWhenTheDefaultIsDeleted(): void

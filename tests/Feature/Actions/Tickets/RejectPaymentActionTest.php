@@ -9,9 +9,11 @@ use App\Exceptions\Tickets\PurchaseAlreadyPaid;
 use App\Models\Purchase;
 use App\Models\Raffle;
 use App\Models\Ticket;
+use App\Models\User;
 use App\Notifications\Tickets\PaymentNotFound;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use OwenIt\Auditing\Models\Audit;
 use Tests\TestCase;
 
 class RejectPaymentActionTest extends TestCase
@@ -32,6 +34,22 @@ class RejectPaymentActionTest extends TestCase
         $this->assertSame(PurchaseStatus::Released, $purchase->fresh()->status);
         $this->assertSame(0, $raffle->tickets()->count());
         $this->assertSame(10, $raffle->availability()['available']);
+    }
+
+    public function testRecordsThatThePaymentWasNotFoundInTheAuditTrail(): void
+    {
+        config(['audit.console' => true]);
+        Notification::fake();
+        $purchase = Purchase::factory()->underReview()->for(Raffle::factory()->active()->create(['total_numbers' => 10]))->create();
+        $organizer = User::factory()->create();
+        $this->actingAs($organizer);
+
+        app(RejectPaymentAction::class)->handle($purchase);
+
+        $audit = Audit::query()->where('event', 'payment_not_found')->sole();
+        $this->assertSame([$purchase->id, $organizer->id], [$audit->auditable_id, $audit->user_id]);
+        $this->assertSame(['status' => 'under_review'], $audit->old_values);
+        $this->assertSame(['status' => 'released'], $audit->new_values);
     }
 
     public function testTellsTheBuyerByEmailExactlyOnce(): void

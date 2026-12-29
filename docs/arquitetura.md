@@ -434,6 +434,11 @@ Registradas aqui porque valem para as próximas fatias e não aparecem no códig
 - **Auditoria.** O `laravel-auditing` só audita o que um modelo declara. `Company` audita `status` e `status_reason` (evento `updated`), e
   `Raffle` não audita nada sozinho (`$auditEvents = []`): a correção do Suporte grava um **evento customizado** (`support_correction`) com os
   valores antes e depois e o motivo. `empty_values` está desligado, e o console não é auditado (`audit.console`), então os testes ligam isso.
+  Todo evento customizado passa por `App\Services\Audit\AuditTrail::record()` (um lugar só, que também desfaz o estado do modelo depois), e quem
+  audita assim — `Raffle`, `Purchase` e `ReceivingAccount` — declara `$auditEvents = []` para o pacote não gravar nada por conta própria. Para auditar
+  uma ação nova: tornar o modelo `Auditable` com esse `$auditEvents`, chamar `record()` **depois** de a ação decidir que algo mudou (nunca no caminho
+  que não muda nada), dar o rótulo em `lang/pt_BR/admin.php` (`admin.audit.events.<assunto>.<evento>`) e, se for um assunto novo, incluí-lo em
+  `AuditFilterRequest::KINDS`, no `AuditController` e no `AdminAuditResource`.
 - **Props compartilhadas do Inertia.** Uma prop da página com o mesmo nome de uma compartilhada **vence** a compartilhada. Por isso as empresas
   do seletor se chamam `myCompanies` e não `companies`, e um teste guarda isso. Prefixar o que é compartilhado.
 - **Modo estrito e fábricas.** Com `Model::shouldBeStrict()`, ler uma coluna que a fábrica não declarou lança `MissingAttributeException`. Toda

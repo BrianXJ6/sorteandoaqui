@@ -8,7 +8,9 @@ use App\Exceptions\Raffles\ReceivingAccountNotInCompany;
 use App\Models\Company;
 use App\Models\Raffle;
 use App\Models\ReceivingAccount;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use OwenIt\Auditing\Models\Audit;
 use Tests\TestCase;
 
 class ChangeRaffleReceivingAccountActionTest extends TestCase
@@ -26,6 +28,38 @@ class ChangeRaffleReceivingAccountActionTest extends TestCase
 
         $this->assertTrue($result->is($raffle));
         $this->assertSame($chosen->id, $raffle->fresh()->receiving_account_id);
+    }
+
+    public function testRecordsWhereTheMoneyWentBeforeAndWhereItGoesNow(): void
+    {
+        config(['audit.console' => true]);
+        $company = Company::factory()->create();
+        $current = ReceivingAccount::factory()->for($company)->default()->create(['name' => 'Antiga', 'pix_key' => 'chave-antiga']);
+        $chosen = ReceivingAccount::factory()->for($company)->create(['name' => 'Nova', 'pix_key' => 'chave-nova']);
+        $raffle = Raffle::factory()->for($company)->create(['receiving_account_id' => $current->id]);
+        $organizer = User::factory()->create();
+        $this->actingAs($organizer);
+
+        $this->change($raffle, $chosen);
+
+        $audit = Audit::query()->where('event', 'receiving_account_changed')->sole();
+        $this->assertSame([$raffle->id, $organizer->id], [$audit->auditable_id, $audit->user_id]);
+        $this->assertSame(['name' => 'Antiga', 'pix_key' => 'chave-antiga'], $audit->old_values);
+        $this->assertSame(['name' => 'Nova', 'pix_key' => 'chave-nova'], $audit->new_values);
+    }
+
+    public function testARefusedChangeLeavesNoTrace(): void
+    {
+        config(['audit.console' => true]);
+        $raffle = Raffle::factory()->active()->create();
+        $foreign = ReceivingAccount::factory()->create();
+
+        try {
+            $this->change($raffle, $foreign);
+        } catch (\Throwable) {
+        }
+
+        $this->assertSame(0, Audit::query()->count());
     }
 
     public function testChoosesAnAccountForADraftThatHadNone(): void

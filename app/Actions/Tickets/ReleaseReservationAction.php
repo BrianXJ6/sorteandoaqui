@@ -7,6 +7,7 @@ use App\Exceptions\Tickets\PurchaseCannotBeReleased;
 use App\Exceptions\Tickets\PurchaseWasRefunded;
 use App\Models\Purchase;
 use App\Models\Raffle;
+use App\Services\Audit\AuditTrail;
 use Illuminate\Support\Facades\DB;
 
 class ReleaseReservationAction
@@ -51,6 +52,8 @@ class ReleaseReservationAction
     {
         $purchase->tickets()->delete();
         $purchase->forceFill(['status' => PurchaseStatus::Released, 'expires_at' => null])->save();
+
+        app(AuditTrail::class)->record($purchase, 'reservation_released', ['status' => PurchaseStatus::Reserved->value], ['status' => PurchaseStatus::Released->value]);
 
         return $purchase;
     }

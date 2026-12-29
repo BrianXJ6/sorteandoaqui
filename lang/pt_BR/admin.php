@@ -12,12 +12,31 @@ return [
     ],
     'audit' => [
         'removed' => '(removido)',
+        'purchase' => 'Compra nº :number',
+        'kinds' => [
+            'company' => 'Contas',
+            'raffle' => 'Sorteios',
+            'purchase' => 'Compras',
+            'receiving_account' => 'Contas de recebimento',
+        ],
         'events' => [
             'company' => [
                 'updated' => 'Status da conta alterado',
             ],
             'raffle' => [
                 'support_correction' => 'Correção de sorteio pelo Suporte',
+                'receiving_account_changed' => 'Conta de recebimento do sorteio trocada',
+            ],
+            'purchase' => [
+                'payment_confirmed' => 'Pagamento confirmado',
+                'payment_not_found' => 'Pagamento marcado como não encontrado',
+                'reservation_released' => 'Reserva liberada pelo organizador',
+                'refund_recorded' => 'Estorno registrado',
+            ],
+            'receiving_account' => [
+                'receiving_account_created' => 'Conta de recebimento cadastrada',
+                'receiving_account_deleted' => 'Conta de recebimento removida',
+                'receiving_account_made_default' => 'Conta de recebimento tornada a padrão',
             ],
         ],
     ],

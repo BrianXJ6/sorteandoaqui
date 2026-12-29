@@ -6,6 +6,7 @@ use App\Enums\Raffles\RaffleStatus;
 use App\Exceptions\Payments\ReceivingAccountInUse;
 use App\Models\Company;
 use App\Models\ReceivingAccount;
+use App\Services\Audit\AuditTrail;
 use Illuminate\Support\Facades\DB;
 
 class DeleteReceivingAccountAction
@@ -33,6 +34,8 @@ class DeleteReceivingAccountAction
             }
 
             $account->raffles()->update(['receiving_account_id' => null]);
+
+            app(AuditTrail::class)->record($account, 'receiving_account_deleted', $account->only(['name', 'pix_key_type', 'pix_key', 'holder_name', 'city', 'is_default']), []);
 
             $account->delete();
 

@@ -4,6 +4,7 @@ namespace App\Actions\Payments;
 
 use App\Models\Company;
 use App\Models\ReceivingAccount;
+use App\Services\Audit\AuditTrail;
 use Illuminate\Support\Facades\DB;
 
 class SetDefaultReceivingAccountAction
@@ -22,12 +23,18 @@ class SetDefaultReceivingAccountAction
         return DB::transaction(function () use ($account): ReceivingAccount {
             Company::query()->whereKey($account->company_id)->lockForUpdate()->firstOrFail();
 
+            $wasDefault = (bool) $account->is_default;
+
             ReceivingAccount::query()
                 ->where('company_id', $account->company_id)
                 ->whereKeyNot($account->getKey())
                 ->update(['is_default' => false]);
 
             $account->forceFill(['is_default' => true])->save();
+
+            if (! $wasDefault) {
+                app(AuditTrail::class)->record($account, 'receiving_account_made_default', ['is_default' => false], ['is_default' => true]);
+            }
 
             return $account;
         });

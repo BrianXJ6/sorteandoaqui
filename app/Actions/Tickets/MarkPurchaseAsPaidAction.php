@@ -11,6 +11,7 @@ use App\Exceptions\Tickets\ReservationReleased;
 use App\Models\Purchase;
 use App\Models\Raffle;
 use App\Notifications\Tickets\PaymentConfirmed;
+use App\Services\Audit\AuditTrail;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -66,7 +67,11 @@ class MarkPurchaseAsPaidAction
                 $this->assignRandomNumbers($raffle, $purchase);
             }
 
+            $before = $purchase->status->value;
+
             $purchase->forceFill(['status' => PurchaseStatus::Paid, 'expires_at' => null])->save();
+
+            app(AuditTrail::class)->record($purchase, 'payment_confirmed', ['status' => $before], ['status' => PurchaseStatus::Paid->value, 'amount_cents' => $purchase->amount_cents]);
 
             Notification::route('mail', [$purchase->buyer_email => $purchase->buyer_name])
                 ->notify(new PaymentConfirmed($purchase));

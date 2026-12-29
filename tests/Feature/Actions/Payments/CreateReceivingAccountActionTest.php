@@ -8,9 +8,11 @@ use App\Enums\Payments\PixKeyType;
 use App\Enums\Payments\ReceivingAccountType;
 use App\Exceptions\Payments\PixKeyAlreadyRegistered;
 use App\Models\Company;
+use App\Models\CompanyMember;
 use App\Models\ReceivingAccount;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use OwenIt\Auditing\Models\Audit;
 use Tests\TestCase;
 
 class CreateReceivingAccountActionTest extends TestCase
@@ -33,6 +35,21 @@ class CreateReceivingAccountActionTest extends TestCase
             'holder_name' => 'Maria Silva',
             'city' => 'Recife',
         ]);
+    }
+
+    public function testRecordsTheNewAccountInTheAuditTrailWithItsKey(): void
+    {
+        config(['audit.console' => true]);
+        $member = CompanyMember::factory()->owner()->create();
+        $this->actingAs($member->user);
+
+        $account = $this->action()->handle($member->company, $this->dto(['name' => 'Nubank', 'pixKey' => '52998224725', 'pixKeyType' => PixKeyType::Cpf]));
+
+        $audit = Audit::query()->where('event', 'receiving_account_created')->sole();
+        $this->assertSame([$account->id, $member->user_id], [$audit->auditable_id, $audit->user_id]);
+        $this->assertSame([], $audit->old_values);
+        $this->assertSame('52998224725', $audit->new_values['pix_key']);
+        $this->assertSame('Nubank', $audit->new_values['name']);
     }
 
     public function testMakesTheFirstAccountTheDefaultEvenWhenNotAskedTo(): void

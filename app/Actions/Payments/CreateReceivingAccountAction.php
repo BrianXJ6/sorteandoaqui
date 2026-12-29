@@ -7,6 +7,7 @@ use App\Enums\Payments\ReceivingAccountType;
 use App\Exceptions\Payments\PixKeyAlreadyRegistered;
 use App\Models\Company;
 use App\Models\ReceivingAccount;
+use App\Services\Audit\AuditTrail;
 use Illuminate\Support\Facades\DB;
 
 class CreateReceivingAccountAction
@@ -38,7 +39,7 @@ class CreateReceivingAccountAction
                 $company->receivingAccounts()->update(['is_default' => false]);
             }
 
-            return $company->receivingAccounts()->create([
+            $account = $company->receivingAccounts()->create([
                 'type' => ReceivingAccountType::PixManual,
                 'name' => $dto->name,
                 'pix_key_type' => $dto->pixKeyType,
@@ -47,6 +48,10 @@ class CreateReceivingAccountAction
                 'city' => $dto->city,
                 'is_default' => $isDefault,
             ]);
+
+            app(AuditTrail::class)->record($account, 'receiving_account_created', [], $account->only(['name', 'pix_key_type', 'pix_key', 'holder_name', 'city', 'is_default']));
+
+            return $account;
         });
     }
 }

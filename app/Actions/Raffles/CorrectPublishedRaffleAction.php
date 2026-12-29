@@ -11,9 +11,8 @@ use App\Exceptions\Raffles\CorrectionReasonRequired;
 use App\Exceptions\Raffles\RaffleNotCorrectable;
 use App\Exceptions\Raffles\TotalNumbersBelowUsed;
 use App\Models\Raffle;
+use App\Services\Audit\AuditTrail;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Event;
-use OwenIt\Auditing\Events\AuditCustom;
 
 class CorrectPublishedRaffleAction
 {
@@ -130,14 +129,6 @@ class CorrectPublishedRaffleAction
      */
     private function audit(Raffle $raffle, array $before, array $after): void
     {
-        $raffle->auditEvent = 'support_correction';
-        $raffle->isCustomEvent = true;
-        $raffle->auditCustomOld = $before;
-        $raffle->auditCustomNew = $after;
-
-        Event::dispatch(new AuditCustom($raffle));
-
-        $raffle->isCustomEvent = false;
-        $raffle->auditCustomOld = $raffle->auditCustomNew = null;
+        app(AuditTrail::class)->record($raffle, 'support_correction', $before, $after);
     }
 }

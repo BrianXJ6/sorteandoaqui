@@ -9,6 +9,7 @@ use App\Exceptions\Tickets\PurchaseWasRefunded;
 use App\Models\Purchase;
 use App\Models\Raffle;
 use App\Notifications\Tickets\PaymentNotFound;
+use App\Services\Audit\AuditTrail;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 
@@ -55,6 +56,8 @@ class RejectPaymentAction
     {
         $purchase->tickets()->delete();
         $purchase->forceFill(['status' => PurchaseStatus::Released, 'expires_at' => null])->save();
+
+        app(AuditTrail::class)->record($purchase, 'payment_not_found', ['status' => PurchaseStatus::UnderReview->value], ['status' => PurchaseStatus::Released->value]);
 
         Notification::route('mail', [$purchase->buyer_email => $purchase->buyer_name])
             ->notify(new PaymentNotFound($purchase));
