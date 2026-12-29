@@ -48,6 +48,23 @@ credenciais de **teste** e preencha no `.env` (que não é versionado) `MERCADOP
 Sem um endereço público para o Mercado Pago chamar (`MERCADOPAGO_NOTIFICATION_URL`), a confirmação vem do botão "Já paguei,
 conferir agora" da tela e da conferência que roda a cada minuto.
 
+### Onde fica cada coisa (em <http://localhost:8000>)
+
+| Endereço | Para quem | O que é |
+|---|---|---|
+| `/` | todos | A página inicial: o que é a plataforma e os caminhos de cada pessoa (entrar, criar conta, abrir o painel, reenviar bilhetes e, para a equipe, as áreas internas) |
+| `/register` e `/login` | quem organiza | Criar conta e entrar. Quem se cadastra já tem a própria empresa |
+| `/dashboard` | quem organiza | Abre o painel da última empresa usada (`/empresas/{empresa}/painel`), de onde saem os sorteios, as contas de recebimento, a equipe e o perfil |
+| `/sorteio/{endereço}` | compradores | A página pública de um sorteio, que só se acha pelo link que o organizador compartilha |
+| `/recuperar-bilhetes` | compradores | Reenvia por e-mail os links das compras |
+| `/admin/empresas` e `/admin/auditoria` | **Admin** | Suspender, bloquear e reativar contas, e a auditoria geral |
+| `/suporte/sorteios` e `/suporte/denuncias` | **Suporte** e Admin | Achar e corrigir sorteios, e a fila de denúncias |
+| `/horizon` | dev | Painel das filas |
+| <http://localhost:8025> | dev | Mailpit, onde chegam todos os e-mails |
+
+As áreas `/admin` e `/suporte` não aparecem para quem não tem o papel (dão "não encontrado"), e a página inicial só mostra o link
+delas a quem tem. Para dar um papel a um usuário que já se cadastrou, use o comando `user:grant-role` acima.
+
 A aplicação fica em <http://localhost:8000>. No primeiro boot o container cria o `.env` a partir do
 `.env.example` e instala as dependências do Composer. Os detalhes do ambiente e as pegadinhas
 conhecidas estão em [`docker/develop/README.md`](docker/develop/README.md) e no `CLAUDE.md`.
