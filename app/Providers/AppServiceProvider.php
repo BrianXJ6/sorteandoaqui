@@ -7,6 +7,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Markdown;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
@@ -40,6 +41,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureUrls();
         $this->configureRouteBindings();
         $this->configureRateLimiting();
+        $this->configureMail();
     }
 
     /**
@@ -76,6 +78,18 @@ class AppServiceProvider extends ServiceProvider
     protected function configureModels(): void
     {
         Model::shouldBeStrict(!app()->isProduction());
+    }
+
+    /**
+     * Make the e-mails read the values that people typed as plain text. The mail templates are Markdown, so a name such as "[pague aqui](https://golpe.example)"
+     * would become a link, or an image that tracks the reader, inside a message that comes from the platform. With the secured encoding that the framework
+     * offers, the characters that make a link out of a value are escaped when it is put in a template.
+     *
+     * @return void
+     */
+    protected function configureMail(): void
+    {
+        Markdown::withSecuredEncoding();
     }
 
     /**

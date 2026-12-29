@@ -7,6 +7,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Str;
 
 class PaymentConfirmed extends Notification implements ShouldQueue
 {
@@ -53,7 +54,7 @@ class PaymentConfirmed extends Notification implements ShouldQueue
 
         return (new MailMessage())
             ->subject(__('tickets.mail.paid.subject', ['prize' => $purchase->raffle->prize_name]))
-            ->greeting(__('tickets.mail.greeting', ['name' => $purchase->buyer_name]))
+            ->greeting(__('tickets.mail.greeting', ['name' => Str::squish($purchase->buyer_name)]))
             ->line(__('tickets.mail.paid.confirmed', ['prize' => $purchase->raffle->prize_name]))
             ->line(trans_choice('tickets.mail.paid.numbers', $purchase->quantity, ['numbers' => $numbers]))
             ->action(__('tickets.mail.paid.action'), route('purchases.show', $purchase->token))

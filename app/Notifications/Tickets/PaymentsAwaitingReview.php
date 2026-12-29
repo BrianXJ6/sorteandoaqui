@@ -2,6 +2,7 @@
 
 namespace App\Notifications\Tickets;
 
+use App\Concerns\BuildsMarkdownLinks;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -9,6 +10,7 @@ use Illuminate\Notifications\Notification;
 
 class PaymentsAwaitingReview extends Notification implements ShouldQueue
 {
+    use BuildsMarkdownLinks;
     use Queueable;
 
     /**
@@ -52,10 +54,8 @@ class PaymentsAwaitingReview extends Notification implements ShouldQueue
             ->line(__('tickets.mail.reminder.intro'));
 
         foreach ($this->raffles as $raffle) {
-            $mail->line(sprintf(
-                '[%s — %s](%s)',
-                $raffle['prize_name'],
-                trans_choice('tickets.mail.reminder.line', $raffle['count'], ['count' => $raffle['count']]),
+            $mail->line($this->markdownLink(
+                $raffle['prize_name'].' — '.trans_choice('tickets.mail.reminder.line', $raffle['count'], ['count' => $raffle['count']]),
                 $raffle['url'],
             ));
         }

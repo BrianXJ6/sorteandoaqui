@@ -2,6 +2,7 @@
 
 namespace App\Notifications\Tickets;
 
+use App\Concerns\BuildsMarkdownLinks;
 use App\Models\Purchase;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -11,6 +12,7 @@ use Illuminate\Notifications\Notification;
 
 class PurchaseLinksRecovered extends Notification implements ShouldQueue
 {
+    use BuildsMarkdownLinks;
     use Queueable;
 
     /**
@@ -53,10 +55,8 @@ class PurchaseLinksRecovered extends Notification implements ShouldQueue
 
         foreach ($this->purchases as $purchase) {
             /** @var Purchase $purchase */
-            $mail->line(sprintf(
-                '[%s — %s](%s)',
-                $purchase->raffle->prize_name,
-                $purchase->status->label(),
+            $mail->line($this->markdownLink(
+                $purchase->raffle->prize_name.' — '.$purchase->status->label(),
                 route('purchases.show', $purchase->token),
             ));
         }

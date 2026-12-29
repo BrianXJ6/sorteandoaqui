@@ -22,8 +22,8 @@ class PurchaseLinksRecoveredTest extends TestCase
         $mail = (new PurchaseLinksRecovered(new Collection([$paid, $reserved])))->toMail(new \stdClass());
 
         $this->assertSame('Os links das suas compras', $mail->subject);
-        $this->assertContains('['.'Cesta de café — Paga'.']('.route('purchases.show', $paid->token).')', $mail->introLines);
-        $this->assertContains('['.'Bicicleta — Reservada'.']('.route('purchases.show', $reserved->token).')', $mail->introLines);
+        $this->assertContains('['.'Cesta de café — Paga'.']('.route('purchases.show', $paid->token).')', array_map('strval', $mail->introLines));
+        $this->assertContains('['.'Bicicleta — Reservada'.']('.route('purchases.show', $reserved->token).')', array_map('strval', $mail->introLines));
     }
 
     public function testWarnsThatKnowingAnAddressGivesNoAccess(): void

@@ -8,6 +8,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Str;
 
 class PurchaseRefunded extends Notification implements ShouldQueue
 {
@@ -51,7 +52,7 @@ class PurchaseRefunded extends Notification implements ShouldQueue
 
         return (new MailMessage())
             ->subject(__('tickets.mail.refunded.subject', ['prize' => $raffle->prize_name]))
-            ->greeting(__('tickets.mail.refunded.greeting', ['name' => $this->purchase->buyer_name]))
+            ->greeting(__('tickets.mail.refunded.greeting', ['name' => Str::squish($this->purchase->buyer_name)]))
             ->line(__('tickets.mail.refunded.recorded', [
                 'organizer' => $raffle->company->name,
                 'amount' => Raffle::formatReais($this->purchase->amount_cents),

@@ -439,6 +439,16 @@ Registradas aqui porque valem para as próximas fatias e não aparecem no códig
   uma ação nova: tornar o modelo `Auditable` com esse `$auditEvents`, chamar `record()` **depois** de a ação decidir que algo mudou (nunca no caminho
   que não muda nada), dar o rótulo em `lang/pt_BR/admin.php` (`admin.audit.events.<assunto>.<evento>`) e, se for um assunto novo, incluí-lo em
   `AuditFilterRequest::KINDS`, no `AuditController` e no `AdminAuditResource`.
+- **E-mails e texto digitado por outras pessoas.** Os e-mails são Markdown, e o nome do comprador, o prêmio, o nome da empresa e quem convida vêm de
+  gente que não é a plataforma. Sem cuidado, `[pague aqui](https://golpe.example)` vira link, e `![](https://golpe.example/p.png)` vira uma imagem que
+  rastreia quem lê, dentro de uma mensagem que sai do remetente da plataforma (medido: acontecia). A correção é o `Markdown::withSecuredEncoding()` do
+  framework, ligado em `AppServiceProvider::configureMail()`: todo valor posto num template tem `[`, `]` e `\` escapados. Três consequências para
+  quem mexer em e-mail: (1) **a linha que é um link de propósito não pode ser uma string** (os colchetes sairiam como texto), e sim
+  `$this->markdownLink($texto, $url)` do trait `App\Concerns\BuildsMarkdownLinks`, que escapa só o texto do link; (2) a **saudação** não é achatada
+  pelo Laravel como as linhas, então um nome nela passa por `Str::squish()` (senão uma quebra de linha abre um título); (3) toda notificação nova que
+  leve texto de alguém entra na lista de `tests/Feature/Notifications/MailInjectionTest.php`, que renderiza o e-mail de verdade e compara a estrutura
+  (links, imagens, títulos, listas) com a de um nome comum. O assunto não é Markdown e fica como está (uma quebra de linha nele não injeta
+  cabeçalho, o Symfony codifica). Negrito e código digitados continuam valendo: é só estética.
 - **Props compartilhadas do Inertia.** Uma prop da página com o mesmo nome de uma compartilhada **vence** a compartilhada. Por isso as empresas
   do seletor se chamam `myCompanies` e não `companies`, e um teste guarda isso. Prefixar o que é compartilhado.
 - **Modo estrito e fábricas.** Com `Model::shouldBeStrict()`, ler uma coluna que a fábrica não declarou lança `MissingAttributeException`. Toda

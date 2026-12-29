@@ -16,8 +16,8 @@ class PaymentsAwaitingReviewTest extends TestCase
         ]))->toMail(new \stdClass());
 
         $this->assertSame('Você tem 4 pagamentos para conferir', $mail->subject);
-        $this->assertContains('[Cesta de café — 3 pagamentos para conferir](https://example.com/vendas-a)', $mail->introLines);
-        $this->assertContains('[Bicicleta — 1 pagamento para conferir](https://example.com/vendas-b)', $mail->introLines);
+        $this->assertContains('[Cesta de café — 3 pagamentos para conferir](https://example.com/vendas-a)', array_map('strval', $mail->introLines));
+        $this->assertContains('[Bicicleta — 1 pagamento para conferir](https://example.com/vendas-b)', array_map('strval', $mail->introLines));
     }
 
     public function testSpeaksInTheSingularForOnePayment(): void

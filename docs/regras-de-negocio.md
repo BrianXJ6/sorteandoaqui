@@ -75,8 +75,10 @@ controle, não multiplicar servidores.
 - **Aviso ao dono quando alguém entra (2026-12-29).** Quando um convite é aceito, o **dono** recebe um e-mail com o nome e o e-mail de quem
   entrou e o link da página da equipe, para remover a pessoa se não a reconhecer. Não avisa quem já era da empresa, nem quando o convite é
   recusado. **O e-mail não traz o nome** que a pessoa escolheu ao se cadastrar, só o endereço que o próprio dono digitou no convite: o nome é
-  texto livre de outra pessoa, que um e-mail da plataforma leria como link ou formatação (uma revisão mostrou que tirar alguns caracteres não
-  basta, porque um endereço solto como `www.exemplo.com` também vira link), e o dono reconhece o endereço que ele mesmo convidou.
+  texto livre de outra pessoa, que poderia se passar por alguém que o dono conhece, e o endereço é o identificador em que ele pode confiar. (A
+  primeira versão justificava isso dizendo que um endereço solto, como `www.exemplo.com`, viraria link no e-mail. Isso foi medido depois e **não
+  acontece** neste conversor de Markdown; o que vira link ou imagem é a sintaxe `[texto](url)`, e isso é tratado em todos os e-mails de uma vez, ver
+  `docs/arquitetura.md`.)
 - **Fica de fora:** mudar o papel de alguém além da passagem de titularidade (hoje só existem dono e colaborador, então um papel novo
   depende de decidir o que ele pode fazer).
 

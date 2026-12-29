@@ -7,6 +7,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Str;
 
 class PaymentNotFound extends Notification implements ShouldQueue
 {
@@ -51,7 +52,7 @@ class PaymentNotFound extends Notification implements ShouldQueue
 
         return (new MailMessage())
             ->subject(__('tickets.mail.not_found.subject', ['prize' => $raffle->prize_name]))
-            ->greeting(__('tickets.mail.greeting', ['name' => $purchase->buyer_name]))
+            ->greeting(__('tickets.mail.greeting', ['name' => Str::squish($purchase->buyer_name)]))
             ->line(__('tickets.mail.not_found.body', ['prize' => $raffle->prize_name, 'organizer' => $raffle->company->name]))
             ->line(__('tickets.mail.not_found.help'))
             ->action(__('tickets.mail.not_found.action'), route('raffles.public', $raffle->slug));

@@ -7,6 +7,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Str;
 
 class ExtraPrizesWon extends Notification implements ShouldQueue
 {
@@ -50,7 +51,7 @@ class ExtraPrizesWon extends Notification implements ShouldQueue
 
         $mail = (new MailMessage())
             ->subject(trans_choice('raffles.mail.extra_prizes.subject', count($this->prizes), ['prize' => $raffle->prize_name]))
-            ->greeting(__('raffles.mail.extra_prizes.greeting', ['name' => $this->purchase->buyer_name]))
+            ->greeting(__('raffles.mail.extra_prizes.greeting', ['name' => Str::squish($this->purchase->buyer_name)]))
             ->line(trans_choice('raffles.mail.extra_prizes.intro', count($this->prizes), ['prize' => $raffle->prize_name]));
 
         foreach ($this->prizes as $name) {
