@@ -6,6 +6,26 @@ return [
         'suspended' => 'Suspensa',
         'blocked' => 'Bloqueada',
     ],
+    'status_mail' => [
+        'greeting' => 'Olá!',
+        'reason' => 'Motivo informado: :reason',
+        'action' => 'Abrir a empresa',
+        'suspended' => [
+            'subject' => 'A empresa :company foi suspensa',
+            'intro' => 'A conta da empresa :company foi suspensa pela plataforma.',
+            'effect' => 'Enquanto durar a suspensão, os sorteios ficam indisponíveis para o público e nenhuma venda nova é feita. Para entender o motivo ou pedir a reativação, fale com o suporte da plataforma.',
+        ],
+        'blocked' => [
+            'subject' => 'A empresa :company foi bloqueada',
+            'intro' => 'A conta da empresa :company foi bloqueada pela plataforma.',
+            'effect' => 'Enquanto durar o bloqueio, os sorteios ficam indisponíveis para o público e nenhuma venda nova é feita. Para entender o motivo, fale com o suporte da plataforma.',
+        ],
+        'active' => [
+            'subject' => 'A empresa :company foi reativada',
+            'intro' => 'A conta da empresa :company foi reativada pela plataforma.',
+            'effect' => 'Os sorteios voltam a aparecer para o público e as vendas podem continuar.',
+        ],
+    ],
     'team' => [
         'invited' => 'Convite enviado.',
         'invitation_revoked' => 'Convite cancelado.',

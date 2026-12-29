@@ -7,8 +7,11 @@ use App\DTOs\Companies\CompanyStatusChangeDto;
 use App\Enums\Companies\CompanyStatus;
 use App\Exceptions\Companies\CompanyStatusReasonRequired;
 use App\Models\Company;
+use App\Models\CompanyMember;
 use App\Models\User;
+use App\Notifications\Companies\CompanyStatusChanged;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use OwenIt\Auditing\Models\Audit;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -148,6 +151,72 @@ class ChangeCompanyStatusActionTest extends TestCase
         $this->change($company, CompanyStatus::Suspended, '  Em análise.  ');
 
         $this->assertSame($before, Audit::query()->count());
+    }
+
+    public function testEveryPersonOfTheCompanyIsToldAboutTheChangeWithItsStatusAndReason(): void
+    {
+        Notification::fake();
+        $company = Company::factory()->create();
+        $owner = CompanyMember::factory()->owner()->for($company)->create()->user;
+        $collaborator = CompanyMember::factory()->for($company)->create()->user;
+        $stranger = CompanyMember::factory()->create()->user;
+
+        $this->change($company, CompanyStatus::Suspended, 'Denúncias de compradores.');
+
+        foreach ([$owner, $collaborator] as $member) {
+            Notification::assertSentTo($member, CompanyStatusChanged::class, fn (CompanyStatusChanged $notification): bool => $notification->status === CompanyStatus::Suspended
+                && $notification->reason === 'Denúncias de compradores.');
+        }
+        Notification::assertNotSentTo($stranger, CompanyStatusChanged::class);
+        Notification::assertSentTimes(CompanyStatusChanged::class, 2);
+    }
+
+    public function testAReactivationIsAnnouncedWithoutAReason(): void
+    {
+        Notification::fake();
+        $company = Company::factory()->suspended('Em análise.')->create();
+        $owner = CompanyMember::factory()->owner()->for($company)->create()->user;
+
+        $this->change($company, CompanyStatus::Active, 'ignorado');
+
+        Notification::assertSentTo($owner, CompanyStatusChanged::class, fn (CompanyStatusChanged $notification): bool => $notification->status === CompanyStatus::Active && $notification->reason === null);
+    }
+
+    public function testNobodyIsToldWhenNothingChanged(): void
+    {
+        Notification::fake();
+        $company = Company::factory()->suspended('Em análise.')->create();
+        CompanyMember::factory()->owner()->for($company)->create();
+
+        $this->change($company, CompanyStatus::Suspended, 'Em análise.');
+        $this->change($company, CompanyStatus::Suspended, '  Em análise.  ');
+
+        Notification::assertNothingSent();
+    }
+
+    public function testChangingOnlyTheReasonIsAChangeAndTellsThemAgain(): void
+    {
+        Notification::fake();
+        $company = Company::factory()->suspended('Em análise.')->create();
+        CompanyMember::factory()->owner()->for($company)->create();
+
+        $this->change($company, CompanyStatus::Suspended, 'Confirmado após análise.');
+
+        Notification::assertSentTimes(CompanyStatusChanged::class, 1);
+    }
+
+    public function testARefusedChangeTellsNobody(): void
+    {
+        Notification::fake();
+        $company = Company::factory()->create();
+        CompanyMember::factory()->owner()->for($company)->create();
+
+        try {
+            $this->change($company, CompanyStatus::Suspended, '   ');
+        } catch (CompanyStatusReasonRequired) {
+        }
+
+        Notification::assertNothingSent();
     }
 
     public function testDecidesFromTheCurrentStateAndNotFromAStaleCopy(): void

@@ -856,7 +856,7 @@ leads.
 - **Auditoria.** Cada mudança de status grava quem fez, quando, o status de antes e o de depois e o motivo, usando o `laravel-auditing`.
   Só o status e o motivo são auditados, e uma auditoria sem nenhuma mudança deixou de ser gravada. Mudanças feitas pelo console (Artisan,
   Tinker) **não** são auditadas, porque o pacote não audita o console por padrão.
-- **Em aberto.** (1) O organizador **não recebe e-mail** quando a conta é suspensa: ele só vê a página ao entrar. (2) Os compradores de uma
+- **Em aberto.** (1) ~~O organizador não recebe e-mail quando a conta é suspensa~~: desde 2026-12-29 **todas as pessoas da empresa** recebem um e-mail a cada mudança de status (suspensa, bloqueada ou reativada), com o motivo informado, o que isso muda nas vendas e o link da empresa; quem muda só o motivo também avisa de novo, e pedir o que a conta já tem não avisa ninguém. (2) Os compradores de uma
   conta suspensa que já disseram "já paguei" ficam esperando uma conferência que o organizador não consegue fazer. (3) O seletor de várias
   empresas ainda não existe, então a regra de mostrá-las desabilitadas, com o motivo, espera por ele.
 

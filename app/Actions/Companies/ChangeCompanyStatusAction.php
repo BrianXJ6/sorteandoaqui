@@ -6,7 +6,9 @@ use App\DTOs\Companies\CompanyStatusChangeDto;
 use App\Enums\Companies\CompanyStatus;
 use App\Exceptions\Companies\CompanyStatusReasonRequired;
 use App\Models\Company;
+use App\Notifications\Companies\CompanyStatusChanged;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 
 class ChangeCompanyStatusAction
 {
@@ -35,6 +37,8 @@ class ChangeCompanyStatusAction
             }
 
             $company->forceFill(['status' => $dto->status, 'status_reason' => $reason])->save();
+
+            Notification::send($company->members()->get(), new CompanyStatusChanged($company, $dto->status, $reason));
 
             return $company;
         });
