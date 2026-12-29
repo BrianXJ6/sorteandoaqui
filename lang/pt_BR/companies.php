@@ -48,6 +48,13 @@ return [
         'invitation_for_another_email' => 'Este convite foi enviado para outro e-mail. Entre com a conta desse e-mail para aceitar.',
         'email_not_verified' => 'Confirme o seu e-mail antes de aceitar o convite.',
         'cannot_remove_member' => 'O dono da empresa não pode ser removido, e só dá para remover quem é colaborador dela.',
+        'joined_mail' => [
+            'subject' => 'Uma pessoa entrou na empresa :company',
+            'greeting' => 'Olá!',
+            'intro' => ':name (:email) aceitou o convite e agora colabora com a empresa :company.',
+            'advice' => 'Se você não reconhece essa pessoa, remova-a pela página da equipe.',
+            'action' => 'Ver a equipe',
+        ],
         'ownership_mail' => [
             'subject' => 'Você agora é o dono da empresa :company',
             'greeting' => 'Olá!',

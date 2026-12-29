@@ -12,8 +12,10 @@ use App\Models\Company;
 use App\Models\CompanyInvitation;
 use App\Models\CompanyMember;
 use App\Models\User;
+use App\Notifications\Companies\CompanyMemberJoined;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class AcceptInvitationActionTest extends TestCase
@@ -31,6 +33,50 @@ class AcceptInvitationActionTest extends TestCase
         $this->assertTrue($company->is($invitation->company));
         $this->assertSame(CompanyRole::Collaborator, $company->members()->whereKey($user->id)->first()->pivot->role);
         $this->assertSame('2027-01-15 12:00:00', $invitation->fresh()->accepted_at->toDateTimeString());
+    }
+
+    public function testTheOwnerIsToldWhoJoinedAndNobodyElseIs(): void
+    {
+        Notification::fake();
+        $invitation = CompanyInvitation::factory()->create(['email' => 'ana@example.com']);
+        $owner = CompanyMember::factory()->owner()->for($invitation->company)->create()->user;
+        $other = CompanyMember::factory()->for($invitation->company)->create()->user;
+        $user = User::factory()->create(['email' => 'ana@example.com', 'name' => 'Ana Souza']);
+
+        $this->accept($invitation, $user);
+
+        Notification::assertSentTo($owner, CompanyMemberJoined::class, fn (CompanyMemberJoined $notification): bool => $notification->memberName === 'Ana Souza' && $notification->memberEmail === 'ana@example.com' && $notification->company->is($invitation->company));
+        Notification::assertNotSentTo($other, CompanyMemberJoined::class);
+        Notification::assertNotSentTo($user, CompanyMemberJoined::class);
+        Notification::assertSentTimes(CompanyMemberJoined::class, 1);
+    }
+
+    public function testNobodyIsToldWhenThePersonWasAlreadyAMember(): void
+    {
+        Notification::fake();
+        $invitation = CompanyInvitation::factory()->create(['email' => 'ana@example.com']);
+        CompanyMember::factory()->owner()->for($invitation->company)->create();
+        $user = User::factory()->create(['email' => 'ana@example.com']);
+        CompanyMember::factory()->for($invitation->company)->for($user)->create();
+
+        $this->accept($invitation, $user);
+
+        Notification::assertNothingSent();
+    }
+
+    public function testNobodyIsToldWhenTheInvitationIsRefused(): void
+    {
+        Notification::fake();
+        $invitation = CompanyInvitation::factory()->create(['email' => 'ana@example.com', 'accepted_at' => now()]);
+        CompanyMember::factory()->owner()->for($invitation->company)->create();
+        $user = User::factory()->create(['email' => 'ana@example.com']);
+
+        try {
+            $this->accept($invitation, $user);
+            $this->fail('A used invitation was accepted.');
+        } catch (InvitationNotUsable) {
+            Notification::assertNothingSent();
+        }
     }
 
     public function testTheEmailIsComparedWithoutCaringAboutCapitalLetters(): void

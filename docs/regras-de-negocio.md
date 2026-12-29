@@ -72,7 +72,11 @@ controle, não multiplicar servidores.
   **no máximo 3**, e as empresas em que só colabora não contam. O limite existe porque **os limites de um sorteio (como o do Grátis) são por
   empresa**, e sem teto bastaria criar empresas para multiplicá-los. É uma defesa simples e provisória, e não impede alguém de se cadastrar
   de novo com outro e-mail.
-- **Fica de fora:** mudar o papel de alguém além da passagem de titularidade, e o aviso ao dono quando o convite é aceito.
+- **Aviso ao dono quando alguém entra (2026-12-29).** Quando um convite é aceito, o **dono** recebe um e-mail com o nome e o e-mail de quem
+  entrou e o link da página da equipe, para remover a pessoa se não a reconhecer. Não avisa quem já era da empresa, nem quando o convite é
+  recusado, e o nome (escolhido por quem se cadastrou) perde os caracteres que o e-mail leria como link ou formatação.
+- **Fica de fora:** mudar o papel de alguém além da passagem de titularidade (hoje só existem dono e colaborador, então um papel novo
+  depende de decidir o que ele pode fazer).
 
 **Gancho pra outro tópico:** "colaboradores" vira um diferencial pago — conta
 simples (free) não permite convidar colaboradores (evita o owner precisar
