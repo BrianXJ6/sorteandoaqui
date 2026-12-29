@@ -36,6 +36,19 @@ class TeamControllerTest extends TestCase
                 ->where('invitations.0.id', $open->id)->where('invitations.0.expired', false));
     }
 
+    public function testTheSeventhInvitationInAMinuteIsRefusedSoTheFormCannotBeUsedToFloodAnAddress(): void
+    {
+        Notification::fake();
+        [$owner, $company] = $this->owner();
+
+        foreach (range(1, 6) as $attempt) {
+            $this->actingAs($owner)->post(route('company.team.invite', $company), ['email' => 'vitima@example.com'])->assertSessionHasNoErrors();
+        }
+
+        $this->actingAs($owner)->post(route('company.team.invite', $company), ['email' => 'vitima@example.com'])->assertStatus(429);
+        Notification::assertSentOnDemandTimes(CompanyInvitationSent::class, 6);
+    }
+
     public function testTheTokenOfAnInvitationNeverReachesTheScreen(): void
     {
         [$owner, $company] = $this->owner();

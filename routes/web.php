@@ -88,7 +88,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('empresas/{company}/painel', DashboardController::class)->name('company.dashboard');
 
         Route::get('empresas/{company}/equipe', [TeamController::class, 'index'])->name('company.team.index');
-        Route::post('empresas/{company}/equipe/convites', [TeamController::class, 'invite'])->name('company.team.invite');
+        Route::post('empresas/{company}/equipe/convites', [TeamController::class, 'invite'])->middleware('throttle:6,1')->name('company.team.invite');
 
         Route::scopeBindings()->group(function () {
             Route::delete('empresas/{company}/equipe/convites/{invitation}', [TeamController::class, 'revoke'])->name('company.team.revoke');
