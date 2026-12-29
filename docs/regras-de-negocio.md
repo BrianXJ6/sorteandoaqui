@@ -969,7 +969,7 @@ nova, só mais um gatilho pra mecânica que já existe.
 **Detalhes fechados na implementação da denúncia (2026-12-29), todos provisórios:**
 - **Quem denuncia.** Qualquer visitante, **sem conta**, pelo formulário "Denunciar este sorteio" no fim da página pública (não aparece na
   pré-visualização). Escolhe o motivo (prêmio não entregue, suspeita de golpe, informação enganosa ou outro), conta o que aconteceu (de
-  10 a 1.000 caracteres) e pode deixar o e-mail, que só o Suporte vê. Limite de **5 denúncias por hora por endereço**. Sorteio em rascunho
+  10 a 1.000 caracteres) e pode deixar o e-mail, que só o Suporte vê. Limite de **5 envios por hora por endereço**, contando também os que falham na validação, para ninguém inundar a fila. Sorteio em rascunho
   não tem página e não recebe denúncia.
 - **Quem analisa.** O Suporte e o Admin, numa fila em `/suporte/denuncias`, da mais antiga para a mais nova, com filtro por status. Cada
   denúncia é analisada **uma vez**, com uma decisão e um **motivo obrigatório** (até 500 caracteres): **arquivar** (sem procedência) ou
