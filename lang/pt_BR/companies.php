@@ -8,7 +8,7 @@ return [
     ],
     'create' => [
         'created' => 'Empresa criada. Você é o dono dela.',
-        'too_many' => 'Você já é dono de 3 empresas, que é o máximo.',
+        'too_many' => 'Você já é dono de :max empresas, que é o máximo.',
     ],
     'status_mail' => [
         'greeting' => 'Olá!',
@@ -39,9 +39,11 @@ return [
         'ownership_transferred' => 'A titularidade foi passada. Você agora é colaborador da empresa.',
         'owner_cannot_leave' => 'O dono não sai da empresa. Passe a titularidade a um colaborador antes.',
         'new_owner_must_be_a_collaborator' => 'A titularidade só pode ser passada a um colaborador da empresa.',
+        'only_the_owner_can_transfer' => 'Só o dono da empresa pode passar a titularidade.',
+        'new_owner_has_too_many_companies' => 'Essa pessoa já é dona de :max empresas, que é o máximo, e não pode receber mais uma.',
         'accepted' => 'Você agora faz parte desta empresa.',
         'already_member' => 'Esta pessoa já faz parte da empresa.',
-        'too_many_members' => 'A empresa já tem o máximo de 5 pessoas, contando os convites em aberto.',
+        'too_many_members' => 'A empresa já tem o máximo de :max pessoas, contando os convites em aberto.',
         'invitation_not_usable' => 'Este convite não vale mais: ele venceu, já foi usado ou foi cancelado. Peça um novo ao dono da empresa.',
         'invitation_for_another_email' => 'Este convite foi enviado para outro e-mail. Entre com a conta desse e-mail para aceitar.',
         'email_not_verified' => 'Confirme o seu e-mail antes de aceitar o convite.',

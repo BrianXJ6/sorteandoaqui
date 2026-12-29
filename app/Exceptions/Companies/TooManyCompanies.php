@@ -3,6 +3,7 @@
 namespace App\Exceptions\Companies;
 
 use App\Exceptions\BusinessRuleViolation;
+use App\Models\Company;
 
 class TooManyCompanies extends BusinessRuleViolation
 {
@@ -13,7 +14,7 @@ class TooManyCompanies extends BusinessRuleViolation
      */
     public function __construct()
     {
-        parent::__construct(__('companies.create.too_many'));
+        parent::__construct(__('companies.create.too_many', ['max' => Company::MAX_OWNED_PER_PERSON]));
     }
 
     /**

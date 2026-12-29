@@ -193,6 +193,20 @@ class TeamControllerTest extends TestCase
         $this->assertTrue($company->isOwnedBy($owner));
     }
 
+    public function testTheCollaboratorWhoOwnsTheMaximumOfCompaniesCannotReceiveAnotherOne(): void
+    {
+        Notification::fake();
+        [$owner, $company] = $this->owner();
+        $collaborator = CompanyMember::factory()->for($company)->create();
+        CompanyMember::factory()->owner()->for($collaborator->user)->count(Company::MAX_OWNED_PER_PERSON)->create();
+
+        $this->actingAs($owner)
+            ->post(route('company.team.transfer', [$company, $collaborator->user]))
+            ->assertSessionHasErrors(['member' => 'Essa pessoa já é dona de 3 empresas, que é o máximo, e não pode receber mais uma.']);
+
+        $this->assertTrue($company->isOwnedBy($owner));
+    }
+
     public function testACollaboratorLeavesAndGoesToThePanelOfAnotherCompany(): void
     {
         $collaborator = CompanyMember::factory()->create();

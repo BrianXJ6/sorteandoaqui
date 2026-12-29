@@ -4,7 +4,9 @@ namespace Tests\Feature\Actions\Companies;
 
 use App\Actions\Companies\TransferOwnershipAction;
 use App\Enums\Companies\CompanyRole;
+use App\Exceptions\Companies\NewOwnerHasTooManyCompanies;
 use App\Exceptions\Companies\NewOwnerMustBeACollaborator;
+use App\Exceptions\Companies\OnlyTheOwnerCanTransfer;
 use App\Models\Company;
 use App\Models\CompanyMember;
 use App\Models\User;
@@ -70,9 +72,50 @@ class TransferOwnershipActionTest extends TestCase
         [$company, , $collaborator] = $this->company();
         $other = CompanyMember::factory()->for($company)->create()->user;
 
-        $this->expectException(NewOwnerMustBeACollaborator::class);
+        $this->expectException(OnlyTheOwnerCanTransfer::class);
 
         app(TransferOwnershipAction::class)->handle($company, $collaborator, $other);
+    }
+
+    public function testNobodyReceivesItWhileAlreadyOwningTheMaximumOfCompanies(): void
+    {
+        Notification::fake();
+        [$company, $owner, $collaborator] = $this->company();
+        CompanyMember::factory()->owner()->for($collaborator)->count(Company::MAX_OWNED_PER_PERSON)->create();
+
+        try {
+            app(TransferOwnershipAction::class)->handle($company, $owner, $collaborator);
+            $this->fail('A person went over the limit of companies through a transfer.');
+        } catch (NewOwnerHasTooManyCompanies $exception) {
+            $this->assertSame('member', $exception->field());
+            $this->assertStringContainsString((string) Company::MAX_OWNED_PER_PERSON, $exception->getMessage());
+        }
+
+        $this->assertTrue($company->isOwnedBy($owner));
+        $this->assertFalse($company->isOwnedBy($collaborator));
+        Notification::assertNothingSent();
+    }
+
+    public function testReceivesItWhileOwningOneLessThanTheMaximum(): void
+    {
+        Notification::fake();
+        [$company, $owner, $collaborator] = $this->company();
+        CompanyMember::factory()->owner()->for($collaborator)->count(Company::MAX_OWNED_PER_PERSON - 1)->create();
+
+        app(TransferOwnershipAction::class)->handle($company, $owner, $collaborator);
+
+        $this->assertTrue($company->isOwnedBy($collaborator));
+    }
+
+    public function testCompaniesWhereThePersonIsOnlyACollaboratorDoNotCountTowardsTheLimit(): void
+    {
+        Notification::fake();
+        [$company, $owner, $collaborator] = $this->company();
+        CompanyMember::factory()->for($collaborator)->count(Company::MAX_OWNED_PER_PERSON + 2)->create();
+
+        app(TransferOwnershipAction::class)->handle($company, $owner, $collaborator);
+
+        $this->assertTrue($company->isOwnedBy($collaborator));
     }
 
     public function testTheOtherCompaniesOfTheSamePeopleAreNotTouched(): void
