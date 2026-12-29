@@ -1,4 +1,5 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import AuditController from '@/actions/App/Http/Controllers/Admin/AuditController';
 import CompanyController from '@/actions/App/Http/Controllers/Admin/CompanyController';
 import CompanyStatusController from '@/actions/App/Http/Controllers/Admin/CompanyStatusController';
 
@@ -38,6 +39,10 @@ export default function AdminCompanies({
             <Head title="Administração: contas" />
 
             <h1>Administração: contas</h1>
+
+            <p>
+                <Link href={AuditController.index()}>Auditoria</Link>
+            </p>
 
             <Form {...CompanyController.index.form()}>
                 <p>

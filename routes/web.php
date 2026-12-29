@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Users\InternalRole;
+use App\Http\Controllers\Admin\AuditController as AdminAuditController;
 use App\Http\Controllers\Admin\CompanyController as AdminCompanyController;
 use App\Http\Controllers\Admin\CompanyStatusController as AdminCompanyStatusController;
 use App\Http\Controllers\Companies\CompanyProfileController;
@@ -140,6 +141,7 @@ Route::middleware(['auth', 'verified', EnsureUserHasInternalRole::class.':'.Inte
     ->group(function () {
         Route::get('empresas', [AdminCompanyController::class, 'index'])->name('companies.index');
         Route::patch('empresas/{managedCompany}/status', AdminCompanyStatusController::class)->name('companies.status');
+        Route::get('auditoria', [AdminAuditController::class, 'index'])->name('audits.index');
     });
 
 Route::middleware(['auth', 'verified', EnsureUserHasInternalRole::class.':'.InternalRole::Support->value.','.InternalRole::Admin->value])

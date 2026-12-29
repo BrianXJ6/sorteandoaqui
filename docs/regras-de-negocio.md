@@ -876,7 +876,7 @@ leads.
 - **Motivo e auditoria.** Todo pedido de correção exige um **motivo** (até 500 caracteres). Cada correção grava um evento próprio
   (`support_correction`) com **quem fez, quando, os valores de antes e de depois e o motivo**, e a tela de correção lista as últimas dez do
   sorteio. As edições do rascunho **não** são auditadas, e pedir os valores que o sorteio já tem não muda nem grava nada.
-- **Em aberto.** (1) Não existe ainda uma tela de auditoria geral: a trilha só aparece por sorteio. (2) O Suporte não suspende conta: ele
+- **Em aberto.** (1) ~~Não existe ainda uma tela de auditoria geral~~: existe desde 2026-12-29, só para o Admin (ver abaixo). (2) O Suporte não suspende conta: ele
   escala para o Admin, como as regras dizem, e a denúncia que o dispara existe desde 2026-12-29 (seção 8). (3) Se a faixa pudesse mudar numa correção, a
   diferença da taxa de ativação teria de ser cobrada, e isso espera a taxa de ativação.
 
@@ -934,6 +934,17 @@ leads.
   Um sorteio que não puder ser cancelado por uma corrida não impede os outros.
 - **O que o organizador pode fazer.** Registrar o resultado ou cancelar por conta própria. **Não existe pedido de prorrogação** (decisão provisória).
   Sorteios que já estejam perto do limite quando a regra entrar no ar recebem o aviso, ou são cancelados, na primeira execução.
+
+**Detalhes fechados na implementação da auditoria geral (2026-12-29), todos provisórios:**
+- **Quem vê.** Só o **Admin**, em `/admin/auditoria`, linkada da tela das contas. O Suporte e o organizador recebem 404, como em qualquer
+  área interna. O Suporte continua vendo só as correções do sorteio que ele mesmo abre.
+- **O que mostra.** A trilha de **tudo o que hoje é auditado**: as mudanças de status das contas e as correções de sorteio feitas pelo
+  Suporte. Da mais nova para a mais antiga, 30 por página, com filtro "só contas" ou "só sorteios". Cada linha diz quando, quem, o que foi
+  feito, em quê (o sorteio aparece com o nome da empresa), o que havia antes, o que ficou e o motivo, quando existe.
+- **O que nunca mostra.** O endereço IP e o navegador de quem agiu, mesmo gravados na trilha. O item que foi apagado aparece como
+  "(removido)", e a ação sem uma pessoa por trás aparece como "sistema".
+- **Fica de fora:** busca por pessoa ou por período, exportar, e auditar o que ainda não é auditado (por exemplo, quem mudou a conta de
+  recebimento ou confirmou um pagamento).
 
 ## 8. Descoberta de rifas, confiança e reembolso individual (fechado)
 
