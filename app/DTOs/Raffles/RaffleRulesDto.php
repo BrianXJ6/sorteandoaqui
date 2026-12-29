@@ -15,7 +15,6 @@ class RaffleRulesDto extends Data
      * @param int $reservationExpiryHours
      * @param int $maxSimultaneousReservations
      * @param \Illuminate\Support\Carbon|null $expectedDrawDate
-     * @param bool|null $isListed whether the raffle appears in the public showcase, or null to leave it as it is
      *
      * @return void
      */
@@ -24,7 +23,6 @@ class RaffleRulesDto extends Data
         public readonly int $maxSimultaneousReservations,
         #[WithCast(DateTimeInterfaceCast::class, format: 'Y-m-d')]
         public readonly ?Carbon $expectedDrawDate = null,
-        public readonly ?bool $isListed = null,
     ) {
     }
 }

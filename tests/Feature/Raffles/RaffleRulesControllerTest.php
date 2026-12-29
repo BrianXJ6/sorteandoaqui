@@ -8,6 +8,8 @@ use App\Models\Raffle;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -251,65 +253,23 @@ class RaffleRulesControllerTest extends TestCase
         };
     }
 
-    public function testTheOrganizerChoosesWhetherTheRaffleAppearsInTheShowcase(): void
+    public function testThereIsNoShowcaseAnymoreSoTheRulesCarryNoChoiceAboutIt(): void
     {
         [$user, $company] = $this->memberWithCompany();
         $raffle = Raffle::factory()->for($company)->create(['total_numbers' => 50]);
-
-        $this->actingAs($user)
-            ->patch(route('company.raffles.rules.update', [$company, $raffle]), $this->payload(['is_listed' => '0']))
-            ->assertSessionHasNoErrors();
-        $this->assertFalse($raffle->fresh()->is_listed);
-
-        $this->actingAs($user)
-            ->patch(route('company.raffles.rules.update', [$company, $raffle]), $this->payload(['is_listed' => '1']))
-            ->assertSessionHasNoErrors();
-        $this->assertTrue($raffle->fresh()->is_listed);
-    }
-
-    public function testTheChoiceCanStillBeChangedAfterThePublication(): void
-    {
-        [$user, $company] = $this->memberWithCompany();
-        $raffle = Raffle::factory()->active()->for($company)->create(['total_numbers' => 10]);
-
-        $this->actingAs($user)
-            ->patch(route('company.raffles.rules.update', [$company, $raffle]), $this->payload(['is_listed' => '0']))
-            ->assertSessionHasNoErrors();
-
-        $this->assertFalse($raffle->fresh()->is_listed);
-    }
-
-    public function testKeepsTheChoiceWhenTheFieldIsNotSent(): void
-    {
-        [$user, $company] = $this->memberWithCompany();
-        $raffle = Raffle::factory()->for($company)->create(['total_numbers' => 50, 'is_listed' => false]);
-
-        $this->actingAs($user)
-            ->patch(route('company.raffles.rules.update', [$company, $raffle]), $this->payload())
-            ->assertSessionHasNoErrors();
-
-        $this->assertFalse($raffle->fresh()->is_listed);
-    }
-
-    public function testRejectsAChoiceThatIsNotYesOrNo(): void
-    {
-        [$user, $company] = $this->memberWithCompany();
-        $raffle = Raffle::factory()->for($company)->create(['total_numbers' => 50]);
-
-        $this->actingAs($user)
-            ->patch(route('company.raffles.rules.update', [$company, $raffle]), $this->payload(['is_listed' => 'talvez']))
-            ->assertSessionHasErrors('is_listed');
-
-        $this->assertTrue($raffle->fresh()->is_listed);
-    }
-
-    public function testTheSecondStepShowsTheCurrentChoice(): void
-    {
-        [$user, $company] = $this->memberWithCompany();
-        $raffle = Raffle::factory()->for($company)->create(['total_numbers' => 50, 'is_listed' => false]);
 
         $this->actingAs($user)
             ->get(route('company.raffles.rules.edit', [$company, $raffle]))
-            ->assertInertia(fn ($page) => $page->where('raffle.is_listed', false));
+            ->assertInertia(fn ($page) => $page->missing('raffle.is_listed'));
+        $this->actingAs($user)
+            ->patch(route('company.raffles.rules.update', [$company, $raffle]), $this->payload(['is_listed' => '0']))
+            ->assertSessionHasNoErrors();
+        $this->assertFalse(Schema::hasColumn('raffles', 'is_listed'));
+    }
+
+    public function testThePublicAddressOfTheShowcaseIsGone(): void
+    {
+        $this->get('/sorteios')->assertNotFound();
+        $this->assertFalse(Route::has('raffles.showcase'));
     }
 }

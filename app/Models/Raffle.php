@@ -37,7 +37,6 @@ use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
  * @property int $max_simultaneous_reservations
  * @property Carbon|null $expected_draw_date
  * @property Carbon|null $published_at
- * @property bool $is_listed
  * @property int|null $winning_number
  * @property int|null $winner_purchase_id
  * @property Carbon|null $drawn_at
@@ -57,7 +56,6 @@ use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
     'number_price_cents',
     'reservation_expiry_hours',
     'max_simultaneous_reservations',
-    'is_listed',
     'expected_draw_date',
 ])]
 class Raffle extends Model implements AuditableContract
@@ -205,7 +203,6 @@ class Raffle extends Model implements AuditableContract
             'cancelled_at' => 'datetime',
             'time_cap_warned_at' => 'datetime',
             'bonus_reveal' => BonusReveal::class,
-            'is_listed' => 'boolean',
         ];
     }
 

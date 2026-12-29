@@ -12,7 +12,6 @@ type Props = {
         total_numbers: number | null;
         reservation_expiry_hours: number;
         max_simultaneous_reservations: number;
-        is_listed: boolean;
         expected_draw_date: string | null;
     };
     limits: {
@@ -106,22 +105,6 @@ export default function RaffleRules({ company, raffle, limits }: Props) {
                             />
                             {errors.expected_draw_date && (
                                 <span> {errors.expected_draw_date}</span>
-                            )}
-                        </p>
-                        <p>
-                            <input type="hidden" name="is_listed" value="0" />
-                            <label>
-                                <input
-                                    type="checkbox"
-                                    name="is_listed"
-                                    value="1"
-                                    defaultChecked={raffle.is_listed}
-                                />{' '}
-                                Mostrar este sorteio na vitrine pública (sem
-                                isso, só quem tem o link o encontra)
-                            </label>
-                            {errors.is_listed && (
-                                <span> {errors.is_listed}</span>
                             )}
                         </p>
                         <button type="submit" disabled={processing}>

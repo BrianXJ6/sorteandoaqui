@@ -49,7 +49,6 @@ class UpdateRaffleRulesAction
                 'reservation_expiry_hours' => $dto->reservationExpiryHours,
                 'max_simultaneous_reservations' => $dto->maxSimultaneousReservations,
                 'expected_draw_date' => $dto->expectedDrawDate,
-                'is_listed' => $dto->isListed ?? $raffle->is_listed,
             ]);
 
             return $raffle;
