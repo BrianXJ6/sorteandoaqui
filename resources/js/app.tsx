@@ -12,7 +12,7 @@ void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
     layout: (name) => {
         switch (true) {
-            case name === 'welcome':
+            case name === 'landing':
             case name === 'raffles/public':
             case name === 'purchases/show':
             case name === 'purchases/recover':
