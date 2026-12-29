@@ -48,6 +48,19 @@ controle, não multiplicar servidores.
   independente do domínio usado pra acessar. Suspender é um update num
   campo — nunca mais depende de infra entrar em servidor.
 
+**Detalhes fechados na implementação dos colaboradores (2026-12-29), todos provisórios:**
+- **Convite.** O **dono** convida por **e-mail**, na tela "Equipe" do painel. A pessoa não precisa ter conta ainda. O link vale **7 dias** e
+  **só para aquele e-mail**: quem abre precisa entrar com a conta desse e-mail, **confirmado**. Só o hash do token fica no banco, e o token
+  vai só no e-mail. Convidar de novo um e-mail que já tem convite aberto troca o link (o antigo para de valer) e renova o prazo.
+- **Quem pode o quê.** O colaborador **cria, edita e acompanha os sorteios e as vendas**, mas **não acessa as contas de recebimento, o perfil
+  nem a equipe**. Só o dono convida, cancela convites e remove colaboradores. **O dono não pode ser removido**, e remover alguém não apaga
+  nada do que a pessoa fez, porque os sorteios são da empresa.
+- **Limite.** No máximo **5 pessoas** por empresa, contando o dono e os convites em aberto (convite vencido ou aceito não conta). Esse
+  número é provisório e **substitui por enquanto o limite por plano** do gancho abaixo, que espera a mensalidade.
+- **Várias empresas.** Quem aceita já pode ter a própria empresa: passa a pertencer às duas, e o seletor de empresas mostra as duas.
+- **Fica de fora:** o colaborador sair sozinho, passar a titularidade, mudar o papel de alguém, reenviar o convite com um clique e a
+  denúncia ou o aviso ao dono quando o convite é aceito.
+
 **Gancho pra outro tópico:** "colaboradores" vira um diferencial pago — conta
 simples (free) não permite convidar colaboradores (evita o owner precisar
 compartilhar login/senha); planos pagos liberam convidar até N pessoas. Nível
@@ -877,9 +890,8 @@ leads.
 - **O seletor (provisório).** Aparece só para quem tem duas ou mais empresas, no painel e na página que recusa uma empresa suspensa, como uma
   lista simples: a atual em destaque, as outras como link, e a que não pode operar desabilitada, com o status e o motivo. Quem está numa
   empresa suspensa consegue assim trocar para uma que funciona, em vez de ficar preso. A barra lateral e o logo da empresa esperam o design.
-- **Em aberto.** Hoje **ninguém consegue entrar numa segunda empresa pela aplicação**: criar outra empresa e convidar colaboradores não
-  existem (colaboradores são pós-MVP), então o seletor só aparece para vínculos criados direto no banco. Falta decidir como uma pessoa (uma
-  agência, por exemplo) passa a ter mais de uma empresa.
+- **Em aberto.** Uma pessoa passa a ter mais de uma empresa **sendo convidada como colaboradora** (desde 2026-12-29, ver a seção 1), e o
+  seletor mostra todas. **Criar uma segunda empresa por conta própria** (uma agência, por exemplo) continua sem existir.
 
 **Detalhes fechados na implementação da vitrine pública (2026-12-23):**
 - **A página.** `/sorteios`, aberta a qualquer pessoa, com os sorteios que estão **no ar**, do publicado mais recentemente para o mais antigo,
