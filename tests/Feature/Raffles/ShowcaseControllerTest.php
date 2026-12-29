@@ -5,10 +5,12 @@ namespace Tests\Feature\Raffles;
 use App\Models\Company;
 use App\Models\Purchase;
 use App\Models\Raffle;
+use App\Models\RafflePhoto;
 use App\Models\ReceivingAccount;
 use App\Models\Ticket;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -42,6 +44,20 @@ class ShowcaseControllerTest extends TestCase
                 ->where('raffles.0.total_numbers', 10)
                 ->where('raffles.0.available', 10)
                 ->where('raffles.0.percent_sold', 0));
+    }
+
+    public function testEachCardHasTheCoverPhotoOrNone(): void
+    {
+        Storage::fake();
+        $with = Raffle::factory()->active()->create(['prize_name' => 'Com foto']);
+        RafflePhoto::factory()->for($with)->create(['path' => 'raffles/1/capa.jpg']);
+        RafflePhoto::factory()->for($with)->create(['path' => 'raffles/1/outra.jpg']);
+        $without = Raffle::factory()->active()->create(['prize_name' => 'Sem foto']);
+
+        $this->get(route('raffles.showcase'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('raffles.0.prize_name', $without->prize_name)->where('raffles.0.photo_url', null)
+                ->where('raffles.1.prize_name', $with->prize_name)->where('raffles.1.photo_url', Storage::url('raffles/1/capa.jpg')));
     }
 
     public function testLeavesOutWhatIsNotOnSaleOrWasKeptOutByTheOrganizer(): void
@@ -107,7 +123,7 @@ class ShowcaseControllerTest extends TestCase
 
         $this->get(route('raffles.showcase'))
             ->assertInertia(fn (Assert $page) => $page->where('raffles.0', fn ($card) => array_keys($card->toArray()) === [
-                'prize_name', 'organizer', 'url', 'number_price', 'modality_label', 'total_numbers', 'available', 'percent_sold', 'expected_draw_date',
+                'prize_name', 'organizer', 'photo_url', 'url', 'number_price', 'modality_label', 'total_numbers', 'available', 'percent_sold', 'expected_draw_date',
             ]));
     }
 

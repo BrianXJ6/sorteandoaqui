@@ -1,5 +1,6 @@
 import { Form, Head } from '@inertiajs/react';
 import RaffleDetailsController from '@/actions/App/Http/Controllers/Raffles/RaffleDetailsController';
+import RafflePhotoController from '@/actions/App/Http/Controllers/Raffles/RafflePhotoController';
 
 type Props = {
     company: {
@@ -11,6 +12,9 @@ type Props = {
         prize_name: string;
         description: string | null;
         prize_locked: boolean;
+        photos: { id: number; url: string }[];
+        photos_open: boolean;
+        photo_limit: number;
     } | null;
 };
 
@@ -66,6 +70,73 @@ export default function RaffleDetails({ company, raffle }: Props) {
                     </>
                 )}
             </Form>
+
+            {raffle && (
+                <>
+                    <h2>Fotos do prêmio</h2>
+                    <p>
+                        Até {raffle.photo_limit} fotos (JPEG, PNG ou WebP, de
+                        até 3 MB). A primeira é a capa.
+                    </p>
+                    {raffle.photos.length === 0 && <p>Nenhuma foto ainda.</p>}
+                    <ul>
+                        {raffle.photos.map((photo) => (
+                            <li key={photo.id}>
+                                <img
+                                    src={photo.url}
+                                    alt="Foto do prêmio"
+                                    width={120}
+                                />
+                                {raffle.photos_open && (
+                                    <Form
+                                        {...RafflePhotoController.destroy.form({
+                                            company: company.slug,
+                                            raffle: raffle.id,
+                                            photo: photo.id,
+                                        })}
+                                    >
+                                        <button type="submit">Remover</button>
+                                    </Form>
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+                    {raffle.photos_open &&
+                        raffle.photos.length < raffle.photo_limit && (
+                            <Form
+                                {...RafflePhotoController.store.form({
+                                    company: company.slug,
+                                    raffle: raffle.id,
+                                })}
+                                resetOnSuccess
+                            >
+                                {({ errors, processing }) => (
+                                    <p>
+                                        <label htmlFor="photo">
+                                            Enviar uma foto
+                                        </label>
+                                        <br />
+                                        <input
+                                            id="photo"
+                                            name="photo"
+                                            type="file"
+                                            accept="image/jpeg,image/png,image/webp"
+                                        />{' '}
+                                        <button
+                                            type="submit"
+                                            disabled={processing}
+                                        >
+                                            Enviar
+                                        </button>
+                                        {errors.photo && (
+                                            <span> {errors.photo}</span>
+                                        )}
+                                    </p>
+                                )}
+                            </Form>
+                        )}
+                </>
+            )}
         </>
     );
 }

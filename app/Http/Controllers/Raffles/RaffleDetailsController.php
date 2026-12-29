@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Raffles;
 
 use App\Actions\Raffles\CreateRaffleDraftAction;
 use App\Actions\Raffles\UpdateRaffleDetailsAction;
+use App\Enums\Raffles\RaffleStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Raffles\StoreRaffleRequest;
 use App\Http\Requests\Raffles\UpdateRaffleDetailsRequest;
 use App\Models\Company;
 use App\Models\Raffle;
+use App\Models\RafflePhoto;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -71,6 +73,9 @@ class RaffleDetailsController extends Controller
             'raffle' => [
                 ...$raffle->only(['id', 'prize_name', 'description']),
                 'prize_locked' => ! $raffle->isDraft(),
+                'photos' => $raffle->photos()->get()->map(fn (RafflePhoto $photo): array => ['id' => $photo->id, 'url' => $photo->url()])->all(),
+                'photos_open' => in_array($raffle->status, [RaffleStatus::Draft, RaffleStatus::Active], true),
+                'photo_limit' => RafflePhoto::MAX_PER_RAFFLE,
             ],
         ]);
     }

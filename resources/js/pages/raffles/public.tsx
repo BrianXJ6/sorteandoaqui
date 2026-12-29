@@ -12,6 +12,7 @@ type Props = {
         status: 'draft' | 'active' | 'closed' | 'cancelled' | 'unavailable';
         prize_name: string;
         description: string | null;
+        photos: string[];
         organizer: string;
         number_price: string;
         modality: 'fixed_numbers' | 'random_quotas';
@@ -87,6 +88,19 @@ export default function PublicRaffle({
             )}
 
             <h1>{raffle.prize_name}</h1>
+            {raffle.photos.length > 0 && (
+                <p>
+                    {raffle.photos.map((url) => (
+                        <img
+                            key={url}
+                            src={url}
+                            alt={`Foto do prêmio: ${raffle.prize_name}`}
+                            width={240}
+                            loading="lazy"
+                        />
+                    ))}
+                </p>
+            )}
             <p>R$ {raffle.number_price} por número</p>
 
             {cancelled && (

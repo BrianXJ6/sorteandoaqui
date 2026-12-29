@@ -96,6 +96,8 @@ fatia vira commits pequenos, com testes e Pint verdes:
 - [ ] Estorno automático via gateway (depende da conexão da conta do organizador com o Mercado Pago)
 - [x] Painel interno do Suporte e auditoria. Com a área `/suporte`, a lista de sorteios sem dados financeiros, a correção dos campos
       travados com motivo e a trilha de auditoria por sorteio. A tela de auditoria geral e o painel do Vendedor ficam para depois.
+- [x] Fotos do prêmio: até 5 por sorteio (JPEG, PNG ou WebP, até 3 MB), capa na vitrine, editáveis com o sorteio no ar. As regras provisórias
+      estão em `regras-de-negocio.md`.
 - [x] Denúncia na página do sorteio, com fila de análise no Suporte: arquivar ou escalar ao Admin, com motivo obrigatório e registro de quem
       decidiu. As regras provisórias estão em `regras-de-negocio.md`.
 - [x] Seletor de várias empresas. O login abre a última empresa usada que pode operar, e um seletor simples mostra as empresas da pessoa,

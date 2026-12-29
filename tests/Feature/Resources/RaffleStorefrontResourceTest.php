@@ -9,9 +9,11 @@ use App\Models\Company;
 use App\Models\Purchase;
 use App\Models\Raffle;
 use App\Models\RafflePackage;
+use App\Models\RafflePhoto;
 use App\Models\RafflePrize;
 use App\Models\Ticket;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class RaffleStorefrontResourceTest extends TestCase
@@ -142,6 +144,21 @@ class RaffleStorefrontResourceTest extends TestCase
     public function testFormatsThePriceWithDotsAndComma(): void
     {
         $this->assertSame('1.234,56', $this->storefront($this->raffle(RaffleModality::FixedNumbers, price: 123_456))['number_price']);
+    }
+
+    public function testListsThePhotosOfThePrizeWithTheCoverFirst(): void
+    {
+        Storage::fake();
+        $raffle = $this->raffle(RaffleModality::FixedNumbers);
+        RafflePhoto::factory()->for($raffle)->create(['path' => 'raffles/1/capa.jpg']);
+        RafflePhoto::factory()->for($raffle)->create(['path' => 'raffles/1/segunda.jpg']);
+
+        $this->assertSame([Storage::url('raffles/1/capa.jpg'), Storage::url('raffles/1/segunda.jpg')], $this->storefront($raffle)['photos']);
+    }
+
+    public function testARaffleWithoutPhotosHasAnEmptyList(): void
+    {
+        $this->assertSame([], $this->storefront($this->raffle(RaffleModality::FixedNumbers))['photos']);
     }
 
     public function testARaffleWithoutExtraPrizesHasNoBlockOfThem(): void

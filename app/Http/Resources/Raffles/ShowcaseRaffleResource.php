@@ -29,6 +29,7 @@ class ShowcaseRaffleResource extends JsonResource
         return [
             'prize_name' => $raffle->prize_name,
             'organizer' => $raffle->company->name,
+            'photo_url' => $raffle->photos()->first()?->url(),
             'url' => route('raffles.public', $raffle->slug),
             'number_price' => Raffle::formatReais((int) $raffle->number_price_cents),
             'modality_label' => $raffle->modality?->label(),

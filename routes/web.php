@@ -18,6 +18,7 @@ use App\Http\Controllers\Raffles\RaffleController;
 use App\Http\Controllers\Raffles\RaffleDetailsController;
 use App\Http\Controllers\Raffles\RaffleNumbersController;
 use App\Http\Controllers\Raffles\RafflePackagesController;
+use App\Http\Controllers\Raffles\RafflePhotoController;
 use App\Http\Controllers\Raffles\RafflePreviewController;
 use App\Http\Controllers\Raffles\RafflePrizesController;
 use App\Http\Controllers\Raffles\RaffleReceivingAccountController;
@@ -83,6 +84,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 Route::post('/', [RaffleDetailsController::class, 'store'])->name('store');
                 Route::get('{raffle}/detalhes', [RaffleDetailsController::class, 'edit'])->name('details.edit');
                 Route::patch('{raffle}/detalhes', [RaffleDetailsController::class, 'update'])->name('details.update');
+                Route::post('{raffle}/fotos', [RafflePhotoController::class, 'store'])->name('photos.store');
+                Route::delete('{raffle}/fotos/{photo}', [RafflePhotoController::class, 'destroy'])->name('photos.destroy');
                 Route::get('{raffle}/numeros', [RaffleNumbersController::class, 'edit'])->name('numbers.edit');
                 Route::patch('{raffle}/numeros', [RaffleNumbersController::class, 'update'])->name('numbers.update');
                 Route::get('{raffle}/premios', [RafflePrizesController::class, 'edit'])->name('prizes.edit');

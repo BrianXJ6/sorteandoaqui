@@ -8,6 +8,7 @@ use App\Models\Company;
 use App\Models\CompanyMember;
 use App\Models\Purchase;
 use App\Models\Raffle;
+use App\Models\RafflePhoto;
 use App\Models\ReceivingAccount;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -40,6 +41,8 @@ class SuspendedCompanyTest extends TestCase
             'company.raffles.show' => 'GET',
             'company.raffles.details.edit' => 'GET',
             'company.raffles.details.update' => 'PATCH',
+            'company.raffles.photos.store' => 'POST',
+            'company.raffles.photos.destroy' => 'DELETE',
             'company.raffles.numbers.edit' => 'GET',
             'company.raffles.numbers.update' => 'PATCH',
             'company.raffles.packages.edit' => 'GET',
@@ -213,6 +216,7 @@ class SuspendedCompanyTest extends TestCase
             'raffle' => $raffle,
             'purchase' => Purchase::factory()->for($raffle)->create(),
             'receivingAccount' => ReceivingAccount::factory()->for($company)->create(),
+            'photo' => RafflePhoto::factory()->for($raffle)->create(),
         ]);
     }
 }

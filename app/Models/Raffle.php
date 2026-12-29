@@ -250,6 +250,16 @@ class Raffle extends Model implements AuditableContract
     }
 
     /**
+     * Get the photos of the prize, the first one sent being the cover.
+     *
+     * @return HasMany<RafflePhoto, $this>
+     */
+    public function photos(): HasMany
+    {
+        return $this->hasMany(RafflePhoto::class)->orderBy('id');
+    }
+
+    /**
      * Get the reports that visitors made about the raffle.
      *
      * @return HasMany<RaffleReport, $this>

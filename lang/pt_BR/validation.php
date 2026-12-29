@@ -195,6 +195,7 @@ return [
     */
     'attributes' => [
         'bonus_reveal' => 'revelação das cotas premiadas',
+        'photo' => 'foto',
         'message' => 'mensagem',
         'review_note' => 'nota da análise',
         'decision' => 'decisão',

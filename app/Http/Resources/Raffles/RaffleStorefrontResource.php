@@ -8,6 +8,7 @@ use App\Enums\Raffles\RafflePrizeKind;
 use App\Enums\Tickets\PurchaseStatus;
 use App\Models\Raffle;
 use App\Models\RafflePackage;
+use App\Models\RafflePhoto;
 use App\Models\RafflePrize;
 use App\Models\Ticket;
 use Illuminate\Http\Request;
@@ -41,6 +42,7 @@ class RaffleStorefrontResource extends JsonResource
             'status' => $operates ? $raffle->status->value : 'unavailable',
             'prize_name' => $raffle->prize_name,
             'description' => $raffle->description,
+            'photos' => $raffle->photos()->get()->map(fn (RafflePhoto $photo): string => $photo->url())->all(),
             'organizer' => $raffle->company->name,
             'number_price' => Raffle::formatReais($raffle->number_price_cents),
             'modality' => $raffle->modality->value,

@@ -979,6 +979,17 @@ nova, só mais um gatilho pra mecânica que já existe.
 - **Fica de fora:** avisar o denunciante do desfecho, avisar o organizador, juntar denúncias parecidas e uma lista própria de escaladas
   para o Admin.
 
+**Detalhes fechados na implementação das fotos do prêmio (2026-12-29), todos provisórios:**
+- **Limites.** Até **5 fotos** por sorteio, só **JPEG, PNG ou WebP**, de até **3 MB**, conferidas pelo tipo real do arquivo e não pela
+  extensão. **SVG nunca**, porque pode carregar script. A primeira enviada é a **capa**. Não há redimensionamento nem miniatura: a imagem
+  vai como foi enviada.
+- **Quando.** As fotos são **editáveis** (enviar e remover) com o sorteio em **rascunho ou no ar**, como a tabela de campos travados já
+  dizia ("descrição e imagens"). Sorteio encerrado ou cancelado não recebe nem perde fotos pela tela.
+- **Onde ficam.** No armazenamento padrão (o MinIO no desenvolvimento), numa pasta do sorteio, com um **nome gerado pelo sistema**, nunca o
+  do arquivo enviado. O endereço é público, porque a página pública mostra a foto. Quem remove a foto remove também o arquivo.
+- **Onde aparecem.** Na página pública (todas) e no cartão da vitrine (a capa). Enviar e remover ficam no passo 1 do sorteio.
+- **Fica de fora:** reordenar, trocar a capa, recortar, apagar os arquivos quando o sorteio inteiro é apagado e a foto do organizador.
+
 ## Itens jurídicos e de conformidade (fora do planejamento atual)
 
 **Decisão (2026-11-17): não há sessão jurídica dedicada, e os itens jurídicos

@@ -4,6 +4,7 @@ type Props = {
     raffles: {
         prize_name: string;
         organizer: string;
+        photo_url: string | null;
         url: string;
         number_price: string;
         modality_label: string | null;
@@ -43,6 +44,14 @@ export default function Showcase({ raffles, pagination }: Props) {
                         <h2>
                             <a href={raffle.url}>{raffle.prize_name}</a>
                         </h2>
+                        {raffle.photo_url && (
+                            <img
+                                src={raffle.photo_url}
+                                alt=""
+                                width={160}
+                                loading="lazy"
+                            />
+                        )}
                         <p>
                             Organizado por {raffle.organizer} · R${' '}
                             {raffle.number_price} por número
