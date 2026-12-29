@@ -104,6 +104,11 @@ All logs land in `/var/log/supervisor/*.log`.
 - `.css`/`.js` cached 1 year immutable; images/fonts cached 6 months — Vite's content-hashed filenames make this safe
 - Add HSTS (`Strict-Transport-Security`) at your edge/CDN (e.g. Cloudflare) instead of here, if you terminate TLS in front of this container
 
+## Depois de cada deploy
+
+Reinicie o PHP-FPM **e** o Horizon (`php artisan horizon:terminate`; o supervisord o sobe de novo). Os workers da fila carregam o código uma vez e
+não o recarregam: sem isso, e-mails e jobs continuam rodando a versão anterior.
+
 ## Atrás de um proxy ou CDN
 
 Se o TLS termina na frente do container (Cloudflare, um balanceador), duas variáveis do `.env` de produção precisam estar certas:

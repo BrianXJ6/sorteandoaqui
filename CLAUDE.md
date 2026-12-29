@@ -175,6 +175,10 @@ particularidades conhecidas) estão em `docker/develop/README.md` e
   com `mc anonymous set-json <arquivo> local/sorteandoaqui-local`. Não reuse esse bucket (público)
   para backups. As fotos guardam os metadados EXIF originais (inclusive GPS): ainda não são
   removidos no envio.
+- **Os workers do Horizon carregam o código quando sobem e não o recarregam.** O que roda na fila (e-mails e notificações, jobs, e o que as ações
+  disparam nelas) continua com o código antigo depois de uma mudança, enquanto a tela já mostra o novo. Ao testar à mão algo que passa pela fila, rode
+  `php artisan horizon:terminate` (o supervisord sobe de novo) antes; em produção isso faz parte de todo deploy. Já enganou um teste: o e-mail real saiu
+  com o comportamento de antes da correção, e o teste automatizado, que sobe o código novo a cada caso, passava.
 - **Mudar o `APP_NAME` no `.env` muda o prefixo das chaves do Redis e do Horizon** (`laravel_horizon:` vira `sorteandoaqui_horizon:`, e o
   das filas e do cache também). O Horizon que já está rodando continua com o prefixo antigo e **não enxerga as filas novas**: e-mails e
   jobs ficam parados, e `horizon:status` diz "inativo" porque olha o prefixo novo. Depois de trocar o nome, **reinicie o container**
