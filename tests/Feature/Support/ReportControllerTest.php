@@ -109,7 +109,7 @@ class ReportControllerTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->where('reports.0', fn ($row) => array_keys($row->toArray()) === [
                 'id', 'raffle', 'reason_label', 'message', 'reporter_email', 'status', 'status_label', 'created_at',
                 'reviewed_by', 'reviewed_at', 'review_note', 'can_review',
-            ] && array_keys((array) $row['raffle']) === ['id', 'prize_name', 'slug', 'status_label', 'company_name', 'company_status_label', 'open_reports']));
+            ] && array_keys((array) $row['raffle']) === ['id', 'prize_name', 'slug', 'status_label', 'company_name', 'company_slug', 'company_status_label', 'open_reports']));
     }
 
     public function testRecordsTheAnalysis(): void
@@ -127,6 +127,20 @@ class ReportControllerTest extends TestCase
         $this->assertSame(ReportStatus::Escalated, $fresh->status);
         $this->assertSame($reviewer->id, $fresh->reviewed_by);
         $this->assertSame('Três denúncias iguais.', $fresh->review_note);
+    }
+
+    public function testOnlyTheAdminIsOfferedTheWayToTheAccountOfAnEscalatedReport(): void
+    {
+        $report = RaffleReport::factory()->escalated()->create();
+
+        $this->actingAs(User::factory()->internal(InternalRole::Admin)->create())
+            ->get(route('support.reports.index', ['status' => 'escalated']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('canManageAccounts', true)
+                ->where('reports.0.raffle.company_slug', $report->raffle->company->slug));
+        $this->actingAs(User::factory()->internal(InternalRole::Support)->create())
+            ->get(route('support.reports.index', ['status' => 'escalated']))
+            ->assertInertia(fn (Assert $page) => $page->where('canManageAccounts', false));
     }
 
     public function testTheQueueSaysHowManyOpenReportsEachRaffleHas(): void

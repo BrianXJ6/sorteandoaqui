@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Support;
 
 use App\Actions\Raffles\ReviewRaffleReportAction;
 use App\Enums\Raffles\ReportStatus;
+use App\Enums\Users\InternalRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Support\ReviewReportRequest;
 use App\Http\Resources\Raffles\SupportReportResource;
@@ -49,6 +50,7 @@ class ReportController extends Controller
                 'next_url' => $reports->nextPageUrl(),
             ],
             'filter' => ['status' => $status->value],
+            'canManageAccounts' => $request->user()->hasRole(InternalRole::Admin->value),
             'statuses' => array_map(fn (ReportStatus $case): array => ['value' => $case->value, 'label' => $case->label()], ReportStatus::cases()),
             'decisions' => [
                 ['value' => ReportStatus::Dismissed->value, 'label' => __('reports.decisions.dismiss')],

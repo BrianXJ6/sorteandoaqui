@@ -1046,7 +1046,10 @@ nova, só mais um gatilho pra mecânica que já existe.
 - **Juntar denúncias parecidas (2026-12-29).** A fila mostra quantas denúncias abertas o mesmo sorteio tem, e quem analisa pode marcar
   **"aplicar a todas as denúncias abertas deste sorteio"**: a mesma decisão e a mesma nota fecham todas de uma vez, sem mexer nas já
   analisadas nem nas de outros sorteios, e cada e-mail de denunciante é avisado **uma vez só**.
-- **Fica de fora:** uma lista própria de escaladas para o Admin e juntar denúncias de sorteios diferentes do mesmo organizador.
+- **Do escalado à conta (2026-12-29).** O Admin já abre a fila de `/suporte/denuncias` e vê as encaminhadas pelo filtro. Em cada uma, **só o Admin**
+  vê o atalho "Abrir a conta no Admin", que leva à tela das empresas já filtrada pela empresa do sorteio, onde ele decide a suspensão.
+- **Fica de fora:** um marcador de "escalada já tratada" (hoje a escalada é um estado final, sem controle do que o Admin fez depois) e juntar
+  denúncias de sorteios diferentes do mesmo organizador.
 
 **Detalhes fechados na implementação das fotos do prêmio (2026-12-29), todos provisórios:**
 - **Limites.** Até **5 fotos** por sorteio, só **JPEG, PNG ou WebP**, de até **3 MB**, conferidas pelo tipo real do arquivo e não pela

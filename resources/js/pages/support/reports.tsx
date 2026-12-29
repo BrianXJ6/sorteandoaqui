@@ -1,4 +1,5 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import CompanyController from '@/actions/App/Http/Controllers/Admin/CompanyController';
 import ReportController from '@/actions/App/Http/Controllers/Support/ReportController';
 
 type Report = {
@@ -9,6 +10,7 @@ type Report = {
         slug: string;
         status_label: string;
         company_name: string;
+        company_slug: string;
         company_status_label: string;
         open_reports: number;
     };
@@ -33,6 +35,7 @@ type Props = {
         next_url: string | null;
     };
     filter: { status: string };
+    canManageAccounts: boolean;
     statuses: { value: string; label: string }[];
     decisions: { value: string; label: string }[];
 };
@@ -44,6 +47,7 @@ export default function SupportReports({
     filter,
     statuses,
     decisions,
+    canManageAccounts,
 }: Props) {
     return (
         <>
@@ -78,6 +82,20 @@ export default function SupportReports({
                         {report.status === 'open' &&
                             report.raffle.open_reports > 1 &&
                             ` · ${report.raffle.open_reports} denúncias abertas sobre este sorteio`}
+                        {canManageAccounts && report.status === 'escalated' && (
+                            <>
+                                {' · '}
+                                <Link
+                                    href={CompanyController.index({
+                                        query: {
+                                            q: report.raffle.company_slug,
+                                        },
+                                    })}
+                                >
+                                    Abrir a conta no Admin
+                                </Link>
+                            </>
+                        )}
                     </p>
                     <p>
                         <strong>{report.reason_label}</strong>
