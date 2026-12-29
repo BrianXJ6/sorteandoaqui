@@ -104,6 +104,16 @@ All logs land in `/var/log/supervisor/*.log`.
 - `.css`/`.js` cached 1 year immutable; images/fonts cached 6 months — Vite's content-hashed filenames make this safe
 - Add HSTS (`Strict-Transport-Security`) at your edge/CDN (e.g. Cloudflare) instead of here, if you terminate TLS in front of this container
 
+## Atrás de um proxy ou CDN
+
+Se o TLS termina na frente do container (Cloudflare, um balanceador), duas variáveis do `.env` de produção precisam estar certas:
+
+- `TRUSTED_PROXIES`: os endereços do proxy separados por vírgula, ou `*` quando o container só pode ser alcançado por ele. **Sem isso todo visitante
+  parece ter o IP do proxy**, e os limites por endereço (reservas, denúncias, recuperação de bilhetes, webhook) passam a valer para todos juntos:
+  uma pessoa esgota o limite e barra os compradores de verdade. Também é isso que faz o Laravel saber que a requisição veio por HTTPS.
+- `SESSION_SECURE_COOKIE`: em produção já vale `true` por padrão (o cookie de sessão só vai por HTTPS). Só mude para `false` ao testar a imagem de
+  produção em HTTP na sua máquina.
+
 ## PHP configuration highlights
 
 - `display_errors=Off`, errors logged instead — never leak stack traces to users
