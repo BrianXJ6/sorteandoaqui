@@ -13,6 +13,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
 use OwenIt\Auditing\Models\Audit;
@@ -65,7 +66,9 @@ class AuditController extends Controller
     /**
      * Download the trail that the filters of the screen select, newest first, as a spreadsheet file, up to a limit of rows. It carries what the screen
      * carries and nothing more: never the address or the browser of the person, and never who bought. Every cell that a spreadsheet could read as a
-     * formula is neutralized, since the names in it were typed by other people.
+     * formula is neutralized, since the names in it were typed by other people. Each download leaves a line in the log with who made it, how many rows
+     * and with which filters (only that a person was searched for, never the text), because the trail is how the platform answers for itself and
+     * reading all of it should not go unseen.
      *
      * @param \App\Http\Requests\Admin\AuditFilterRequest $request
      *
@@ -73,7 +76,17 @@ class AuditController extends Controller
      */
     public function export(AuditFilterRequest $request): StreamedResponse
     {
-        $rows = AdminAuditResource::collection($this->filtered($request->validated())->limit(self::EXPORT_LIMIT)->get())->resolve();
+        $filter = $request->validated();
+        $rows = AdminAuditResource::collection($this->filtered($filter)->limit(self::EXPORT_LIMIT)->get())->resolve();
+
+        Log::info('The audit trail was exported.', [
+            'user_id' => $request->user()->id,
+            'rows' => count($rows),
+            'kind' => $filter['kind'] ?? null,
+            'from' => $filter['from'] ?? null,
+            'to' => $filter['to'] ?? null,
+            'filtered_by_person' => trim((string) ($filter['q'] ?? '')) !== '',
+        ]);
 
         return response()->streamDownload(function () use ($rows): void {
             $out = fopen('php://output', 'w') ?: throw new RuntimeException('The output of the download could not be opened.');

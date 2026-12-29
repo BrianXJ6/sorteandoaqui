@@ -971,7 +971,8 @@ destaque, e-mail ou rede social promovendo sorteios. Se algum dia isso mudar, é
 - **O que nunca mostra.** O endereço IP e o navegador de quem agiu, mesmo gravados na trilha. O item que foi apagado aparece como
   "(removido)", e a ação sem uma pessoa por trás aparece como "sistema".
 - **Exportar (2026-12-29, provisório).** A tela baixa **a busca que está na tela** em CSV (separador `;`, UTF-8 com marca de ordem de bytes para o Excel
-  em português ler os acentos), da mais nova para a mais antiga, **até 10.000 linhas** por arquivo, no máximo 6 downloads por minuto. Leva o
+  em português ler os acentos), da mais nova para a mais antiga, **até 10.000 linhas** por arquivo, no máximo 6 downloads por minuto, e **cada download deixa uma linha no log** (quem baixou, quantas linhas, assunto e período, e só se
+  houve busca por pessoa, nunca o texto dela). Leva o
   mesmo que a tela (quando, quem, assunto, o que foi feito, item, detalhe, antes, depois e motivo) e **nunca** o endereço, o navegador nem
   quem comprou. Como os nomes foram digitados por outras pessoas, **toda célula que começa com `=`, `+`, `-`, `@`, tabulação ou retorno de
   carro recebe um apóstrofo na frente**, para a planilha mostrar como texto e nunca executar como fórmula.

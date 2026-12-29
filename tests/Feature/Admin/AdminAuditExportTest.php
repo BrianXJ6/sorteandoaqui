@@ -9,6 +9,7 @@ use App\Models\Purchase;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Log;
 use OwenIt\Auditing\Models\Audit;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -189,21 +190,83 @@ class AdminAuditExportTest extends TestCase
         $this->assertSame('motivo 6', $csv[AuditController::EXPORT_LIMIT][8]);
     }
 
-    public function testTheDownloadIsRateLimited(): void
+    public function testTheSeventhDownloadInAMinuteIsRefused(): void
     {
-        $this->assertContains('throttle:6,1', app('router')->getRoutes()->getByName('admin.audits.export')->gatherMiddleware());
+        $admin = User::factory()->internal(InternalRole::Admin)->create();
+
+        foreach (range(1, 6) as $attempt) {
+            $this->actingAs($admin)->get(route('admin.audits.export'))->assertOk();
+        }
+
+        $this->actingAs($admin)->get(route('admin.audits.export'))->assertStatus(429);
+    }
+
+    public function testAReasonWithALineBreakStaysInOneCell(): void
+    {
+        $this->audit(Company::factory()->create(), 'updated', null, ['status' => 'active'], ['status' => 'suspended', 'status_reason' => "Primeira linha.\nSegunda linha; com ponto e vírgula e \"aspas\"."]);
+
+        $rows = $this->rowsOf($this->actingAs(User::factory()->internal(InternalRole::Admin)->create())->get(route('admin.audits.export'))->streamedContent());
+
+        $this->assertCount(2, $rows);
+        $this->assertSame("Primeira linha.\nSegunda linha; com ponto e vírgula e \"aspas\".", $rows[1][8]);
+    }
+
+    public function testEachDownloadLeavesALineInTheLogWithoutTheTextOfTheSearch(): void
+    {
+        Log::spy();
+        $admin = User::factory()->internal(InternalRole::Admin)->create();
+        $this->audit(Company::factory()->create(), 'updated', User::factory()->create(['name' => 'Ana Souza']), [], ['status' => 'x']);
+
+        $this->actingAs($admin)->get(route('admin.audits.export', ['q' => 'souza', 'kind' => 'company', 'from' => '2020-01-01']))->assertOk();
+
+        Log::shouldHaveReceived('info')->once()->withArgs(fn (string $message, array $context): bool => $message === 'The audit trail was exported.' && $context === [
+            'user_id' => $admin->id,
+            'rows' => 1,
+            'kind' => 'company',
+            'from' => '2020-01-01',
+            'to' => null,
+            'filtered_by_person' => true,
+        ]);
+    }
+
+    public function testTheLogSaysThatNoPersonWasSearchedForWhenThereWasNoSearch(): void
+    {
+        Log::spy();
+        $admin = User::factory()->internal(InternalRole::Admin)->create();
+
+        $this->actingAs($admin)->get(route('admin.audits.export', ['q' => '   ']))->assertOk();
+
+        Log::shouldHaveReceived('info')->once()->withArgs(fn (string $message, array $context): bool => $context['filtered_by_person'] === false && $context['rows'] === 0);
+    }
+
+    public function testAFailedDownloadIsNotLogged(): void
+    {
+        Log::spy();
+
+        $this->actingAs(User::factory()->internal(InternalRole::Admin)->create())
+            ->get(route('admin.audits.export', ['from' => '2026-12-12', 'to' => '2026-12-10']));
+
+        Log::shouldNotHaveReceived('info');
     }
 
     /**
-     * Read the rows of a file with the separator that the export uses.
+     * Read the rows of a file with the separator that the export uses, the way a spreadsheet would, so a cell with a line break stays one cell.
      *
      * @return array<int, array<int, string>>
      */
     private function rowsOf(string $content): array
     {
-        $lines = array_filter(str_getcsv(str_replace("\xEF\xBB\xBF", '', $content), "\n", '"', ''), fn (?string $line): bool => $line !== null && $line !== '');
+        $stream = fopen('php://memory', 'r+');
+        fwrite($stream, str_replace("\xEF\xBB\xBF", '', $content));
+        rewind($stream);
 
-        return array_map(fn (string $line): array => str_getcsv($line, ';', '"', ''), array_values($lines));
+        $rows = [];
+        while (($row = fgetcsv($stream, null, ';', '"', '')) !== false) {
+            $rows[] = $row;
+        }
+        fclose($stream);
+
+        return $rows;
     }
 
     private function audit(object $model, string $event, ?User $user, array $old, array $new, string $ip = '127.0.0.1', ?Carbon $at = null): void
