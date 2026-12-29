@@ -80,7 +80,6 @@ class TeamController extends Controller
     public function revoke(Company $company, CompanyInvitation $invitation, RevokeInvitationAction $revoke): RedirectResponse
     {
         Gate::authorize('manageMembers', $company);
-        abort_unless($invitation->company_id === $company->id, 404);
 
         $revoke->handle($invitation);
 

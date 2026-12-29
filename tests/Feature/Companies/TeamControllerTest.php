@@ -136,15 +136,25 @@ class TeamControllerTest extends TestCase
         $this->assertFalse($company->hasMember($collaborator->user));
     }
 
-    public function testCannotRemoveTheOwnerOrSomeoneOfAnotherCompany(): void
+    public function testCannotRemoveTheOwner(): void
+    {
+        [$owner, $company] = $this->owner();
+
+        $this->actingAs($owner)->delete(route('company.team.remove', [$company, $owner]))->assertSessionHasErrors(['member' => 'O dono da empresa não pode ser removido, e só dá para remover quem é colaborador dela.']);
+
+        $this->assertTrue($company->hasMember($owner));
+    }
+
+    public function testSomeoneWhoIsNotOfTheCompanyIsNotFoundSoTheOwnerCannotProbeWhoHasAnAccount(): void
     {
         [$owner, $company] = $this->owner();
         $elsewhere = CompanyMember::factory()->create();
+        $nobody = User::factory()->create();
 
-        $this->actingAs($owner)->delete(route('company.team.remove', [$company, $owner]))->assertSessionHasErrors('member');
-        $this->actingAs($owner)->delete(route('company.team.remove', [$company, $elsewhere->user]))->assertSessionHasErrors('member');
+        $this->actingAs($owner)->delete(route('company.team.remove', [$company, $elsewhere->user]))->assertNotFound();
+        $this->actingAs($owner)->delete(route('company.team.remove', [$company, $nobody]))->assertNotFound();
+        $this->actingAs($owner)->delete(route('company.team.remove', [$company, 999999]))->assertNotFound();
 
-        $this->assertTrue($company->hasMember($owner));
         $this->assertTrue($elsewhere->company->hasMember($elsewhere->user));
     }
 

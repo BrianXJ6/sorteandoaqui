@@ -83,8 +83,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::get('empresas/{company}/equipe', [TeamController::class, 'index'])->name('company.team.index');
         Route::post('empresas/{company}/equipe/convites', [TeamController::class, 'invite'])->name('company.team.invite');
-        Route::delete('empresas/{company}/equipe/convites/{invitation}', [TeamController::class, 'revoke'])->name('company.team.revoke');
-        Route::delete('empresas/{company}/equipe/{member}', [TeamController::class, 'remove'])->name('company.team.remove');
+        Route::scopeBindings()->group(function () {
+            Route::delete('empresas/{company}/equipe/convites/{invitation}', [TeamController::class, 'revoke'])->name('company.team.revoke');
+            Route::delete('empresas/{company}/equipe/{member}', [TeamController::class, 'remove'])->name('company.team.remove');
+        });
 
         Route::get('empresas/{company}/perfil', [CompanyProfileController::class, 'edit'])->name('company.profile.edit');
         Route::patch('empresas/{company}/perfil', [CompanyProfileController::class, 'update'])->name('company.profile.update');

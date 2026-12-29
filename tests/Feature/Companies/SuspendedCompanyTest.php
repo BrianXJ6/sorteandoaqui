@@ -223,7 +223,7 @@ class SuspendedCompanyTest extends TestCase
             'receivingAccount' => ReceivingAccount::factory()->for($company)->create(),
             'photo' => RafflePhoto::factory()->for($raffle)->create(),
             'invitation' => CompanyInvitation::factory()->for($company)->create(),
-            'member' => User::factory()->create(),
+            'member' => CompanyMember::factory()->for($company)->create()->user,
         ]);
     }
 }
