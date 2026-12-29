@@ -101,6 +101,75 @@ class RafflePhotoControllerTest extends TestCase
         Storage::assertMissing('raffles/1/a.jpg');
     }
 
+    public function testMovesAPhotoAndMakesAnotherTheCover(): void
+    {
+        [$user, $company, $raffle] = $this->draft();
+        $a = RafflePhoto::factory()->for($raffle)->create(['position' => 1]);
+        $b = RafflePhoto::factory()->for($raffle)->create(['position' => 2]);
+        $c = RafflePhoto::factory()->for($raffle)->create(['position' => 3]);
+
+        $this->actingAs($user)
+            ->from('/detalhes')
+            ->patch(route('company.raffles.photos.move', [$company, $raffle, $c]), ['direction' => 'up'])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/detalhes');
+        $this->assertSame([$a->id, $c->id, $b->id], $raffle->photos()->pluck('id')->all());
+
+        $this->actingAs($user)->patch(route('company.raffles.photos.cover', [$company, $raffle, $b]))->assertSessionHasNoErrors();
+        $this->assertSame([$b->id, $a->id, $c->id], $raffle->photos()->pluck('id')->all());
+    }
+
+    public function testRefusesADirectionThatIsNotUpOrDown(): void
+    {
+        [$user, $company, $raffle] = $this->draft();
+        $photo = RafflePhoto::factory()->for($raffle)->create(['position' => 1]);
+
+        $this->actingAs($user)->patch(route('company.raffles.photos.move', [$company, $raffle, $photo]), ['direction' => 'sideways'])->assertSessionHasErrors('direction');
+        $this->actingAs($user)->patch(route('company.raffles.photos.move', [$company, $raffle, $photo]), [])->assertSessionHasErrors('direction');
+    }
+
+    public function testTheDetailsScreenListsThePhotosInTheirOrder(): void
+    {
+        [$user, $company, $raffle] = $this->draft();
+        $second = RafflePhoto::factory()->for($raffle)->create(['path' => 'raffles/1/b.jpg', 'position' => 2]);
+        $first = RafflePhoto::factory()->for($raffle)->create(['path' => 'raffles/1/a.jpg', 'position' => 1]);
+
+        $this->actingAs($user)
+            ->get(route('company.raffles.details.edit', [$company, $raffle]))
+            ->assertInertia(fn (Assert $page) => $page->where('raffle.photos.0.id', $first->id)->where('raffle.photos.1.id', $second->id));
+    }
+
+    public function testNeitherMovingNorTheCoverReachThePhotoOfAnotherRaffleOrAStranger(): void
+    {
+        [$user, $company, $raffle] = $this->draft();
+        $foreign = RafflePhoto::factory()->create(['position' => 1]);
+        $mine = RafflePhoto::factory()->for($raffle)->create(['position' => 1]);
+
+        $this->actingAs($user)->patch(route('company.raffles.photos.move', [$company, $raffle, $foreign]), ['direction' => 'up'])->assertNotFound();
+        $this->actingAs($user)->patch(route('company.raffles.photos.cover', [$company, $raffle, $foreign]))->assertNotFound();
+        $stranger = User::factory()->create();
+        $this->actingAs($stranger)->patch(route('company.raffles.photos.move', [$company, $raffle, $mine]), ['direction' => 'up'])->assertNotFound();
+        $this->actingAs($stranger)->patch(route('company.raffles.photos.cover', [$company, $raffle, $mine]))->assertNotFound();
+    }
+
+    public function testSendsAGuestToTheLoginOnTheNewRoutes(): void
+    {
+        $photo = RafflePhoto::factory()->create();
+
+        $this->patch(route('company.raffles.photos.move', [$photo->raffle->company, $photo->raffle, $photo]), ['direction' => 'up'])->assertRedirect(route('login'));
+        $this->patch(route('company.raffles.photos.cover', [$photo->raffle->company, $photo->raffle, $photo]))->assertRedirect(route('login'));
+    }
+
+    public function testANewPhotoGoesLast(): void
+    {
+        [$user, $company, $raffle] = $this->draft();
+        RafflePhoto::factory()->for($raffle)->create(['position' => 5]);
+
+        $this->actingAs($user)->post(route('company.raffles.photos.store', [$company, $raffle]), ['photo' => UploadedFile::fake()->image('a.png')]);
+
+        $this->assertSame([5, 6], $raffle->photos()->pluck('position')->all());
+    }
+
     public function testCannotRemoveThePhotoOfAnotherRaffle(): void
     {
         [$user, $company, $raffle] = $this->draft();

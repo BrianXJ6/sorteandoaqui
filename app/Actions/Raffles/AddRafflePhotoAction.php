@@ -42,7 +42,11 @@ class AddRafflePhotoAction
             $path = $file->store('raffles/'.$raffle->id);
 
             $photo = new RafflePhoto();
-            $photo->forceFill(['raffle_id' => $raffle->id, 'path' => (string) $path])->save();
+            $photo->forceFill([
+                'raffle_id' => $raffle->id,
+                'path' => (string) $path,
+                'position' => (int) $raffle->photos()->max('position') + 1,
+            ])->save();
 
             return $photo;
         });

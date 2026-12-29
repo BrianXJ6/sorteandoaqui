@@ -22,6 +22,7 @@ class RafflePhotoFactory extends Factory
         return [
             'raffle_id' => Raffle::factory(),
             'path' => 'raffles/1/'.Str::random(20).'.jpg',
+            'position' => 0,
         ];
     }
 }

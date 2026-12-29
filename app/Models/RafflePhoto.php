@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Storage;
  * @property int $id
  * @property int $raffle_id
  * @property string $path
+ * @property int $position
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */

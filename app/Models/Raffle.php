@@ -253,7 +253,7 @@ class Raffle extends Model implements AuditableContract
      */
     public function photos(): HasMany
     {
-        return $this->hasMany(RafflePhoto::class)->orderBy('id');
+        return $this->hasMany(RafflePhoto::class)->orderBy('position')->orderBy('id');
     }
 
     /**

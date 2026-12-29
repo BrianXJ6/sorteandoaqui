@@ -80,13 +80,64 @@ export default function RaffleDetails({ company, raffle }: Props) {
                     </p>
                     {raffle.photos.length === 0 && <p>Nenhuma foto ainda.</p>}
                     <ul>
-                        {raffle.photos.map((photo) => (
+                        {raffle.photos.map((photo, index) => (
                             <li key={photo.id}>
                                 <img
                                     src={photo.url}
                                     alt="Foto do prêmio"
                                     width={120}
                                 />
+                                {raffle.photos_open && index > 0 && (
+                                    <Form
+                                        {...RafflePhotoController.cover.form({
+                                            company: company.slug,
+                                            raffle: raffle.id,
+                                            photo: photo.id,
+                                        })}
+                                    >
+                                        <button type="submit">
+                                            Tornar capa
+                                        </button>
+                                    </Form>
+                                )}
+                                {raffle.photos_open && index > 0 && (
+                                    <Form
+                                        {...RafflePhotoController.move.form({
+                                            company: company.slug,
+                                            raffle: raffle.id,
+                                            photo: photo.id,
+                                        })}
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="direction"
+                                            value="up"
+                                        />
+                                        <button type="submit">Subir</button>
+                                    </Form>
+                                )}
+                                {raffle.photos_open &&
+                                    index < raffle.photos.length - 1 && (
+                                        <Form
+                                            {...RafflePhotoController.move.form(
+                                                {
+                                                    company: company.slug,
+                                                    raffle: raffle.id,
+                                                    photo: photo.id,
+                                                },
+                                            )}
+                                        >
+                                            <input
+                                                type="hidden"
+                                                name="direction"
+                                                value="down"
+                                            />
+                                            <button type="submit">
+                                                Descer
+                                            </button>
+                                        </Form>
+                                    )}
+                                {index === 0 && <strong> capa</strong>}
                                 {raffle.photos_open && (
                                     <Form
                                         {...RafflePhotoController.destroy.form({

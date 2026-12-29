@@ -48,6 +48,8 @@ class SuspendedCompanyTest extends TestCase
             'company.raffles.details.update' => 'PATCH',
             'company.raffles.photos.store' => 'POST',
             'company.raffles.photos.destroy' => 'DELETE',
+            'company.raffles.photos.move' => 'PATCH',
+            'company.raffles.photos.cover' => 'PATCH',
             'company.raffles.numbers.edit' => 'GET',
             'company.raffles.numbers.update' => 'PATCH',
             'company.raffles.packages.edit' => 'GET',

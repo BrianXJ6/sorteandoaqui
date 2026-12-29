@@ -1019,7 +1019,9 @@ nova, só mais um gatilho pra mecânica que já existe.
 - **Onde ficam.** No armazenamento padrão (o MinIO no desenvolvimento), numa pasta do sorteio, com um **nome gerado pelo sistema**, nunca o
   do arquivo enviado. O endereço é público, porque a página pública mostra a foto. Quem remove a foto remove também o arquivo.
 - **Onde aparecem.** Na página pública (todas, com a primeira como capa). Enviar e remover ficam no passo 1 do sorteio. (A vitrine, que mostrava a capa, foi removida.)
-- **Fica de fora:** reordenar, trocar a capa, recortar, apagar os arquivos quando o sorteio inteiro é apagado e a foto do organizador.
+- **Ordem e capa (2026-12-29).** O organizador **sobe e desce** cada foto e pode **tornar uma foto a capa**, com o sorteio em rascunho ou no ar;
+  depois de encerrado ou cancelado, não. A foto nova entra por último, e a primeira da ordem é sempre a capa.
+- **Fica de fora:** recortar, apagar os arquivos quando o sorteio inteiro é apagado e a foto do organizador.
 
 ## Itens jurídicos e de conformidade (fora do planejamento atual)
 

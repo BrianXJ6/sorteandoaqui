@@ -99,6 +99,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 Route::patch('{raffle}/detalhes', [RaffleDetailsController::class, 'update'])->name('details.update');
                 Route::post('{raffle}/fotos', [RafflePhotoController::class, 'store'])->name('photos.store');
                 Route::delete('{raffle}/fotos/{photo}', [RafflePhotoController::class, 'destroy'])->name('photos.destroy');
+                Route::patch('{raffle}/fotos/{photo}/mover', [RafflePhotoController::class, 'move'])->name('photos.move');
+                Route::patch('{raffle}/fotos/{photo}/capa', [RafflePhotoController::class, 'cover'])->name('photos.cover');
                 Route::get('{raffle}/numeros', [RaffleNumbersController::class, 'edit'])->name('numbers.edit');
                 Route::patch('{raffle}/numeros', [RaffleNumbersController::class, 'update'])->name('numbers.update');
                 Route::get('{raffle}/premios', [RafflePrizesController::class, 'edit'])->name('prizes.edit');
