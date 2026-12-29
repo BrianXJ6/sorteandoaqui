@@ -169,6 +169,10 @@ particularidades conhecidas) estão em `docker/develop/README.md` e
   `minio` (`mc alias set local http://localhost:9000 <key> <secret>`, `mc mb`,
   `mc anonymous set download`). Se o volume `minio-vol` for apagado algum dia, repita esse
   passo.
+- **Mudar o `APP_NAME` no `.env` muda o prefixo das chaves do Redis e do Horizon** (`laravel_horizon:` vira `sorteandoaqui_horizon:`, e o
+  das filas e do cache também). O Horizon que já está rodando continua com o prefixo antigo e **não enxerga as filas novas**: e-mails e
+  jobs ficam parados, e `horizon:status` diz "inativo" porque olha o prefixo novo. Depois de trocar o nome, **reinicie o container**
+  (`docker compose restart sorteandoaqui`) em vez de `horizon:terminate`. As sessões e o cache também recomeçam (é preciso entrar de novo).
 - Trocar o Horizon no `supervisord.conf` exige rebuild do container pra valer (ver item
   acima) — ele foi temporariamente substituído por um `queue:work` simples enquanto o pacote
   ainda não estava instalado, e revertido depois que o `laravel/horizon` foi adicionado.
