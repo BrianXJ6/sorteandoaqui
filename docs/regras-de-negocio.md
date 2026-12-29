@@ -1017,8 +1017,16 @@ nova, só mais um gatilho pra mecânica que já existe.
   **escalar ao Admin**. Ficam registrados quem decidiu, quando e por quê.
 - **O que acontece depois.** Escalar não suspende nada sozinho: o Admin lê a nota e decide a suspensão pela tela das empresas, que já
   existe. A lista de sorteios do Suporte mostra quantas denúncias abertas cada sorteio tem.
-- **Fica de fora:** avisar o denunciante do desfecho, avisar o organizador, juntar denúncias parecidas e uma lista própria de escaladas
-  para o Admin.
+- **Avisar o organizador (2026-12-29).** Quando um sorteio é denunciado, **todas as pessoas da empresa** recebem um e-mail com **só o motivo
+  escolhido**, nunca o texto do visitante nem o e-mail dele, dizendo que o Suporte vai analisar e sugerindo conferir as vendas e falar com os
+  compradores. No máximo **um aviso por dia por sorteio**, e a empresa suspensa ou bloqueada não recebe. Isso pode alertar um organizador de
+  má-fé, e a escolha foi priorizar a chance de o organizador responder aos compradores.
+- **Avisar o denunciante (2026-12-29).** Quem deixou e-mail recebe, depois da análise, o desfecho **em termos gerais**: arquivada ("não
+  encontramos motivo para agir") ou encaminhada à administração. **A nota do Suporte nunca vai**, nem o que será feito com a conta.
+- **Juntar denúncias parecidas (2026-12-29).** A fila mostra quantas denúncias abertas o mesmo sorteio tem, e quem analisa pode marcar
+  **"aplicar a todas as denúncias abertas deste sorteio"**: a mesma decisão e a mesma nota fecham todas de uma vez, sem mexer nas já
+  analisadas nem nas de outros sorteios, e cada e-mail de denunciante é avisado **uma vez só**.
+- **Fica de fora:** uma lista própria de escaladas para o Admin e juntar denúncias de sorteios diferentes do mesmo organizador.
 
 **Detalhes fechados na implementação das fotos do prêmio (2026-12-29), todos provisórios:**
 - **Limites.** Até **5 fotos** por sorteio, só **JPEG, PNG ou WebP**, de até **3 MB**, conferidas pelo tipo real do arquivo e não pela

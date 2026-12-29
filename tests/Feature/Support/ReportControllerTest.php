@@ -4,6 +4,7 @@ namespace Tests\Feature\Support;
 
 use App\Enums\Raffles\ReportStatus;
 use App\Enums\Users\InternalRole;
+use App\Models\Raffle;
 use App\Models\RaffleReport;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -108,7 +109,7 @@ class ReportControllerTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->where('reports.0', fn ($row) => array_keys($row->toArray()) === [
                 'id', 'raffle', 'reason_label', 'message', 'reporter_email', 'status', 'status_label', 'created_at',
                 'reviewed_by', 'reviewed_at', 'review_note', 'can_review',
-            ] && array_keys((array) $row['raffle']) === ['id', 'prize_name', 'slug', 'status_label', 'company_name', 'company_status_label']));
+            ] && array_keys((array) $row['raffle']) === ['id', 'prize_name', 'slug', 'status_label', 'company_name', 'company_status_label', 'open_reports']));
     }
 
     public function testRecordsTheAnalysis(): void
@@ -126,6 +127,44 @@ class ReportControllerTest extends TestCase
         $this->assertSame(ReportStatus::Escalated, $fresh->status);
         $this->assertSame($reviewer->id, $fresh->reviewed_by);
         $this->assertSame('Três denúncias iguais.', $fresh->review_note);
+    }
+
+    public function testTheQueueSaysHowManyOpenReportsEachRaffleHas(): void
+    {
+        $raffle = Raffle::factory()->active()->create();
+        RaffleReport::factory()->count(3)->for($raffle)->create();
+        RaffleReport::factory()->dismissed()->for($raffle)->create();
+        $alone = RaffleReport::factory()->create();
+
+        $this->actingAs(User::factory()->internal(InternalRole::Support)->create())
+            ->get(route('support.reports.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('reports.0.raffle.open_reports', 3)
+                ->where('reports.2.raffle.open_reports', 3)
+                ->where('reports.3.id', $alone->id)->where('reports.3.raffle.open_reports', 1));
+    }
+
+    public function testTheCheckboxClosesEveryOpenReportOfTheRaffleAndOnlyThatBoxDoes(): void
+    {
+        $raffle = Raffle::factory()->active()->create();
+        $reports = RaffleReport::factory()->count(3)->for($raffle)->create();
+        $support = User::factory()->internal(InternalRole::Support)->create();
+
+        $this->actingAs($support)->post(route('support.reports.review', $reports[0]), ['decision' => 'dismissed', 'review_note' => 'Sem provas.', 'apply_to_raffle' => '0']);
+        $this->assertSame(2, $raffle->reports()->where('status', 'open')->count());
+
+        $this->actingAs($support)->post(route('support.reports.review', $reports[1]), ['decision' => 'escalated', 'review_note' => 'Em grupo.', 'apply_to_raffle' => '1'])->assertSessionHasNoErrors();
+        $this->assertSame(0, $raffle->reports()->where('status', 'open')->count());
+        $this->assertSame('Em grupo.', $reports[2]->fresh()->review_note);
+    }
+
+    public function testRefusesAnOptionThatIsNotYesOrNo(): void
+    {
+        $report = RaffleReport::factory()->create();
+
+        $this->actingAs(User::factory()->internal(InternalRole::Support)->create())
+            ->post(route('support.reports.review', $report), ['decision' => 'dismissed', 'review_note' => 'x', 'apply_to_raffle' => 'talvez'])
+            ->assertSessionHasErrors('apply_to_raffle');
     }
 
     public function testRefusesAnotherDecisionAndAMissingOrLongNote(): void

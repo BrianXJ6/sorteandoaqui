@@ -35,6 +35,7 @@ class SupportReportResource extends JsonResource
                 'status_label' => $report->raffle->status->label(),
                 'company_name' => $report->raffle->company->name,
                 'company_status_label' => $report->raffle->company->status->label(),
+                'open_reports' => (int) ($report->raffle->getAttributes()['open_reports_count'] ?? 0),
             ],
             'reason_label' => $report->reason->label(),
             'message' => $report->message,

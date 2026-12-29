@@ -32,6 +32,7 @@ class ReviewReportRequest extends FormRequest implements ProvidesDto
         return [
             'decision' => ['required', Rule::in([ReportStatus::Dismissed->value, ReportStatus::Escalated->value])],
             'review_note' => ['required', 'string', 'max:'.RaffleReport::NOTE_MAX_LENGTH],
+            'apply_to_raffle' => ['sometimes', 'boolean'],
         ];
     }
 

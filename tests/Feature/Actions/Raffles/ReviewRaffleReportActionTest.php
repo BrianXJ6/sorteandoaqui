@@ -6,6 +6,7 @@ use App\Actions\Raffles\ReviewRaffleReportAction;
 use App\DTOs\Raffles\ReportReviewDto;
 use App\Enums\Raffles\ReportStatus;
 use App\Exceptions\Raffles\ReportAlreadyReviewed;
+use App\Models\Raffle;
 use App\Models\RaffleReport;
 use App\Models\User;
 use App\Notifications\Raffles\ReportOutcome;
@@ -70,6 +71,81 @@ class ReviewRaffleReportActionTest extends TestCase
         Notification::assertNothingSent();
     }
 
+    public function testTheDecisionCanCloseEveryOpenReportAboutTheSameRaffleAtOnce(): void
+    {
+        Notification::fake();
+        $raffle = Raffle::factory()->active()->create();
+        $first = RaffleReport::factory()->for($raffle)->create(['reporter_email' => 'ana@example.com']);
+        $second = RaffleReport::factory()->for($raffle)->create(['reporter_email' => 'bia@example.com']);
+        $third = RaffleReport::factory()->for($raffle)->create();
+        $reviewer = User::factory()->create();
+
+        $this->review($first, $reviewer, new ReportReviewDto(ReportStatus::Escalated, 'Várias denúncias iguais.'), true);
+
+        foreach ([$first, $second, $third] as $report) {
+            $fresh = $report->fresh();
+            $this->assertSame(ReportStatus::Escalated, $fresh->status);
+            $this->assertSame($reviewer->id, $fresh->reviewed_by);
+            $this->assertSame('Várias denúncias iguais.', $fresh->review_note);
+        }
+        Notification::assertSentOnDemandTimes(ReportOutcome::class, 2);
+    }
+
+    public function testWithoutTheOptionOnlyThatReportIsClosed(): void
+    {
+        Notification::fake();
+        $raffle = Raffle::factory()->active()->create();
+        $first = RaffleReport::factory()->for($raffle)->create();
+        $other = RaffleReport::factory()->for($raffle)->create();
+
+        $this->review($first, User::factory()->create(), new ReportReviewDto(ReportStatus::Dismissed, 'Sem provas.'));
+
+        $this->assertSame(ReportStatus::Open, $other->fresh()->status);
+    }
+
+    public function testTheOptionNeverTouchesTheReportsOfOtherRafflesNorTheOnesAlreadyAnalyzed(): void
+    {
+        Notification::fake();
+        $raffle = Raffle::factory()->active()->create();
+        $first = RaffleReport::factory()->for($raffle)->create();
+        $analyzed = RaffleReport::factory()->dismissed()->for($raffle)->create(['review_note' => 'Já analisada antes.']);
+        $elsewhere = RaffleReport::factory()->create();
+
+        $this->review($first, User::factory()->create(), new ReportReviewDto(ReportStatus::Escalated, 'Agora.'), true);
+
+        $this->assertSame('Já analisada antes.', $analyzed->fresh()->review_note);
+        $this->assertSame(ReportStatus::Dismissed, $analyzed->fresh()->status);
+        $this->assertSame(ReportStatus::Open, $elsewhere->fresh()->status);
+    }
+
+    public function testThePersonWhoReportedTwiceIsToldOnlyOnce(): void
+    {
+        Notification::fake();
+        $raffle = Raffle::factory()->active()->create();
+        $first = RaffleReport::factory()->for($raffle)->create(['reporter_email' => 'ana@example.com']);
+        RaffleReport::factory()->for($raffle)->create(['reporter_email' => 'ana@example.com']);
+        RaffleReport::factory()->for($raffle)->create(['reporter_email' => 'ana@example.com']);
+
+        $this->review($first, User::factory()->create(), new ReportReviewDto(ReportStatus::Dismissed, 'Sem provas.'), true);
+
+        Notification::assertSentOnDemandTimes(ReportOutcome::class, 1);
+    }
+
+    public function testARefusedAnalysisWithTheOptionClosesNothing(): void
+    {
+        Notification::fake();
+        $raffle = Raffle::factory()->active()->create();
+        $analyzed = RaffleReport::factory()->dismissed()->for($raffle)->create();
+        $open = RaffleReport::factory()->for($raffle)->create();
+
+        try {
+            $this->review($analyzed, User::factory()->create(), new ReportReviewDto(ReportStatus::Escalated, 'Agora sim.'), true);
+            $this->fail('A report was analyzed twice.');
+        } catch (ReportAlreadyReviewed) {
+            $this->assertSame(ReportStatus::Open, $open->fresh()->status);
+        }
+    }
+
     public function testAReportIsAnalyzedOnlyOnce(): void
     {
         $report = RaffleReport::factory()->dismissed()->create();
@@ -111,8 +187,8 @@ class ReviewRaffleReportActionTest extends TestCase
     /**
      * Run the action under test.
      */
-    private function review(RaffleReport $report, User $reviewer, ReportReviewDto $dto): RaffleReport
+    private function review(RaffleReport $report, User $reviewer, ReportReviewDto $dto, bool $everyOpenOfTheRaffle = false): RaffleReport
     {
-        return app(ReviewRaffleReportAction::class)->handle($report, $reviewer, $dto);
+        return app(ReviewRaffleReportAction::class)->handle($report, $reviewer, $dto, $everyOpenOfTheRaffle);
     }
 }

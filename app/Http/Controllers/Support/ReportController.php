@@ -30,7 +30,11 @@ class ReportController extends Controller
         $status = ReportStatus::tryFrom((string) $request->query('status')) ?? ReportStatus::Open;
 
         $reports = RaffleReport::query()
-            ->with(['raffle.company', 'reviewer'])
+            ->with([
+                'raffle' => fn ($raffle) => $raffle->withCount(['reports as open_reports_count' => fn ($query) => $query->where('status', ReportStatus::Open)]),
+                'raffle.company',
+                'reviewer',
+            ])
             ->where('status', $status)
             ->oldest('id')
             ->paginate(self::PER_PAGE)
@@ -64,7 +68,7 @@ class ReportController extends Controller
      */
     public function review(ReviewReportRequest $request, RaffleReport $report, ReviewRaffleReportAction $reviewReport): RedirectResponse
     {
-        $reviewReport->handle($report, $request->user(), $request->getDto());
+        $reviewReport->handle($report, $request->user(), $request->getDto(), $request->boolean('apply_to_raffle'));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('reports.reviewed')]);
 

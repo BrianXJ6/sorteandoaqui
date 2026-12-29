@@ -10,6 +10,7 @@ type Report = {
         status_label: string;
         company_name: string;
         company_status_label: string;
+        open_reports: number;
     };
     reason_label: string;
     message: string;
@@ -74,6 +75,8 @@ export default function SupportReports({
                         {report.raffle.company_name} (
                         {report.raffle.company_status_label}) · sorteio:{' '}
                         {report.raffle.status_label}
+                        {report.raffle.open_reports > 1 &&
+                            ` · ${report.raffle.open_reports} denúncias abertas sobre este sorteio`}
                     </p>
                     <p>
                         <strong>{report.reason_label}</strong>
@@ -134,6 +137,25 @@ export default function SupportReports({
                                             <span> {errors.review_note}</span>
                                         )}
                                     </p>
+                                    {report.raffle.open_reports > 1 && (
+                                        <p>
+                                            <input
+                                                type="hidden"
+                                                name="apply_to_raffle"
+                                                value="0"
+                                            />
+                                            <label>
+                                                <input
+                                                    type="checkbox"
+                                                    name="apply_to_raffle"
+                                                    value="1"
+                                                />{' '}
+                                                Aplicar a todas as{' '}
+                                                {report.raffle.open_reports}{' '}
+                                                denúncias abertas deste sorteio
+                                            </label>
+                                        </p>
+                                    )}
                                     {errors.report && <p>{errors.report}</p>}
                                     <button type="submit" disabled={processing}>
                                         Registrar análise
