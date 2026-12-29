@@ -201,7 +201,7 @@ class AdminAuditsTest extends TestCase
     {
         $admin = User::factory()->internal(InternalRole::Admin)->create();
 
-        $this->actingAs($admin)->get(route('admin.audits.index', ['from' => '2026-12-12', 'to' => '2026-12-10']))->assertSessionHasErrors('to');
+        $this->actingAs($admin)->get(route('admin.audits.index', ['from' => '2026-12-12', 'to' => '2026-12-10']))->assertSessionHasErrors(['to' => 'O campo data final deve ser uma data igual ou posterior a data inicial.']);
         $this->actingAs($admin)->get(route('admin.audits.index', ['from' => '12/12/2026']))->assertSessionHasErrors('from');
         $this->actingAs($admin)->get(route('admin.audits.index', ['q' => str_repeat('a', 101)]))->assertSessionHasErrors('q');
     }

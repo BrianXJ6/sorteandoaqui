@@ -164,7 +164,7 @@ class ReportControllerTest extends TestCase
 
         $this->actingAs(User::factory()->internal(InternalRole::Support)->create())
             ->post(route('support.reports.review', $report), ['decision' => 'dismissed', 'review_note' => 'x', 'apply_to_raffle' => 'talvez'])
-            ->assertSessionHasErrors('apply_to_raffle');
+            ->assertSessionHasErrors(['apply_to_raffle' => 'O campo aplicar a todas as denúncias do sorteio deve ser verdadeiro ou falso.']);
     }
 
     public function testRefusesAnotherDecisionAndAMissingOrLongNote(): void

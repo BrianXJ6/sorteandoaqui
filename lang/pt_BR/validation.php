@@ -234,5 +234,13 @@ return [
         'total_numbers' => 'quantidade de números',
         'status' => 'status',
         'winning_number' => 'número sorteado',
+        'kind' => 'assunto',
+        'q' => 'busca',
+        'from' => 'data inicial',
+        'to' => 'data final',
+        'direction' => 'direção',
+        'decision' => 'decisão',
+        'review_note' => 'motivo da análise',
+        'apply_to_raffle' => 'aplicar a todas as denúncias do sorteio',
     ],
 ];

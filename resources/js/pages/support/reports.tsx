@@ -75,7 +75,8 @@ export default function SupportReports({
                         {report.raffle.company_name} (
                         {report.raffle.company_status_label}) · sorteio:{' '}
                         {report.raffle.status_label}
-                        {report.raffle.open_reports > 1 &&
+                        {report.status === 'open' &&
+                            report.raffle.open_reports > 1 &&
                             ` · ${report.raffle.open_reports} denúncias abertas sobre este sorteio`}
                     </p>
                     <p>

@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Notifications\Raffles\ReportOutcome;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use InvalidArgumentException;
 use Tests\TestCase;
@@ -69,6 +70,21 @@ class ReviewRaffleReportActionTest extends TestCase
         }
 
         Notification::assertNothingSent();
+    }
+
+    public function testTheRaffleIsLoadedOnceNoMatterHowManyReportsAreClosedTogether(): void
+    {
+        Notification::fake();
+        $raffle = Raffle::factory()->active()->create();
+        $first = RaffleReport::factory()->for($raffle)->create(['reporter_email' => 'ana@example.com']);
+        RaffleReport::factory()->for($raffle)->count(4)->create(['reporter_email' => 'bia@example.com']);
+
+        DB::enableQueryLog();
+        $this->review($first, User::factory()->create(), new ReportReviewDto(ReportStatus::Dismissed, 'Sem provas.'), true);
+        $raffleQueries = collect(DB::getQueryLog())->filter(fn (array $query): bool => str_contains($query['query'], 'from `raffles`'))->count();
+        DB::disableQueryLog();
+
+        $this->assertSame(1, $raffleQueries);
     }
 
     public function testTheDecisionCanCloseEveryOpenReportAboutTheSameRaffleAtOnce(): void

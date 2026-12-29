@@ -5,6 +5,7 @@ namespace App\Actions\Raffles;
 use App\DTOs\Raffles\ReportReviewDto;
 use App\Enums\Raffles\ReportStatus;
 use App\Exceptions\Raffles\ReportAlreadyReviewed;
+use App\Models\Raffle;
 use App\Models\RaffleReport;
 use App\Models\User;
 use App\Notifications\Raffles\ReportOutcome;
@@ -45,8 +46,9 @@ class ReviewRaffleReportAction
                 throw new ReportAlreadyReviewed();
             }
 
+            $raffle = $report->raffle()->firstOrFail();
             $told = [];
-            $this->close($report, $reviewer, $dto, $told);
+            $this->close($report, $raffle, $reviewer, $dto, $told);
 
             if ($everyOpenOfTheRaffle) {
                 RaffleReport::query()
@@ -56,7 +58,7 @@ class ReviewRaffleReportAction
                     ->orderBy('id')
                     ->lockForUpdate()
                     ->get()
-                    ->each(fn (RaffleReport $other) => $this->close($other, $reviewer, $dto, $told));
+                    ->each(fn (RaffleReport $other) => $this->close($other, $raffle, $reviewer, $dto, $told));
             }
 
             return $report;
@@ -67,13 +69,14 @@ class ReviewRaffleReportAction
      * Close one report with the decision and tell its reporter, unless that e-mail was already told in this analysis.
      *
      * @param \App\Models\RaffleReport $report
+     * @param \App\Models\Raffle $raffle the raffle of the report, loaded once for all the reports that are closed together
      * @param \App\Models\User $reviewer
      * @param \App\DTOs\Raffles\ReportReviewDto $dto
      * @param array<string, true> $told the e-mails already told, by reference
      *
      * @return void
      */
-    private function close(RaffleReport $report, User $reviewer, ReportReviewDto $dto, array &$told): void
+    private function close(RaffleReport $report, Raffle $raffle, User $reviewer, ReportReviewDto $dto, array &$told): void
     {
         $report->forceFill([
             'status' => $dto->decision,
@@ -88,6 +91,6 @@ class ReviewRaffleReportAction
 
         $told[$report->reporter_email] = true;
 
-        Notification::route('mail', $report->reporter_email)->notify(new ReportOutcome($report->raffle()->firstOrFail(), $dto->decision));
+        Notification::route('mail', $report->reporter_email)->notify(new ReportOutcome($raffle, $dto->decision));
     }
 }
