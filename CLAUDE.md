@@ -59,7 +59,8 @@ de acesso. Sem `TenantScope` global nem subdomínio por tenant como no xpandeai.
 
 **Posicionamento legal (decidido):** "não somos responsáveis pela rifa, e não somos
 intermediador de pagamento" — a plataforma vende só tecnologia, e o organizador responde
-pela legalidade, pelo prêmio e pelas obrigações fiscais da rifa dele. O sorteio é sempre
+pela legalidade, pelo prêmio e pelas obrigações fiscais da rifa dele. A plataforma
+**não divulga sorteios**: não há vitrine nem divulgação, e cada sorteio só é achado pelo link que o organizador compartilha. O sorteio é sempre
 externo e declarado pelo organizador; a plataforma nunca sorteia. Existe um alerta jurídico
 em aberto (a lei de rifas só autoriza entidades filantrópicas), tratado como risco aceito e
 monitorado — ver `docs/regras-de-negocio.md`, seção 6, antes de qualquer decisão de produto
@@ -89,7 +90,7 @@ token com PIX e QR, "Já paguei", e-mails em fila e recuperação dos links) e o
 pelo organizador (registro do número sorteado, encerramento, e-mail ao ganhador e o resultado na página pública e
 na de cada compra) e o Admin mínimo (status da conta, suspensão que vale para o organizador e para o público, tela do Admin e
 auditoria) e o painel do Suporte (lista de sorteios sem dados financeiros e a correção auditada dos campos travados) e o seletor de
-várias empresas (o login abre a última usada que pode operar) a vitrine pública (`/sorteios`) e o cancelamento
+várias empresas (o login abre a última usada que pode operar) e o cancelamento
 do sorteio (PIX manual: as vendas param e os compradores são avisados), inclusive o automático no teto de seis meses. **A taxa de ativação** já existe (PIX pelo Mercado Pago, confirmada por webhook assinado e por uma conciliação a cada minuto, validada contra um gateway simulado, ainda sem teste com credenciais reais), e **ainda não existem** a mensalidade pela automação nem o restante dos pagamentos. A cota premiada e o ranking de compradores já existem (Básica e Avançada), assim como os pacotes de cotas e as promoções e a denúncia de sorteios, analisada pelo Suporte, e as fotos do prêmio e os colaboradores convidados por e-mail, além da auditoria geral do Admin. As telas novas são
 provisórias (cruas, sem estilo) até existir o design.
 

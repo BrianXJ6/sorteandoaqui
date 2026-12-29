@@ -100,14 +100,14 @@ fatia vira commits pequenos, com testes e Pint verdes:
       aviso por e-mail às pessoas da empresa quando o status muda. As regras provisórias estão em `regras-de-negocio.md`.
 - [x] Colaboradores: o dono convida por e-mail (link de 7 dias, só para aquele e-mail), o colaborador cuida dos sorteios sem acessar contas de
       recebimento nem a equipe, e quem aceita passa a ter mais de uma empresa. As regras provisórias estão em `regras-de-negocio.md`.
-- [x] Fotos do prêmio: até 5 por sorteio (JPEG, PNG ou WebP, até 3 MB), capa na vitrine, editáveis com o sorteio no ar. As regras provisórias
+- [x] Fotos do prêmio: até 5 por sorteio (JPEG, PNG ou WebP, até 3 MB), a primeira é a capa, editáveis com o sorteio no ar. As regras provisórias
       estão em `regras-de-negocio.md`.
 - [x] Denúncia na página do sorteio, com fila de análise no Suporte: arquivar ou escalar ao Admin, com motivo obrigatório e registro de quem
       decidiu. As regras provisórias estão em `regras-de-negocio.md`.
 - [x] Seletor de várias empresas. O login abre a última empresa usada que pode operar, e um seletor simples mostra as empresas da pessoa,
       com a suspensa desabilitada e o motivo. Falta um jeito de a pessoa ter mais de uma empresa (ver as regras).
-- [x] Vitrine pública. A página `/sorteios`, simples e aberta, só com o que está no ar e listado, e a escolha de "não listado" do organizador.
-      Busca, filtros e o que ajuda o SEO ficam para depois.
+- [x] ~~Vitrine pública~~ **Removida em 2026-12-29**: a plataforma não divulga sorteios, e cada um só é achado pelo link. A página `/sorteios` e a
+      opção "não listado" saíram do código.
 - [ ] ~~Split no gateway~~ **Abandonado em 2026-12-28** (sem comissão e sem split). No lugar:
 - [ ] Conexão da conta do Mercado Pago do organizador (OAuth), cobrança PIX em nome dele e confirmação por webhook
 - [ ] Mensalidade pela automação (confirmação e estorno automáticos); sem pagar, o modo manual continua (detalhes em aberto nas regras)
@@ -122,7 +122,7 @@ leads, denúncia de sorteio.
 - **PIX manual primeiro, split do Mercado Pago por último.** O split entra na
   primeira entrega do MVP, mas é a última fatia, para concentrar toda a
   energia nele.
-- **A vitrine pública entra no MVP**, simples, mas visível, para os usuários
+- ~~**A vitrine pública entra no MVP**~~ **(revogado em 2026-12-29: a vitrine foi removida)**, que era para os usuários
   perceberem a movimentação da plataforma.
 - **A cobrança da taxa de ativação começa já no primeiro lançamento.** O tier
   Grátis (até 10 números fixos, com as regras de uso da seção 2 de
@@ -138,7 +138,7 @@ leads, denúncia de sorteio.
 | Taxa de ativação por faixa | Reembolso individual (exceção do organizador) | Segundo gateway de fallback |
 | Página pública do sorteio com link direto | Painel interno: Suporte e auditoria | Papel de Vendedor e leads |
 | Compra sem login: reserva atômica, limite de reservas, link por e-mail | Seletor de várias empresas por usuário | Denúncia de sorteio |
-| Pagamento por **PIX manual** | **Vitrine pública**, simples e visível | |
+| Pagamento por **PIX manual** | ~~Vitrine pública~~ (removida em 2026-12-29) | |
 | Resultado declarado e prêmio principal | Pagamento por **split no gateway escolhido**, com webhook (última fatia) | |
 | Suspender conta (Admin mínimo) e e-mails em fila | Promoções por quantidade (pacotes de cotas) | |
 

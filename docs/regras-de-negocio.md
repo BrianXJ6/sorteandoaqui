@@ -893,7 +893,13 @@ leads.
 - **Em aberto.** Uma pessoa passa a ter mais de uma empresa **sendo convidada como colaboradora** (desde 2026-12-29, ver a seção 1), e o
   seletor mostra todas. **Criar uma segunda empresa por conta própria** (uma agência, por exemplo) continua sem existir.
 
-**Detalhes fechados na implementação da vitrine pública (2026-12-23):**
+**Vitrine pública: REMOVIDA em 2026-12-29.** O dono decidiu que a plataforma **não divulga nem promove sorteios**: cada sorteio só é achado
+pelo **link** que o organizador compartilha, e a plataforma tem a landing page e a página do sorteio, nada além disso. A página `/sorteios`, o
+cartão, a opção "não listado" (a coluna `is_listed` foi apagada) e os testes saíram do código. O motivo é a mesma cautela da seção 6, de a
+plataforma não aparecer como quem anuncia sorteios. Isso **substitui** a "descoberta pública" da seção 8 e o texto abaixo, mantido só como
+histórico. Não foi decidido ainda se as páginas dos sorteios devem pedir aos buscadores que não as indexem.
+
+**Detalhes que valiam para a vitrine pública (2026-12-23, HISTÓRICO, revogado):**
 - **A página.** `/sorteios`, aberta a qualquer pessoa, com os sorteios que estão **no ar**, do publicado mais recentemente para o mais antigo,
   12 por página. Cada cartão mostra o prêmio, o organizador, o valor por número, a modalidade, quanto já foi vendido, quantos números estão
   livres, a data prevista e o link do sorteio. **Nada sobre compradores nem sobre como pagar o organizador**, e um teste fixa os campos exatos do
@@ -948,7 +954,7 @@ leads.
 
 ## 8. Descoberta de rifas, confiança e reembolso individual (fechado)
 
-**Descoberta pública:** as duas abordagens convivem, não são excludentes
+**Descoberta pública (REVOGADA em 2026-12-29: não há vitrine, só o link do sorteio):** as duas abordagens convivem, não são excludentes
 — toda rifa tem uma página própria com link direto (compartilhável pelo
 organizador pra audiência dele), **e** existe uma vitrine/catálogo
 público na plataforma pra descoberta orgânica. Organizador pode marcar
@@ -1010,7 +1016,7 @@ nova, só mais um gatilho pra mecânica que já existe.
   dizia ("descrição e imagens"). Sorteio encerrado ou cancelado não recebe nem perde fotos pela tela.
 - **Onde ficam.** No armazenamento padrão (o MinIO no desenvolvimento), numa pasta do sorteio, com um **nome gerado pelo sistema**, nunca o
   do arquivo enviado. O endereço é público, porque a página pública mostra a foto. Quem remove a foto remove também o arquivo.
-- **Onde aparecem.** Na página pública (todas) e no cartão da vitrine (a capa). Enviar e remover ficam no passo 1 do sorteio.
+- **Onde aparecem.** Na página pública (todas, com a primeira como capa). Enviar e remover ficam no passo 1 do sorteio. (A vitrine, que mostrava a capa, foi removida.)
 - **Fica de fora:** reordenar, trocar a capa, recortar, apagar os arquivos quando o sorteio inteiro é apagado e a foto do organizador.
 
 ## Itens jurídicos e de conformidade (fora do planejamento atual)

@@ -430,7 +430,7 @@ Registradas aqui porque valem para as próximas fatias e não aparecem no códig
   nova ficar fora, e outro falha se a lista testada não cobrir todas. Ao criar rota nova nessa área, ela entra no grupo de `routes/web.php` e
   no provedor de `SuspendedCompanyTest`.
 - **Suspensão alcança o público.** Quem decide mostrar ou vender algo de um sorteio pergunta também `company->canOperate()`: a página pública,
-  a reserva, o PIX da reserva, os lembretes e a vitrine. Ao criar algo público novo, perguntar isso.
+  a reserva, o PIX da reserva e os lembretes. Ao criar algo público novo, perguntar isso.
 - **Auditoria.** O `laravel-auditing` só audita o que um modelo declara. `Company` audita `status` e `status_reason` (evento `updated`), e
   `Raffle` não audita nada sozinho (`$auditEvents = []`): a correção do Suporte grava um **evento customizado** (`support_correction`) com os
   valores antes e depois e o motivo. `empty_values` está desligado, e o console não é auditado (`audit.console`), então os testes ligam isso.
