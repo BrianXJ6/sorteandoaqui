@@ -113,6 +113,7 @@ class AppServiceProvider extends ServiceProvider
      */
     protected function configureRateLimiting(): void
     {
+        RateLimiter::for('reports', fn (Request $request): Limit => Limit::perHour(5)->by($request->ip()));
         RateLimiter::for('reservations', fn (Request $request): Limit => Limit::perMinute(10)->by($request->ip()));
         RateLimiter::for('purchase-access', fn (Request $request): Limit => Limit::perMinute(60)->by($request->ip()));
         RateLimiter::for('purchase-recovery', fn (Request $request): array => [

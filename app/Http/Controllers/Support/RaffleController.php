@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Support;
 
 use App\Enums\Raffles\RaffleStatus;
+use App\Enums\Raffles\ReportStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Raffles\SupportRaffleResource;
 use App\Models\Raffle;
@@ -34,6 +35,7 @@ class RaffleController extends Controller
 
         $raffles = Raffle::query()
             ->with('company')
+            ->withCount(['reports as open_reports_count' => fn (Builder $query) => $query->where('status', ReportStatus::Open)])
             ->when($status, fn (Builder $query) => $query->where('status', $status))
             ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $inner) => $inner
                 ->where('prize_name', 'like', $this->contains($search))

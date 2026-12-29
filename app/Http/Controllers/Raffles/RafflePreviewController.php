@@ -36,6 +36,7 @@ class RafflePreviewController extends Controller
         return Inertia::render('raffles/public', [
             'raffle' => RaffleStorefrontResource::make($raffle->load('company'))->resolve(),
             'preview' => true,
+            'reportReasons' => [],
         ]);
     }
 }

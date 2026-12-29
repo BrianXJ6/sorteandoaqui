@@ -1,4 +1,5 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import ReportController from '@/actions/App/Http/Controllers/Support/ReportController';
 import RaffleController from '@/actions/App/Http/Controllers/Support/RaffleController';
 import RaffleCorrectionController from '@/actions/App/Http/Controllers/Support/RaffleCorrectionController';
 
@@ -16,6 +17,7 @@ type Raffle = {
     company_status_label: string;
     published_at: string | null;
     can_correct: boolean;
+    open_reports: number;
 };
 
 type Props = {
@@ -42,6 +44,10 @@ export default function SupportRaffles({
             <Head title="Suporte: sorteios" />
 
             <h1>Suporte: sorteios</h1>
+
+            <p>
+                <Link href={ReportController.index()}>Fila de denúncias</Link>
+            </p>
 
             <Form {...RaffleController.index.form()}>
                 <p>
@@ -76,6 +82,8 @@ export default function SupportRaffles({
                             <td>
                                 {raffle.company_name} (
                                 {raffle.company_status_label})
+                                {raffle.open_reports > 0 &&
+                                    ` · ${raffle.open_reports} denúncia(s) aberta(s)`}
                             </td>
                             <td>
                                 {raffle.status_label}

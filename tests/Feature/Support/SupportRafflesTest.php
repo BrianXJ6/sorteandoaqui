@@ -8,6 +8,7 @@ use App\Models\Company;
 use App\Models\CompanyMember;
 use App\Models\Purchase;
 use App\Models\Raffle;
+use App\Models\RaffleReport;
 use App\Models\ReceivingAccount;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -117,8 +118,23 @@ class SupportRafflesTest extends TestCase
             ->get(route('support.raffles.index'))
             ->assertInertia(fn (Assert $page) => $page->where('raffles.0', fn ($row) => array_keys($row->toArray()) === [
                 'id', 'prize_name', 'slug', 'status', 'status_label', 'tier_label', 'modality_label',
-                'total_numbers', 'number_price', 'company_name', 'company_status_label', 'published_at', 'can_correct',
+                'total_numbers', 'number_price', 'company_name', 'company_status_label', 'published_at', 'open_reports', 'can_correct',
             ]));
+    }
+
+    public function testCountsOnlyTheOpenReportsOfEachRaffle(): void
+    {
+        $raffle = Raffle::factory()->active()->create();
+        RaffleReport::factory()->count(2)->for($raffle)->create();
+        RaffleReport::factory()->dismissed()->for($raffle)->create();
+        RaffleReport::factory()->escalated()->for($raffle)->create();
+        $other = Raffle::factory()->active()->create();
+
+        $this->actingAs(User::factory()->internal(InternalRole::Support)->create())
+            ->get(route('support.raffles.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('raffles.0.id', $other->id)->where('raffles.0.open_reports', 0)
+                ->where('raffles.1.id', $raffle->id)->where('raffles.1.open_reports', 2));
     }
 
     public function testFiltersByStatus(): void

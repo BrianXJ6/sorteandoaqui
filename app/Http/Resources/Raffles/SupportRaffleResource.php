@@ -41,6 +41,7 @@ class SupportRaffleResource extends JsonResource
             'company_name' => $raffle->company->name,
             'company_status_label' => $raffle->company->status->label(),
             'published_at' => $raffle->published_at?->toIso8601String(),
+            'open_reports' => (int) ($raffle->getAttributes()['open_reports_count'] ?? 0),
             'can_correct' => $raffle->status === RaffleStatus::Active,
         ];
     }

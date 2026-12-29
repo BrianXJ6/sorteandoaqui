@@ -1,5 +1,6 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
+import RaffleReportController from '@/actions/App/Http/Controllers/Raffles/RaffleReportController';
 import ReservationController from '@/actions/App/Http/Controllers/Raffles/ReservationController';
 import { recover } from '@/routes/purchases';
 
@@ -53,6 +54,7 @@ type Props = {
         } | null;
     };
     preview: boolean;
+    reportReasons: { value: string; label: string }[];
 };
 
 const stateLabels: Record<NumberState, string> = {
@@ -63,7 +65,11 @@ const stateLabels: Record<NumberState, string> = {
 };
 
 // Provisional screen: raw markup to prove the flow until the design exists.
-export default function PublicRaffle({ raffle, preview }: Props) {
+export default function PublicRaffle({
+    raffle,
+    preview,
+    reportReasons,
+}: Props) {
     const [quantity, setQuantity] = useState('');
     const closed = raffle.status === 'closed';
     const unavailable = raffle.status === 'unavailable';
@@ -345,6 +351,78 @@ export default function PublicRaffle({ raffle, preview }: Props) {
                     ? `Data prevista do sorteio: ${raffle.expected_draw_date}`
                     : 'Esse sorteio não tem uma data prevista de sorteio.'}
             </p>
+
+            {!preview && (
+                <details>
+                    <summary>Denunciar este sorteio</summary>
+                    <Form {...RaffleReportController.store.form(raffle.slug)}>
+                        {({ errors, processing }) => (
+                            <>
+                                <p>
+                                    <label htmlFor="report_reason">
+                                        Motivo
+                                    </label>
+                                    <br />
+                                    <select
+                                        id="report_reason"
+                                        name="reason"
+                                        defaultValue=""
+                                    >
+                                        <option value="" disabled>
+                                            Escolha
+                                        </option>
+                                        {reportReasons.map((reason) => (
+                                            <option
+                                                key={reason.value}
+                                                value={reason.value}
+                                            >
+                                                {reason.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    {errors.reason && (
+                                        <span> {errors.reason}</span>
+                                    )}
+                                </p>
+                                <p>
+                                    <label htmlFor="report_message">
+                                        O que aconteceu
+                                    </label>
+                                    <br />
+                                    <textarea
+                                        id="report_message"
+                                        name="message"
+                                        rows={4}
+                                        cols={50}
+                                        maxLength={1000}
+                                    />
+                                    {errors.message && (
+                                        <span> {errors.message}</span>
+                                    )}
+                                </p>
+                                <p>
+                                    <label htmlFor="report_email">
+                                        Seu e-mail (opcional, só o Suporte vê)
+                                    </label>
+                                    <br />
+                                    <input
+                                        id="report_email"
+                                        name="reporter_email"
+                                        type="email"
+                                    />
+                                    {errors.reporter_email && (
+                                        <span> {errors.reporter_email}</span>
+                                    )}
+                                </p>
+                                {errors.report && <p>{errors.report}</p>}
+                                <button type="submit" disabled={processing}>
+                                    Enviar denúncia
+                                </button>
+                            </>
+                        )}
+                    </Form>
+                </details>
+            )}
         </>
     );
 }

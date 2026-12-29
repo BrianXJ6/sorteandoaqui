@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Raffles;
 
+use App\Enums\Raffles\ReportReason;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Raffles\RaffleStorefrontResource;
 use App\Models\Raffle;
@@ -25,6 +26,7 @@ class PublicRaffleController extends Controller
         return Inertia::render('raffles/public', [
             'raffle' => RaffleStorefrontResource::make($raffle->load(['company', 'winnerPurchase']))->resolve(),
             'preview' => false,
+            'reportReasons' => array_map(fn (ReportReason $reason): array => ['value' => $reason->value, 'label' => $reason->label()], ReportReason::cases()),
         ]);
     }
 }

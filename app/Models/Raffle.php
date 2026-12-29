@@ -250,6 +250,16 @@ class Raffle extends Model implements AuditableContract
     }
 
     /**
+     * Get the reports that visitors made about the raffle.
+     *
+     * @return HasMany<RaffleReport, $this>
+     */
+    public function reports(): HasMany
+    {
+        return $this->hasMany(RaffleReport::class);
+    }
+
+    /**
      * Get the packages of quotas of the raffle, which are shortcuts and promotions of the raffles of random quotas.
      *
      * @return HasMany<RafflePackage, $this>

@@ -21,6 +21,7 @@ use App\Http\Controllers\Raffles\RafflePackagesController;
 use App\Http\Controllers\Raffles\RafflePreviewController;
 use App\Http\Controllers\Raffles\RafflePrizesController;
 use App\Http\Controllers\Raffles\RaffleReceivingAccountController;
+use App\Http\Controllers\Raffles\RaffleReportController;
 use App\Http\Controllers\Raffles\RaffleRulesController;
 use App\Http\Controllers\Raffles\RaffleSalesController;
 use App\Http\Controllers\Raffles\RefundPurchaseController;
@@ -31,6 +32,7 @@ use App\Http\Controllers\Raffles\ReservationController;
 use App\Http\Controllers\Raffles\ShowcaseController;
 use App\Http\Controllers\Support\RaffleController as SupportRaffleController;
 use App\Http\Controllers\Support\RaffleCorrectionController;
+use App\Http\Controllers\Support\ReportController as SupportReportController;
 use App\Http\Controllers\Tickets\PurchaseController;
 use App\Http\Controllers\Tickets\PurchaseRecoveryController;
 use App\Http\Controllers\Tickets\ReportPaymentController;
@@ -44,6 +46,9 @@ Route::inertia('/', 'welcome')->name('home');
 
 Route::get('sorteios', ShowcaseController::class)->name('raffles.showcase');
 Route::get('sorteio/{raffle:slug}', PublicRaffleController::class)->name('raffles.public');
+Route::post('sorteio/{raffle:slug}/denuncias', [RaffleReportController::class, 'store'])
+    ->middleware('throttle:reports')
+    ->name('raffles.reports.store');
 Route::post('sorteio/{raffle:slug}/reservas', [ReservationController::class, 'store'])
     ->middleware('throttle:reservations')
     ->name('raffles.reservations.store');
@@ -127,6 +132,8 @@ Route::middleware(['auth', 'verified', EnsureUserHasInternalRole::class.':'.Inte
     ->name('support.')
     ->group(function () {
         Route::get('sorteios', [SupportRaffleController::class, 'index'])->name('raffles.index');
+        Route::get('denuncias', [SupportReportController::class, 'index'])->name('reports.index');
+        Route::post('denuncias/{report}', [SupportReportController::class, 'review'])->name('reports.review');
         Route::get('sorteios/{raffle}/corrigir', [RaffleCorrectionController::class, 'edit'])->name('raffles.correction.edit');
         Route::patch('sorteios/{raffle}/corrigir', [RaffleCorrectionController::class, 'update'])->name('raffles.correction.update');
     });

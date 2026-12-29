@@ -864,7 +864,7 @@ leads.
   (`support_correction`) com **quem fez, quando, os valores de antes e de depois e o motivo**, e a tela de correção lista as últimas dez do
   sorteio. As edições do rascunho **não** são auditadas, e pedir os valores que o sorteio já tem não muda nem grava nada.
 - **Em aberto.** (1) Não existe ainda uma tela de auditoria geral: a trilha só aparece por sorteio. (2) O Suporte não suspende conta: ele
-  escala para o Admin, como as regras dizem, mas ainda não existe a denúncia que o dispara. (3) Se a faixa pudesse mudar numa correção, a
+  escala para o Admin, como as regras dizem, e a denúncia que o dispara existe desde 2026-12-29 (seção 8). (3) Se a faixa pudesse mudar numa correção, a
   diferença da taxa de ativação teria de ser cobrada, e isso espera a taxa de ativação.
 
 **Detalhes fechados na implementação do seletor de empresas (2026-12-23):**
@@ -965,6 +965,19 @@ nova, só mais um gatilho pra mecânica que já existe.
 - **O que muda nas contas.** A compra estornada **não conta** como vendida nem no valor arrecadado, e as outras ações da tela
   (confirmar, "não encontrei", liberar) e o "Já paguei" do comprador a recusam, dizendo que o estorno já foi registrado.
 - **Fica de fora:** o estorno **automático** pelo gateway, que depende da conexão da conta do organizador com o Mercado Pago.
+
+**Detalhes fechados na implementação da denúncia (2026-12-29), todos provisórios:**
+- **Quem denuncia.** Qualquer visitante, **sem conta**, pelo formulário "Denunciar este sorteio" no fim da página pública (não aparece na
+  pré-visualização). Escolhe o motivo (prêmio não entregue, suspeita de golpe, informação enganosa ou outro), conta o que aconteceu (de
+  10 a 1.000 caracteres) e pode deixar o e-mail, que só o Suporte vê. Limite de **5 denúncias por hora por endereço**. Sorteio em rascunho
+  não tem página e não recebe denúncia.
+- **Quem analisa.** O Suporte e o Admin, numa fila em `/suporte/denuncias`, da mais antiga para a mais nova, com filtro por status. Cada
+  denúncia é analisada **uma vez**, com uma decisão e um **motivo obrigatório** (até 500 caracteres): **arquivar** (sem procedência) ou
+  **escalar ao Admin**. Ficam registrados quem decidiu, quando e por quê.
+- **O que acontece depois.** Escalar não suspende nada sozinho: o Admin lê a nota e decide a suspensão pela tela das empresas, que já
+  existe. A lista de sorteios do Suporte mostra quantas denúncias abertas cada sorteio tem.
+- **Fica de fora:** avisar o denunciante do desfecho, avisar o organizador, juntar denúncias parecidas e uma lista própria de escaladas
+  para o Admin.
 
 ## Itens jurídicos e de conformidade (fora do planejamento atual)
 
