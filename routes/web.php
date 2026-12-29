@@ -155,6 +155,7 @@ Route::middleware(['auth', 'verified', EnsureUserHasInternalRole::class.':'.Inte
         Route::get('empresas', [AdminCompanyController::class, 'index'])->name('companies.index');
         Route::patch('empresas/{managedCompany}/status', AdminCompanyStatusController::class)->name('companies.status');
         Route::get('auditoria', [AdminAuditController::class, 'index'])->name('audits.index');
+        Route::get('auditoria/exportar', [AdminAuditController::class, 'export'])->middleware('throttle:6,1')->name('audits.export');
     });
 
 Route::middleware(['auth', 'verified', EnsureUserHasInternalRole::class.':'.InternalRole::Support->value.','.InternalRole::Admin->value])

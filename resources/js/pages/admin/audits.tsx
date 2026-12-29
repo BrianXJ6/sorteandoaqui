@@ -29,10 +29,17 @@ type Props = {
         to: string | null;
     };
     kinds: { value: string; label: string }[];
+    exportLimit: number;
 };
 
 // Provisional screen: raw markup to prove the flow until the design exists.
-export default function Audits({ audits, pagination, filter, kinds }: Props) {
+export default function Audits({
+    audits,
+    pagination,
+    filter,
+    kinds,
+    exportLimit,
+}: Props) {
     return (
         <>
             <Head title="Administração: auditoria" />
@@ -90,6 +97,20 @@ export default function Audits({ audits, pagination, filter, kinds }: Props) {
                     </>
                 )}
             </Form>
+
+            <p>
+                <a
+                    href={AuditController.export.url({
+                        query: Object.fromEntries(
+                            Object.entries(filter).filter(
+                                ([, value]) => value !== null && value !== '',
+                            ),
+                        ),
+                    })}
+                >
+                    Baixar esta busca em CSV (até {exportLimit} linhas)
+                </a>
+            </p>
 
             {audits.length === 0 && <p>Nada registrado ainda.</p>}
 

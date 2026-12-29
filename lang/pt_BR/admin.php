@@ -13,6 +13,18 @@ return [
     'audit' => [
         'removed' => '(removido)',
         'purchase' => 'Compra nº :number',
+        'system' => 'sistema',
+        'export' => [
+            'when' => 'Quando',
+            'who' => 'Quem',
+            'kind' => 'Assunto',
+            'event' => 'O que foi feito',
+            'subject' => 'Item',
+            'detail' => 'Detalhe',
+            'before' => 'Antes',
+            'after' => 'Depois',
+            'reason' => 'Motivo',
+        ],
         'kinds' => [
             'company' => 'Contas',
             'raffle' => 'Sorteios',

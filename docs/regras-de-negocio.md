@@ -968,7 +968,12 @@ destaque, e-mail ou rede social promovendo sorteios. Se algum dia isso mudar, é
   feito, em quê (o sorteio aparece com o nome da empresa), o que havia antes, o que ficou e o motivo, quando existe.
 - **O que nunca mostra.** O endereço IP e o navegador de quem agiu, mesmo gravados na trilha. O item que foi apagado aparece como
   "(removido)", e a ação sem uma pessoa por trás aparece como "sistema".
-- **Fica de fora:** exportar a trilha e auditar ações que não mexem em dinheiro nem em quem recebe.
+- **Exportar (2026-12-29, provisório).** A tela baixa **a busca que está na tela** em CSV (separador `;`, UTF-8 com marca de ordem de bytes para o Excel
+  em português ler os acentos), da mais nova para a mais antiga, **até 10.000 linhas** por arquivo, no máximo 6 downloads por minuto. Leva o
+  mesmo que a tela (quando, quem, assunto, o que foi feito, item, detalhe, antes, depois e motivo) e **nunca** o endereço, o navegador nem
+  quem comprou. Como os nomes foram digitados por outras pessoas, **toda célula que começa com `=`, `+`, `-`, `@`, tabulação ou retorno de
+  carro recebe um apóstrofo na frente**, para a planilha mostrar como texto e nunca executar como fórmula.
+- **Fica de fora:** auditar ações que não mexem em dinheiro nem em quem recebe.
 
 **Detalhes fechados na ampliação da auditoria (2026-12-29), todos provisórios:**
 - **Busca por pessoa e por período.** A tela filtra pelo assunto (contas, sorteios, compras ou contas de recebimento), por uma parte do

@@ -6,6 +6,7 @@ use App\Actions\Companies\ChangeCompanyStatusAction;
 use App\DTOs\Companies\CompanyStatusChangeDto;
 use App\Enums\Companies\CompanyStatus;
 use App\Enums\Users\InternalRole;
+use App\Http\Controllers\Admin\AuditController;
 use App\Models\Company;
 use App\Models\Purchase;
 use App\Models\Raffle;
@@ -100,6 +101,13 @@ class AdminAuditsTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->where('filter.kind', 'company')->has('audits', 1)->where('audits.0.kind', 'company'));
         $this->actingAs($admin)->get(route('admin.audits.index', ['kind' => 'raffle']))
             ->assertInertia(fn (Assert $page) => $page->where('filter.kind', 'raffle')->has('audits', 1)->where('audits.0.kind', 'raffle'));
+    }
+
+    public function testTheScreenTellsHowManyRowsADownloadCarries(): void
+    {
+        $this->actingAs(User::factory()->internal(InternalRole::Admin)->create())
+            ->get(route('admin.audits.index'))
+            ->assertInertia(fn (Assert $page) => $page->where('exportLimit', AuditController::EXPORT_LIMIT));
     }
 
     public function testRefusesAKindThatDoesNotExist(): void
