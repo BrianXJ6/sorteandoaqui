@@ -45,10 +45,38 @@ class AcceptInvitationActionTest extends TestCase
 
         $this->accept($invitation, $user);
 
-        Notification::assertSentTo($owner, CompanyMemberJoined::class, fn (CompanyMemberJoined $notification): bool => $notification->memberName === 'Ana Souza' && $notification->memberEmail === 'ana@example.com' && $notification->company->is($invitation->company));
+        Notification::assertSentTo($owner, CompanyMemberJoined::class, fn (CompanyMemberJoined $notification): bool => $notification->memberEmail === 'ana@example.com' && $notification->company->is($invitation->company));
         Notification::assertNotSentTo($other, CompanyMemberJoined::class);
         Notification::assertNotSentTo($user, CompanyMemberJoined::class);
         Notification::assertSentTimes(CompanyMemberJoined::class, 1);
+    }
+
+    public function testTheNameThatThePersonChoseNeverReachesTheMailToTheOwner(): void
+    {
+        Notification::fake();
+        $invitation = CompanyInvitation::factory()->create(['email' => 'ana@example.com']);
+        $owner = CompanyMember::factory()->owner()->for($invitation->company)->create()->user;
+        $user = User::factory()->create(['email' => 'ana@example.com', 'name' => "Veja www.golpe.example/conta [x](https://golpe.example)\n\n# Urgente"]);
+
+        $this->accept($invitation, $user);
+
+        Notification::assertSentTo($owner, CompanyMemberJoined::class, function (CompanyMemberJoined $notification) use ($user): bool {
+            $text = json_encode((array) $notification->toMail($notification)->introLines).$notification->toMail($notification)->subject;
+
+            return ! str_contains($text, 'golpe') && ! str_contains($text, 'Urgente') && ! str_contains($text, $user->name);
+        });
+    }
+
+    public function testTheMailNamesTheAddressThatTheOwnerTypedEvenWhenTheAccountWritesItDifferently(): void
+    {
+        Notification::fake();
+        $invitation = CompanyInvitation::factory()->create(['email' => 'ana@example.com']);
+        $owner = CompanyMember::factory()->owner()->for($invitation->company)->create()->user;
+        $user = User::factory()->create(['email' => 'Ana@Example.com']);
+
+        $this->accept($invitation, $user);
+
+        Notification::assertSentTo($owner, CompanyMemberJoined::class, fn (CompanyMemberJoined $notification): bool => $notification->memberEmail === 'ana@example.com');
     }
 
     public function testNobodyIsToldWhenThePersonWasAlreadyAMember(): void

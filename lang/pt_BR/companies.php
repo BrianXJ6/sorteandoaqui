@@ -51,7 +51,7 @@ return [
         'joined_mail' => [
             'subject' => 'Uma pessoa entrou na empresa :company',
             'greeting' => 'Olá!',
-            'intro' => ':name (:email) aceitou o convite e agora colabora com a empresa :company.',
+            'intro' => 'O convite enviado para :email foi aceito, e essa pessoa agora colabora com a empresa :company.',
             'advice' => 'Se você não reconhece essa pessoa, remova-a pela página da equipe.',
             'action' => 'Ver a equipe',
         ],

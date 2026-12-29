@@ -58,7 +58,7 @@ class AcceptInvitationAction
                 $company->members()->attach($user->id, ['role' => CompanyRole::Collaborator->value]);
 
                 $company->members()->wherePivot('role', CompanyRole::Owner)->get()
-                    ->each(fn (User $owner) => $owner->notify(new CompanyMemberJoined($company, $user->name, $user->email)));
+                    ->each(fn (User $owner) => $owner->notify(new CompanyMemberJoined($company, $invitation->email)));
             }
 
             $invitation->forceFill(['accepted_at' => Carbon::now()])->save();

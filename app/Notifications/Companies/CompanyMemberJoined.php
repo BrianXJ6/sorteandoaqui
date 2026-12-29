@@ -16,12 +16,11 @@ class CompanyMemberJoined extends Notification implements ShouldQueue
      * Create a new notification instance.
      *
      * @param \App\Models\Company $company the company that the person joined
-     * @param string $memberName the name that the person gave when they signed up
-     * @param string $memberEmail the address that the invitation was sent to
+     * @param string $memberEmail the address that the owner typed in the invitation
      *
      * @return void
      */
-    public function __construct(public Company $company, public string $memberName, public string $memberEmail)
+    public function __construct(public Company $company, public string $memberEmail)
     {
         $this->afterCommit();
     }
@@ -39,9 +38,9 @@ class CompanyMemberJoined extends Notification implements ShouldQueue
     }
 
     /**
-     * Tell the owner who accepted the invitation and where to remove the person if that was a mistake. The name is chosen by the person who
-     * signed up, so the characters that the mail would read as a link or as formatting are taken out of it, since the mail comes from the platform
-     * and the owner trusts it.
+     * Tell the owner which invitation was accepted and where to remove the person if that was a mistake. The person is named by the address that the
+     * owner typed, never by the name that the person chose when signing up: that is free text from someone else, which a mail would read as a link
+     * or as formatting inside a message that comes from the platform and that the owner trusts.
      *
      * @param mixed $notifiable
      *
@@ -52,11 +51,7 @@ class CompanyMemberJoined extends Notification implements ShouldQueue
         return (new MailMessage())
             ->subject(__('companies.team.joined_mail.subject', ['company' => $this->company->name]))
             ->greeting(__('companies.team.joined_mail.greeting'))
-            ->line(__('companies.team.joined_mail.intro', [
-                'name' => trim((string) preg_replace('/[\[\]()<>`*_~|\\\\]/u', '', $this->memberName)),
-                'email' => $this->memberEmail,
-                'company' => $this->company->name,
-            ]))
+            ->line(__('companies.team.joined_mail.intro', ['email' => $this->memberEmail, 'company' => $this->company->name]))
             ->line(__('companies.team.joined_mail.advice'))
             ->action(__('companies.team.joined_mail.action'), route('company.team.index', $this->company));
     }
