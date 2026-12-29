@@ -98,6 +98,7 @@ fatia vira commits pequenos, com testes e Pint verdes:
       travados com motivo e a trilha de auditoria por sorteio. A tela de auditoria geral e o painel do Vendedor ficam para depois.
 - [x] Auditoria geral para o Admin (`/admin/auditoria`): contas e correções de sorteio, com quem, quando, antes, depois e motivo, e
       aviso por e-mail às pessoas da empresa quando o status muda. As regras provisórias estão em `regras-de-negocio.md`.
+- [x] Mais sobre as equipes: reenviar convite, o colaborador sair, passar a titularidade e criar outras empresas (até 3 como dono).
 - [x] Colaboradores: o dono convida por e-mail (link de 7 dias, só para aquele e-mail), o colaborador cuida dos sorteios sem acessar contas de
       recebimento nem a equipe, e quem aceita passa a ter mais de uma empresa. As regras provisórias estão em `regras-de-negocio.md`.
 - [x] Fotos do prêmio: até 5 por sorteio (JPEG, PNG ou WebP, até 3 MB), a primeira é a capa, editáveis com o sorteio no ar. As regras provisórias

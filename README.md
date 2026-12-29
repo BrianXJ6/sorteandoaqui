@@ -54,6 +54,7 @@ conferir agora" da tela e da conferência que roda a cada minuto.
 |---|---|---|
 | `/` | todos | A página inicial: o que é a plataforma e os caminhos de cada pessoa (entrar, criar conta, abrir o painel, reenviar bilhetes e, para a equipe, as áreas internas) |
 | `/register` e `/login` | quem organiza | Criar conta e entrar. Quem se cadastra já tem a própria empresa |
+| `/empresas/nova` | quem organiza | Criar outra empresa (até 3 como dono) |
 | `/dashboard` | quem organiza | Abre o painel da última empresa usada (`/empresas/{empresa}/painel`), de onde saem os sorteios, as contas de recebimento, a equipe e o perfil |
 | `/sorteio/{endereço}` | compradores | A página pública de um sorteio, que só se acha pelo link que o organizador compartilha |
 | `/recuperar-bilhetes` | compradores | Reenvia por e-mail os links das compras |

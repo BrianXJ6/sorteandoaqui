@@ -58,8 +58,18 @@ controle, não multiplicar servidores.
 - **Limite.** No máximo **5 pessoas** por empresa, contando o dono e os convites em aberto (convite vencido ou aceito não conta). Esse
   número é provisório e **substitui por enquanto o limite por plano** do gancho abaixo, que espera a mensalidade.
 - **Várias empresas.** Quem aceita já pode ter a própria empresa: passa a pertencer às duas, e o seletor de empresas mostra as duas.
-- **Fica de fora:** o colaborador sair sozinho, passar a titularidade, mudar o papel de alguém, reenviar o convite com um clique e a
-  denúncia ou o aviso ao dono quando o convite é aceito.
+- **Reenviar convite (2026-12-29).** O dono reenvia um convite em aberto ou vencido com um clique: sai um **link novo** e o antigo para de
+  valer, com o prazo renovado, no máximo 6 vezes por minuto. Um convite já aceito não se reenvia.
+- **Sair sozinho (2026-12-29).** O colaborador sai da empresa pelo próprio painel, com confirmação, e vai para o painel de outra empresa dele
+  (a pessoa sem nenhuma ganha uma pessoal). **O dono não sai**: precisa passar a titularidade antes. Nada que a pessoa fez é apagado.
+- **Passar a titularidade (2026-12-29).** O dono escolhe um **colaborador** da própria empresa, e os dois trocam de papel de uma vez, de modo
+  que a empresa **sempre tem um dono só**. Quem recebe é avisado por e-mail, e quem passou vira colaborador, com a confirmação pedindo que
+  ele saiba que perde a gestão de equipe, de contas de recebimento e do perfil.
+- **Criar uma segunda empresa (2026-12-29).** Qualquer pessoa cria outra empresa por `/empresas/nova` e é a dona dela. Cada pessoa é dona de
+  **no máximo 3**, e as empresas em que só colabora não contam. O limite existe porque **os limites de um sorteio (como o do Grátis) são por
+  empresa**, e sem teto bastaria criar empresas para multiplicá-los. É uma defesa simples e provisória, e não impede alguém de se cadastrar
+  de novo com outro e-mail.
+- **Fica de fora:** mudar o papel de alguém além da passagem de titularidade, e o aviso ao dono quando o convite é aceito.
 
 **Gancho pra outro tópico:** "colaboradores" vira um diferencial pago — conta
 simples (free) não permite convidar colaboradores (evita o owner precisar
