@@ -99,6 +99,21 @@ class Company extends Model implements AuditableContract
     }
 
     /**
+     * The most people a company can have, counting the owner and the invitations that are still open.
+     */
+    public const MAX_MEMBERS = 5;
+
+    /**
+     * Get the invitations that the company sent.
+     *
+     * @return HasMany<CompanyInvitation, $this>
+     */
+    public function invitations(): HasMany
+    {
+        return $this->hasMany(CompanyInvitation::class);
+    }
+
+    /**
      * Determine whether the user is an owner of the company.
      *
      * @param \App\Models\User $user

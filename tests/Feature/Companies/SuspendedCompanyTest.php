@@ -5,6 +5,7 @@ namespace Tests\Feature\Companies;
 use App\Enums\Companies\CompanyStatus;
 use App\Http\Middleware\EnsureCompanyCanOperate;
 use App\Models\Company;
+use App\Models\CompanyInvitation;
 use App\Models\CompanyMember;
 use App\Models\Purchase;
 use App\Models\Raffle;
@@ -30,6 +31,10 @@ class SuspendedCompanyTest extends TestCase
     {
         $routes = [
             'company.dashboard' => 'GET',
+            'company.team.index' => 'GET',
+            'company.team.invite' => 'POST',
+            'company.team.revoke' => 'DELETE',
+            'company.team.remove' => 'DELETE',
             'company.profile.edit' => 'GET',
             'company.profile.update' => 'PATCH',
             'company.receiving-accounts.index' => 'GET',
@@ -217,6 +222,8 @@ class SuspendedCompanyTest extends TestCase
             'purchase' => Purchase::factory()->for($raffle)->create(),
             'receivingAccount' => ReceivingAccount::factory()->for($company)->create(),
             'photo' => RafflePhoto::factory()->for($raffle)->create(),
+            'invitation' => CompanyInvitation::factory()->for($company)->create(),
+            'member' => User::factory()->create(),
         ]);
     }
 }

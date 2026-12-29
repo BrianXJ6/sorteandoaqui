@@ -23,6 +23,19 @@ class CompanyPolicy
     }
 
     /**
+     * Determine whether the user can invite and remove the people of the company, which only the owner does.
+     *
+     * @param \App\Models\User $user
+     * @param \App\Models\Company $company
+     *
+     * @return bool
+     */
+    public function manageMembers(User $user, Company $company): bool
+    {
+        return $company->isOwnedBy($user);
+    }
+
+    /**
      * Determine whether the user can suspend, block or reactivate the account. Only the Admin of the platform can, and
      * being the owner of the account does not give that.
      *

@@ -7,7 +7,9 @@ use App\Http\Controllers\Companies\CompanyProfileController;
 use App\Http\Controllers\Companies\DashboardController;
 use App\Http\Controllers\Companies\DefaultReceivingAccountController;
 use App\Http\Controllers\Companies\EntryController;
+use App\Http\Controllers\Companies\InvitationController;
 use App\Http\Controllers\Companies\ReceivingAccountController;
+use App\Http\Controllers\Companies\TeamController;
 use App\Http\Controllers\Payments\MercadoPagoWebhookController;
 use App\Http\Controllers\Raffles\ActivationController;
 use App\Http\Controllers\Raffles\CancelRaffleController;
@@ -67,11 +69,21 @@ Route::middleware([KeepPageOutOfSearchEngines::class, 'throttle:purchase-access'
         Route::post('paguei', ReportPaymentController::class)->name('report-payment');
     });
 
+Route::middleware(['auth', KeepPageOutOfSearchEngines::class, 'throttle:purchase-access'])->group(function () {
+    Route::get('convites/{token}', [InvitationController::class, 'show'])->name('invitations.show');
+    Route::post('convites/{token}', [InvitationController::class, 'accept'])->name('invitations.accept');
+});
+
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', EntryController::class)->name('dashboard');
 
     Route::middleware([EnsureCompanyCanOperate::class, RememberCurrentCompany::class])->group(function () {
         Route::get('empresas/{company}/painel', DashboardController::class)->name('company.dashboard');
+
+        Route::get('empresas/{company}/equipe', [TeamController::class, 'index'])->name('company.team.index');
+        Route::post('empresas/{company}/equipe/convites', [TeamController::class, 'invite'])->name('company.team.invite');
+        Route::delete('empresas/{company}/equipe/convites/{invitation}', [TeamController::class, 'revoke'])->name('company.team.revoke');
+        Route::delete('empresas/{company}/equipe/{member}', [TeamController::class, 'remove'])->name('company.team.remove');
 
         Route::get('empresas/{company}/perfil', [CompanyProfileController::class, 'edit'])->name('company.profile.edit');
         Route::patch('empresas/{company}/perfil', [CompanyProfileController::class, 'update'])->name('company.profile.update');

@@ -25,6 +25,7 @@ class DashboardController extends Controller
         return Inertia::render('dashboard', [
             'company' => $company->only(['name', 'slug']),
             'canManage' => Gate::allows('update', $company),
+            'canManageTeam' => Gate::allows('manageMembers', $company),
             'profileComplete' => $company->hasMinimumProfile(),
             'raffles' => $company->raffles()
                 ->withCount(['purchases as to_check_count' => fn (Builder $query) => $query->where('status', PurchaseStatus::UnderReview)])

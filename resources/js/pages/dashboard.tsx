@@ -1,4 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
+import TeamController from '@/actions/App/Http/Controllers/Companies/TeamController';
 import CompanyProfileController from '@/actions/App/Http/Controllers/Companies/CompanyProfileController';
 import ReceivingAccountController from '@/actions/App/Http/Controllers/Companies/ReceivingAccountController';
 import RaffleController from '@/actions/App/Http/Controllers/Raffles/RaffleController';
@@ -14,6 +15,7 @@ type Props = {
         slug: string;
     };
     canManage: boolean;
+    canManageTeam: boolean;
     profileComplete: boolean;
     raffles: {
         id: number;
@@ -28,6 +30,7 @@ type Props = {
 export default function Dashboard({
     company,
     canManage,
+    canManageTeam,
     profileComplete,
     raffles,
 }: Props) {
@@ -109,6 +112,11 @@ export default function Dashboard({
                         >
                             Perfil da empresa
                         </Link>
+                        {canManageTeam && (
+                            <Link href={TeamController.index(company.slug)}>
+                                Equipe
+                            </Link>
+                        )}
                     </>
                 )}
                 <div className="grid auto-rows-min gap-4 md:grid-cols-3">
