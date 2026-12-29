@@ -6,6 +6,10 @@ return [
         'suspended' => 'Suspensa',
         'blocked' => 'Bloqueada',
     ],
+    'create' => [
+        'created' => 'Empresa criada. Você é o dono dela.',
+        'too_many' => 'Você já é dono de 3 empresas, que é o máximo.',
+    ],
     'status_mail' => [
         'greeting' => 'Olá!',
         'reason' => 'Motivo informado: :reason',
@@ -30,6 +34,11 @@ return [
         'invited' => 'Convite enviado.',
         'invitation_revoked' => 'Convite cancelado.',
         'member_removed' => 'Colaborador removido.',
+        'resent' => 'Convite reenviado, com um link novo. O anterior parou de valer.',
+        'left' => 'Você saiu da empresa.',
+        'ownership_transferred' => 'A titularidade foi passada. Você agora é colaborador da empresa.',
+        'owner_cannot_leave' => 'O dono não sai da empresa. Passe a titularidade a um colaborador antes.',
+        'new_owner_must_be_a_collaborator' => 'A titularidade só pode ser passada a um colaborador da empresa.',
         'accepted' => 'Você agora faz parte desta empresa.',
         'already_member' => 'Esta pessoa já faz parte da empresa.',
         'too_many_members' => 'A empresa já tem o máximo de 5 pessoas, contando os convites em aberto.',
@@ -37,6 +46,12 @@ return [
         'invitation_for_another_email' => 'Este convite foi enviado para outro e-mail. Entre com a conta desse e-mail para aceitar.',
         'email_not_verified' => 'Confirme o seu e-mail antes de aceitar o convite.',
         'cannot_remove_member' => 'O dono da empresa não pode ser removido, e só dá para remover quem é colaborador dela.',
+        'ownership_mail' => [
+            'subject' => 'Você agora é o dono da empresa :company',
+            'greeting' => 'Olá!',
+            'intro' => ':previous passou a titularidade da empresa :company para você. Agora você é o dono: convida e remove pessoas, cuida das contas de recebimento e do perfil.',
+            'action' => 'Abrir a empresa',
+        ],
         'mail' => [
             'subject' => ':company convidou você para colaborar',
             'greeting' => 'Olá!',

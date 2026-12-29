@@ -4,11 +4,13 @@ use App\Enums\Users\InternalRole;
 use App\Http\Controllers\Admin\AuditController as AdminAuditController;
 use App\Http\Controllers\Admin\CompanyController as AdminCompanyController;
 use App\Http\Controllers\Admin\CompanyStatusController as AdminCompanyStatusController;
+use App\Http\Controllers\Companies\CompanyController;
 use App\Http\Controllers\Companies\CompanyProfileController;
 use App\Http\Controllers\Companies\DashboardController;
 use App\Http\Controllers\Companies\DefaultReceivingAccountController;
 use App\Http\Controllers\Companies\EntryController;
 use App\Http\Controllers\Companies\InvitationController;
+use App\Http\Controllers\Companies\LeaveCompanyController;
 use App\Http\Controllers\Companies\ReceivingAccountController;
 use App\Http\Controllers\Companies\TeamController;
 use App\Http\Controllers\LandingController;
@@ -76,14 +78,20 @@ Route::middleware(['auth', KeepPageOutOfSearchEngines::class, 'throttle:purchase
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', EntryController::class)->name('dashboard');
+    Route::get('empresas/nova', [CompanyController::class, 'create'])->name('companies.create');
+    Route::post('empresas', [CompanyController::class, 'store'])->name('companies.store');
 
     Route::middleware([EnsureCompanyCanOperate::class, RememberCurrentCompany::class])->group(function () {
         Route::get('empresas/{company}/painel', DashboardController::class)->name('company.dashboard');
 
         Route::get('empresas/{company}/equipe', [TeamController::class, 'index'])->name('company.team.index');
         Route::post('empresas/{company}/equipe/convites', [TeamController::class, 'invite'])->name('company.team.invite');
+        Route::delete('empresas/{company}/sair', LeaveCompanyController::class)->name('company.leave');
+
         Route::scopeBindings()->group(function () {
             Route::delete('empresas/{company}/equipe/convites/{invitation}', [TeamController::class, 'revoke'])->name('company.team.revoke');
+            Route::post('empresas/{company}/equipe/convites/{invitation}/reenviar', [TeamController::class, 'resend'])->middleware('throttle:6,1')->name('company.team.resend');
+            Route::post('empresas/{company}/equipe/{member}/titularidade', [TeamController::class, 'transfer'])->name('company.team.transfer');
             Route::delete('empresas/{company}/equipe/{member}', [TeamController::class, 'remove'])->name('company.team.remove');
         });
 

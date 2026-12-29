@@ -5,12 +5,14 @@ namespace App\Http\Controllers\Companies;
 use App\Actions\Companies\InviteCollaboratorAction;
 use App\Actions\Companies\RemoveCollaboratorAction;
 use App\Actions\Companies\RevokeInvitationAction;
+use App\Actions\Companies\TransferOwnershipAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Companies\InviteCollaboratorRequest;
 use App\Models\Company;
 use App\Models\CompanyInvitation;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -106,5 +108,49 @@ class TeamController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('companies.team.member_removed')]);
 
         return to_route('company.team.index', $company);
+    }
+
+    /**
+     * Send an invitation again, with a new link, which is for someone who lost the e-mail or let the invitation expire. The old link stops
+     * working. An invitation that was already accepted is not found, since there is nothing to send.
+     *
+     * @param \App\Models\Company $company
+     * @param \App\Models\CompanyInvitation $invitation
+     * @param \Illuminate\Http\Request $request
+     * @param \App\Actions\Companies\InviteCollaboratorAction $invite
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function resend(Company $company, CompanyInvitation $invitation, Request $request, InviteCollaboratorAction $invite): RedirectResponse
+    {
+        Gate::authorize('manageMembers', $company);
+        abort_if($invitation->accepted_at !== null, 404);
+
+        $invite->handle($company, $request->user(), $invitation->email);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('companies.team.resent')]);
+
+        return to_route('company.team.index', $company);
+    }
+
+    /**
+     * Pass the ownership of the company to a collaborator. The owner loses the powers of the owner, so the screen asks for a confirmation.
+     *
+     * @param \App\Models\Company $company
+     * @param \App\Models\User $member
+     * @param \Illuminate\Http\Request $request
+     * @param \App\Actions\Companies\TransferOwnershipAction $transfer
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function transfer(Company $company, User $member, Request $request, TransferOwnershipAction $transfer): RedirectResponse
+    {
+        Gate::authorize('manageMembers', $company);
+
+        $transfer->handle($company, $request->user(), $member);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('companies.team.ownership_transferred')]);
+
+        return to_route('company.dashboard', $company);
     }
 }

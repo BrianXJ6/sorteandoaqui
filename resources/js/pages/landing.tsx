@@ -1,6 +1,7 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import AuditController from '@/actions/App/Http/Controllers/Admin/AuditController';
 import AdminCompanyController from '@/actions/App/Http/Controllers/Admin/CompanyController';
+import CompanyController from '@/actions/App/Http/Controllers/Companies/CompanyController';
 import DashboardController from '@/actions/App/Http/Controllers/Companies/DashboardController';
 import SupportRaffleController from '@/actions/App/Http/Controllers/Support/RaffleController';
 import SupportReportController from '@/actions/App/Http/Controllers/Support/ReportController';
@@ -44,7 +45,10 @@ export default function Landing({ staff }: Props) {
                         Você entrou como <strong>{auth.user.name}</strong>.
                     </p>
                     <p>
-                        <Link href={dashboard()}>Abrir o meu painel</Link>
+                        <Link href={dashboard()}>Abrir o meu painel</Link> ·{' '}
+                        <Link href={CompanyController.create()}>
+                            Criar outra empresa
+                        </Link>
                     </p>
                     {myCompanies.length > 1 && (
                         <ul>

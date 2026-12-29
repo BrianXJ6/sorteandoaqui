@@ -36,6 +36,34 @@ export default function Team({ company, members, invitations, limit }: Props) {
                         {member.is_owner ? 'dono' : 'colaborador'}
                         {!member.is_owner && (
                             <Form
+                                {...TeamController.transfer.form({
+                                    company: company.slug,
+                                    member: member.id,
+                                })}
+                                onSubmit={(event) => {
+                                    if (
+                                        !window.confirm(
+                                            `Passar a titularidade para ${member.name}? Você vira colaborador e deixa de convidar pessoas e de mexer nas contas de recebimento.`,
+                                        )
+                                    ) {
+                                        event.preventDefault();
+                                    }
+                                }}
+                            >
+                                {({ errors }) => (
+                                    <>
+                                        <button type="submit">
+                                            Passar a titularidade
+                                        </button>
+                                        {errors.member && (
+                                            <span> {errors.member}</span>
+                                        )}
+                                    </>
+                                )}
+                            </Form>
+                        )}
+                        {!member.is_owner && (
+                            <Form
                                 {...TeamController.remove.form({
                                     company: company.slug,
                                     member: member.id,
@@ -73,6 +101,16 @@ export default function Team({ company, members, invitations, limit }: Props) {
                         {invitation.expired
                             ? 'venceu'
                             : `vale até ${new Date(invitation.expires_at).toLocaleDateString('pt-BR')}`}
+                        <Form
+                            {...TeamController.resend.form({
+                                company: company.slug,
+                                invitation: invitation.id,
+                            })}
+                        >
+                            <button type="submit">
+                                Reenviar com um link novo
+                            </button>
+                        </Form>
                         <Form
                             {...TeamController.revoke.form({
                                 company: company.slug,

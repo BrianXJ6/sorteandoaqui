@@ -1,4 +1,5 @@
-import { Head, Link } from '@inertiajs/react';
+import { Form, Head, Link } from '@inertiajs/react';
+import LeaveCompanyController from '@/actions/App/Http/Controllers/Companies/LeaveCompanyController';
 import TeamController from '@/actions/App/Http/Controllers/Companies/TeamController';
 import CompanyProfileController from '@/actions/App/Http/Controllers/Companies/CompanyProfileController';
 import ReceivingAccountController from '@/actions/App/Http/Controllers/Companies/ReceivingAccountController';
@@ -118,6 +119,22 @@ export default function Dashboard({
                             </Link>
                         )}
                     </>
+                )}
+                {!canManageTeam && (
+                    <Form
+                        {...LeaveCompanyController.form(company.slug)}
+                        onSubmit={(event) => {
+                            if (
+                                !window.confirm(
+                                    `Sair da empresa ${company.name}? Os sorteios continuam com ela, e para voltar será preciso um novo convite.`,
+                                )
+                            ) {
+                                event.preventDefault();
+                            }
+                        }}
+                    >
+                        <button type="submit">Sair desta empresa</button>
+                    </Form>
                 )}
                 <div className="grid auto-rows-min gap-4 md:grid-cols-3">
                     <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">

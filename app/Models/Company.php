@@ -104,6 +104,11 @@ class Company extends Model implements AuditableContract
     public const MAX_MEMBERS = 5;
 
     /**
+     * The most companies that one person can own, so nobody multiplies accounts to get around the limits of a company.
+     */
+    public const MAX_OWNED_PER_PERSON = 3;
+
+    /**
      * Get the invitations that the company sent.
      *
      * @return HasMany<CompanyInvitation, $this>

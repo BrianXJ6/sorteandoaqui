@@ -113,6 +113,128 @@ class TeamControllerTest extends TestCase
         $this->assertDatabaseMissing('company_invitations', ['id' => $invitation->id]);
     }
 
+    public function testResendsAnInvitationWithANewLinkAndTheOldOneStopsWorking(): void
+    {
+        Notification::fake();
+        [$owner, $company] = $this->owner();
+        $invitation = CompanyInvitation::factory()->for($company)->withToken('token-velho-1234567890')->expired()->create(['email' => 'ana@example.com']);
+
+        $this->actingAs($owner)
+            ->post(route('company.team.resend', [$company, $invitation]))
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('company.team.index', $company));
+
+        $fresh = $invitation->fresh();
+        $this->assertNull(CompanyInvitation::findByToken('token-velho-1234567890'));
+        $this->assertTrue($fresh->isPending());
+        $this->assertSame(1, $company->invitations()->count());
+        Notification::assertSentOnDemandTimes(CompanyInvitationSent::class, 1);
+    }
+
+    public function testCannotResendAnAcceptedInvitationOrAnotherCompanys(): void
+    {
+        Notification::fake();
+        [$owner, $company] = $this->owner();
+        $accepted = CompanyInvitation::factory()->for($company)->accepted()->create();
+        $foreign = CompanyInvitation::factory()->create();
+
+        $this->actingAs($owner)->post(route('company.team.resend', [$company, $accepted]))->assertNotFound();
+        $this->actingAs($owner)->post(route('company.team.resend', [$company, $foreign]))->assertNotFound();
+
+        Notification::assertNothingSent();
+    }
+
+    public function testResendingStillRespectsTheLimitOfPeopleOnlyWhenItIsANewInvitation(): void
+    {
+        Notification::fake();
+        [$owner, $company] = $this->owner();
+        CompanyMember::factory()->count(3)->for($company)->create();
+        $invitation = CompanyInvitation::factory()->for($company)->create();
+
+        $this->actingAs($owner)->post(route('company.team.resend', [$company, $invitation]))->assertSessionHasNoErrors();
+
+        Notification::assertSentOnDemandTimes(CompanyInvitationSent::class, 1);
+    }
+
+    public function testResendingIsLimitedByTheRateLimiter(): void
+    {
+        $this->assertContains('throttle:6,1', app('router')->getRoutes()->getByName('company.team.resend')->gatherMiddleware());
+    }
+
+    public function testPassesTheOwnershipToACollaboratorAndOpensTheCompanyAsACollaborator(): void
+    {
+        Notification::fake();
+        [$owner, $company] = $this->owner();
+        $collaborator = CompanyMember::factory()->for($company)->create();
+
+        $this->actingAs($owner)
+            ->post(route('company.team.transfer', [$company, $collaborator->user]))
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('company.dashboard', $company));
+
+        $this->assertTrue($company->isOwnedBy($collaborator->user));
+        $this->assertFalse($company->isOwnedBy($owner));
+        $this->actingAs($owner)->get(route('company.team.index', $company))->assertForbidden();
+        $this->actingAs($collaborator->user)->get(route('company.team.index', $company))->assertOk();
+    }
+
+    public function testOnlyTheOwnerPassesItAndOnlyToSomeoneOfTheCompany(): void
+    {
+        Notification::fake();
+        [$owner, $company] = $this->owner();
+        $collaborator = CompanyMember::factory()->for($company)->create();
+        $other = CompanyMember::factory()->for($company)->create();
+        $elsewhere = CompanyMember::factory()->create();
+
+        $this->actingAs($collaborator->user)->post(route('company.team.transfer', [$company, $other->user]))->assertForbidden();
+        $this->actingAs($owner)->post(route('company.team.transfer', [$company, $elsewhere->user]))->assertNotFound();
+        $this->actingAs($owner)->post(route('company.team.transfer', [$company, $owner]))->assertSessionHasErrors(['member' => 'A titularidade só pode ser passada a um colaborador da empresa.']);
+
+        $this->assertTrue($company->isOwnedBy($owner));
+    }
+
+    public function testACollaboratorLeavesAndGoesToThePanelOfAnotherCompany(): void
+    {
+        $collaborator = CompanyMember::factory()->create();
+        $own = CompanyMember::factory()->owner()->for($collaborator->user)->create();
+
+        $this->actingAs($collaborator->user)
+            ->delete(route('company.leave', $collaborator->company))
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('dashboard'));
+
+        $this->assertFalse($collaborator->company->hasMember($collaborator->user));
+        $this->assertTrue($own->company->hasMember($collaborator->user));
+        $this->actingAs($collaborator->user)->get(route('company.dashboard', $collaborator->company))->assertNotFound();
+    }
+
+    public function testTheOwnerCannotLeaveAndAStrangerCannotEither(): void
+    {
+        [$owner, $company] = $this->owner();
+
+        $this->actingAs($owner)->delete(route('company.leave', $company))
+            ->assertSessionHasErrors(['company' => 'O dono não sai da empresa. Passe a titularidade a um colaborador antes.']);
+        $this->actingAs(User::factory()->create())->delete(route('company.leave', $company))->assertNotFound();
+
+        $this->assertTrue($company->isOwnedBy($owner));
+    }
+
+    public function testAGuestCannotLeaveAnything(): void
+    {
+        [, $company] = $this->owner();
+
+        $this->delete(route('company.leave', $company))->assertRedirect(route('login'));
+    }
+
+    public function testTheDashboardKnowsWhoCanLeave(): void
+    {
+        [$owner, $company] = $this->owner();
+        $collaborator = CompanyMember::factory()->for($company)->create();
+
+        $this->actingAs($collaborator->user)->get(route('company.dashboard', $company))->assertInertia(fn (Assert $page) => $page->where('canManageTeam', false));
+        $this->actingAs($owner)->get(route('company.dashboard', $company))->assertInertia(fn (Assert $page) => $page->where('canManageTeam', true));
+    }
+
     public function testCannotCancelTheInvitationOfAnotherCompany(): void
     {
         [$owner, $company] = $this->owner();
