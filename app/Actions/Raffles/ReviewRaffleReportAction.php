@@ -7,8 +7,10 @@ use App\Enums\Raffles\ReportStatus;
 use App\Exceptions\Raffles\ReportAlreadyReviewed;
 use App\Models\RaffleReport;
 use App\Models\User;
+use App\Notifications\Raffles\ReportOutcome;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use InvalidArgumentException;
 
 class ReviewRaffleReportAction
@@ -46,6 +48,10 @@ class ReviewRaffleReportAction
                 'reviewed_at' => Carbon::now(),
                 'review_note' => trim($dto->note),
             ])->save();
+
+            if ($report->reporter_email !== null) {
+                Notification::route('mail', $report->reporter_email)->notify(new ReportOutcome($report->raffle()->firstOrFail(), $dto->decision));
+            }
 
             return $report;
         });

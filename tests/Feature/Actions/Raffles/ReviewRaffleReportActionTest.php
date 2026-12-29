@@ -8,8 +8,10 @@ use App\Enums\Raffles\ReportStatus;
 use App\Exceptions\Raffles\ReportAlreadyReviewed;
 use App\Models\RaffleReport;
 use App\Models\User;
+use App\Notifications\Raffles\ReportOutcome;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Notification;
 use InvalidArgumentException;
 use Tests\TestCase;
 
@@ -39,6 +41,33 @@ class ReviewRaffleReportActionTest extends TestCase
         $this->review($report, User::factory()->create(), new ReportReviewDto(ReportStatus::Escalated, 'Três denúncias iguais.'));
 
         $this->assertSame(ReportStatus::Escalated, $report->fresh()->status);
+    }
+
+    public function testTheReporterWhoLeftAnEmailIsToldTheOutcomeInGeneralTermsOnly(): void
+    {
+        Notification::fake();
+        $report = RaffleReport::factory()->create(['reporter_email' => 'ana@example.com']);
+
+        $this->review($report, User::factory()->create(), new ReportReviewDto(ReportStatus::Escalated, 'Nota interna secreta.'));
+
+        Notification::assertSentOnDemand(ReportOutcome::class, fn (ReportOutcome $notification, array $channels, object $notifiable): bool => $notifiable->routes['mail'] === 'ana@example.com'
+            && $notification->outcome === ReportStatus::Escalated
+            && ! str_contains(json_encode($notification), 'secreta'));
+    }
+
+    public function testNobodyIsToldWhenThereIsNoEmailNorWhenTheAnalysisIsRefused(): void
+    {
+        Notification::fake();
+        $noEmail = RaffleReport::factory()->create();
+        $already = RaffleReport::factory()->dismissed()->create(['reporter_email' => 'bia@example.com']);
+
+        $this->review($noEmail, User::factory()->create(), new ReportReviewDto(ReportStatus::Dismissed, 'Sem provas.'));
+        try {
+            $this->review($already, User::factory()->create(), new ReportReviewDto(ReportStatus::Escalated, 'Agora sim.'));
+        } catch (ReportAlreadyReviewed) {
+        }
+
+        Notification::assertNothingSent();
     }
 
     public function testAReportIsAnalyzedOnlyOnce(): void

@@ -21,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $reviewed_by
  * @property Carbon|null $reviewed_at
  * @property string|null $review_note
+ * @property Carbon|null $organizer_notified_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -47,6 +48,7 @@ class RaffleReport extends Model
             'reason' => ReportReason::class,
             'status' => ReportStatus::class,
             'reviewed_at' => 'datetime',
+            'organizer_notified_at' => 'datetime',
         ];
     }
 

@@ -31,6 +31,7 @@ class RaffleReportFactory extends Factory
             'reviewed_by' => null,
             'reviewed_at' => null,
             'review_note' => null,
+            'organizer_notified_at' => null,
         ];
     }
 
