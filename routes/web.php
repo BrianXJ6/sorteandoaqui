@@ -11,6 +11,7 @@ use App\Http\Controllers\Companies\EntryController;
 use App\Http\Controllers\Companies\InvitationController;
 use App\Http\Controllers\Companies\ReceivingAccountController;
 use App\Http\Controllers\Companies\TeamController;
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Payments\MercadoPagoWebhookController;
 use App\Http\Controllers\Raffles\ActivationController;
 use App\Http\Controllers\Raffles\CancelRaffleController;
@@ -45,7 +46,7 @@ use App\Http\Middleware\KeepPageOutOfSearchEngines;
 use App\Http\Middleware\RememberCurrentCompany;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'welcome')->name('home');
+Route::get('/', LandingController::class)->name('home');
 
 Route::get('sorteio/{raffle:slug}', PublicRaffleController::class)->name('raffles.public');
 Route::post('sorteio/{raffle:slug}/denuncias', [RaffleReportController::class, 'store'])
