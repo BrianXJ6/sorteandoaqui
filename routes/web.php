@@ -81,12 +81,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('empresas/nova', [CompanyController::class, 'create'])->name('companies.create');
     Route::post('empresas', [CompanyController::class, 'store'])->name('companies.store');
 
+    // Leaving is outside the check of the status on purpose: someone who is stuck in a suspended account must still be able to get out of it.
+    Route::delete('empresas/{company}/sair', LeaveCompanyController::class)->name('company.leave');
+
     Route::middleware([EnsureCompanyCanOperate::class, RememberCurrentCompany::class])->group(function () {
         Route::get('empresas/{company}/painel', DashboardController::class)->name('company.dashboard');
 
         Route::get('empresas/{company}/equipe', [TeamController::class, 'index'])->name('company.team.index');
         Route::post('empresas/{company}/equipe/convites', [TeamController::class, 'invite'])->name('company.team.invite');
-        Route::delete('empresas/{company}/sair', LeaveCompanyController::class)->name('company.leave');
 
         Route::scopeBindings()->group(function () {
             Route::delete('empresas/{company}/equipe/convites/{invitation}', [TeamController::class, 'revoke'])->name('company.team.revoke');

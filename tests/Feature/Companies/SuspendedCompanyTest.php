@@ -23,7 +23,12 @@ class SuspendedCompanyTest extends TestCase
     use RefreshDatabase;
 
     /**
-     * Every route of the organizer's area, by name and method.
+     * The routes of the area that stay open to an account that cannot operate, because getting out of it must always be possible.
+     */
+    private const ALWAYS_OPEN = ['company.leave'];
+
+    /**
+     * Every route of the organizer's area that is closed to an account that cannot operate, by name and method.
      *
      * @return array<string, array{string, string}>
      */
@@ -37,7 +42,6 @@ class SuspendedCompanyTest extends TestCase
             'company.team.remove' => 'DELETE',
             'company.team.resend' => 'POST',
             'company.team.transfer' => 'POST',
-            'company.leave' => 'DELETE',
             'company.profile.edit' => 'GET',
             'company.profile.update' => 'PATCH',
             'company.receiving-accounts.index' => 'GET',
@@ -119,6 +123,40 @@ class SuspendedCompanyTest extends TestCase
                 ->where('reason', 'Fraude comprovada.'));
     }
 
+    #[DataProvider('statusesThatCannotOperate')]
+    public function testACollaboratorCanStillLeaveAnAccountThatCannotOperate(CompanyStatus $status): void
+    {
+        $company = Company::factory()->state(['status' => $status])->create();
+        $collaborator = CompanyMember::factory()->for($company)->create();
+
+        $this->actingAs($collaborator->user)
+            ->delete(route('company.leave', $company))
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('dashboard'));
+
+        $this->assertFalse($company->hasMember($collaborator->user));
+    }
+
+    public function testTheOwnerOfAnAccountThatCannotOperateStillCannotLeaveIt(): void
+    {
+        [$owner, $company] = $this->memberOf(Company::factory()->suspended());
+
+        $this->actingAs($owner)->delete(route('company.leave', $company))->assertSessionHasErrors('company');
+
+        $this->assertTrue($company->isOwnedBy($owner));
+    }
+
+    public function testOnlyACollaboratorIsOfferedTheWayOutOnTheUnavailablePage(): void
+    {
+        [$owner, $company] = $this->memberOf(Company::factory()->suspended());
+        $collaborator = CompanyMember::factory()->for($company)->create()->user;
+
+        $this->actingAs($owner)->get(route('company.dashboard', $company))
+            ->assertInertia(fn (Assert $page) => $page->where('canLeave', false));
+        $this->actingAs($collaborator)->get(route('company.dashboard', $company))
+            ->assertInertia(fn (Assert $page) => $page->where('canLeave', true));
+    }
+
     public function testChangesNothingWhenTheAccountIsSuspended(): void
     {
         [$user, $company] = $this->memberOf(Company::factory()->suspended());
@@ -180,6 +218,7 @@ class SuspendedCompanyTest extends TestCase
     {
         $unprotected = collect(Route::getRoutes()->getRoutes())
             ->filter(fn ($route): bool => str_contains($route->uri(), 'empresas/{company}'))
+            ->reject(fn ($route): bool => in_array($route->getName(), self::ALWAYS_OPEN, true))
             ->reject(fn ($route): bool => in_array(EnsureCompanyCanOperate::class, $route->gatherMiddleware(), true))
             ->map(fn ($route): string => $route->uri())
             ->values()
@@ -190,7 +229,7 @@ class SuspendedCompanyTest extends TestCase
 
     public function testTheListOfRoutesTestedHereCoversEveryRouteOfTheArea(): void
     {
-        $tested = array_column(self::organizerRoutes(), 0);
+        $tested = [...array_column(self::organizerRoutes(), 0), ...self::ALWAYS_OPEN];
         $existing = collect(Route::getRoutes()->getRoutes())
             ->filter(fn ($route): bool => str_contains($route->uri(), 'empresas/{company}'))
             ->map(fn ($route): string => (string) $route->getName())
